@@ -76,7 +76,22 @@ nav button[aria-current=page]{color:var(--accent);box-shadow:inset 0 3px var(--a
 <div id="app"></div>
 <nav id="nav"></nav>
 <script>
-const P=['Pautist','AaronBTA','Gloomy','Metriqueo','NRK','Panto VI','Sati','Shettou'];
+const P=[AaronBTA','Gloomy','Metriqueo','NRK','Panto VI','Pautist','Sati','Shettou'];
+const CODES=['1001','2002','3003','4004','5005','6006','7007','8008'];
+const ADMIN_IDX=P.indexOf('Pautist');
+const ME_KEY='porra-me-v7';
+let me=null;try{const m=JSON.parse(localStorage.getItem(ME_KEY));if(Number.isInteger(m)&&m>=0&&m<P.length)me=m}catch(e){}
+function askPin(){
+  const raw=prompt('Introduce tu código de 4 dígitos:');
+  if(raw===null)return false;
+  const idx=CODES.indexOf(raw.trim());
+  if(idx<0){alert('Código incorrecto');return false}
+  me=idx;try{localStorage.setItem(ME_KEY,JSON.stringify(me))}catch(e){}
+  if(me!==ADMIN_IDX&&tab==='admin')tab='porra';
+  mem=me;render();if(typeof paintSync==='function')paintSync();
+  return true;
+}
+
 const T={ALA:'Alavés',ATH:'Athletic',ATM:'Atlético',BAR:'Barcelona',BET:'Betis',CEL:'Celta',DEP:'Deportivo',ELC:'Elche',ESP:'Espanyol',GET:'Getafe',LEV:'Levante',MGA:'Málaga',OSA:'Osasuna',RAC:'Racing',RAY:'Rayo',RMA:'Real Madrid',RSO:'Real Sociedad',SEV:'Sevilla',VAL:'Valencia',VIL:'Villarreal'};
 /* colores de camiseta: fondo, segundo color, rayas */
 const K={ALA:['#1d57b5','#fff',1],ATH:['#d81e2c','#fff',1],ATM:['#cb2030','#fff',1],BAR:['#1c3f94','#a3123f',1],BET:['#0a8a4a','#fff',1],CEL:['#8ccbee','#fff'],DEP:['#1763b6','#fff',1],ELC:['#fff','#0a8a4a'],ESP:['#1876c9','#fff',1],GET:['#1b50a8','#1b50a8'],LEV:['#173a7a','#9e1b44',1],MGA:['#62b5e5','#fff',1],OSA:['#b81d2c','#16245c'],RAC:['#fff','#178a43'],RAY:['#fff','#d81e2c'],RMA:['#fff','#d9c27a'],RSO:['#1a5fbf','#fff',1],SEV:['#fff','#d81e2c'],VAL:['#fff','#222'],VIL:['#ffe135','#1a4f9c']};
@@ -513,7 +528,7 @@ function matchCard(j,i,kind,x){const m=J[j][i],mk=j+'.'+i,k=kind=='res'?mk:mk+'.
  let right=kind=='res'?(r?`<button class="link" data-clear="${mk}">Quitar resultado</button>`:'<span>Sin jugar</span>'):r?`<span>Final ${r[0]}-${r[1]} · <b class="pts">+${pts(v,r)}</b></span>`:`<span>${v?'Guardada':'Sin poner'}</span>`;
  return `<div class="card"><div class="meta"><span>${M(j,i).txt}${lock?' · cerrado':''}</span>${right}</div>${[0,1].map(n=>`<div class="row">${shirt(m[n])}<span class="name">${T[m[n]]}</span>${stepper(kind,k,v,n,lock)}</div>`).join('')}${kind=='pred'?edTag(k):''}</div>`}
 const rounds=()=>`<div class="round"><button data-j="-1" aria-label="Jornada anterior" ${jor==0?'disabled':''}>‹</button><select id="jsel" aria-label="Jornada">${J.map((_,j)=>`<option value="${j}" ${j==jor?'selected':''}>${label(j)}</option>`).join('')}</select><button data-j="1" aria-label="Jornada siguiente" ${jor==J.length-1?'disabled':''}>›</button></div>`;
-const head=(t,s)=>`<header class="top"><h1>${t}</h1><button class="adm" data-t="admin" ${tab=='admin'?'aria-current="page"':''}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg>Admin</button></header><p class="sub">${s}</p><span class="sub" id="sync" style="display:block;margin-top:4px">${syncState}</span>`;
+const head=(t,s)=>`<header class="top"><h1>${t}</h1><div style="display:flex;gap:6px;flex:none"><button class="adm" id="switch-me">${me===null?'Entrar':P[me]}</button>${me===ADMIN_IDX?`<button class="adm" data-t="admin" ${tab=='admin'?'aria-current="page"':''}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg>Admin</button>`:''}</div></header><p class="sub">${s}</p><span class="sub" id="sync" style="display:block;margin-top:4px">${typeof syncState!=='undefined'?syncState:''}</span>`;
 function tbl(pick){const R={};TT.forEach(c=>R[c]={c,pj:0,gf:0,gc:0,pts:0});let n=0;
  J.forEach((ms,j)=>ms.forEach((m,i)=>{const r=pick(j+'.'+i);if(!r)return;n++;
   [[0,1],[1,0]].forEach(([a,b])=>{const t=R[m[a]];t.pj++;t.gf+=r[a];t.gc+=r[b];t.pts+=r[a]>r[b]?3:r[a]==r[b]?1:0})}));
@@ -535,9 +550,10 @@ function chart(d,mode){const W=360,H=250,l=30,r=88,tp=14,b=30,w=W-l-r,h=H-tp-b,n
  g+=e.map(o=>`<circle cx="${W-r+8}" cy="${o.y}" r="4" style="fill:var(--c${o.x})"/><text class="lb" x="${W-r+16}" y="${o.y+4}">${P[o.x]}</text>`).join('');
  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${mode=='pos'?'Posición':'Puntos acumulados'} de cada jugador por jornada">${g}</svg>`}
 const views={
-porra(){const open=J[jor].map((_,i)=>i).filter(i=>!started(jor,i)),done=open.filter(i=>S.pred[jor+'.'+i+'.0']).length;
+porra(){const open=J[jor].map((_,i)=>i).filter(i=>!started(jor,i)),done=open.filter(i=>S.pred[jor+'.'+i+'.'+me]).length;
+ if(me===null)return head('Tu porra','Pulsa Entrar arriba para poner tu código.')+'<div class="card">Introduce tu código de 4 dígitos para ver y editar tu porra.</div>';
  const order=[...open,...J[jor].map((_,i)=>i).filter(i=>started(jor,i))];
- return head('Tu porra',open.length?`${done} de ${open.length} partidos abiertos con predicción. Se guarda al tocar.`:'Jornada cerrada.')+rounds()+order.map(i=>matchCard(jor,i,'pred',0)).join('')},
+ return head('Tu porra',open.length?`${done} de ${open.length} partidos abiertos con predicción. Se guarda al tocar.`:'Jornada cerrada.')+rounds()+order.map(i=>matchCard(jor,i,'pred',me)).join('')},
 jornada(){const a=awards(jor);let h=head('La jornada','Exacto +5 · ganador y diferencia +3 · ganador o empate +2')+rounds();
  if(a){const names=l=>l.map(o=>o.name).join(' y ');h+=`<div class="duo"><div class="award"><small>MVP${a.done?'':' provisional'}</small><strong>${names(a.m)}</strong><small>${a.m[0].t} puntos</small></div><div class="award lvp"><small>LVP${a.done?'':' provisional'}</small><strong>${a.l.length?names(a.l):'Nadie'}</strong><small>${a.l.length?a.l[0].t+' puntos':'Empate general'}</small></div></div>`}
  if(partial(jor))h+='<p class="sub">Esta jornada tiene dos partidos adelantados por la Supercopa, ya jugados. Sus puntos ya cuentan en la clasificación. El MVP y el LVP se darán cuando se jueguen todos.</p>';h+='<h2>Partidos</h2>'+J[jor].map((m,i)=>{const k=jor+'.'+i,r=S.res[k];return `<div class="card"><div class="meta"><span>${M(jor,i).txt}</span></div><div class="row">${shirt(m[0])}<span class="name">${T[m[0]]}</span><span class="score">${r?r[0]+' - '+r[1]:'vs'}</span><span class="name" style="text-align:right">${T[m[1]]}</span>${shirt(m[1])}</div>${started(jor,i)?`<div class="picks">${P.map((p,x)=>{const v=S.pred[k+'.'+x],n=pts(v,r);return `<div class="pick ${n?'hit':''}"><span>${p}${S.ed[k+'.'+x]?' ✎':''} ${v?v[0]+'-'+v[1]:'sin porra'}</span><b class="pts">+${n}</b></div>`}).join('')}</div>`:'<p class="sub">Las porras de los demás se ven cuando empiece.</p>'}</div>`}).join('');
@@ -553,18 +569,23 @@ miembros(){const sel=mem,t=table(sel),real=sel<0,fp=v=>v>0?'▲'+v:v<0?'▼'+-v:
 evolucion(){const d=evoData(),n=d.done.length;
  if(!n)return head('Evolución','Aún no hay resultados.')+'<div class="card">Cuando el admin ponga el primer resultado verás aquí cómo cambia la clasificación jornada a jornada.</div>';
  const lp=d.pos[n-1],lead=lp.indexOf(1),data=evoMode=='pos'?d.pos:d.pts,suf=evoMode=='pos'?'º':'';
- return head('Evolución',`Tras ${n} jornada${n>1?'s':''}: ${lead==0?'vas primero.':`lidera ${P[lead]} y tú vas ${lp[0]}º.`}`)
+ return head('Evolución',`Tras ${n} jornada${n>1?'s':''}: ${lead==(me??ADMIN_IDX)?'vas primero.':`lidera ${P[lead]} y tú vas ${lp[me??ADMIN_IDX]}º.`}`)
  +`<div class="seg"><button data-evo="pos" aria-pressed="${evoMode=='pos'}">Posición</button><button data-evo="pts" aria-pressed="${evoMode=='pts'}">Puntos acumulados</button></div>`
  +`<div class="card">${chart(d,evoMode)}</div><h2>${evoMode=='pos'?'Puesto':'Puntos'} tras cada jornada</h2><div class="scroll"><table class="pt"><thead><tr><th>Jugador</th>${d.done.map(j=>`<th>J${j+1}</th>`).join('')}</tr></thead><tbody>${P.map((p,x)=>`<tr><th scope="row">${p}</th>${d.done.map((_,i)=>`<td class="${evoMode=='pos'&&data[i][x]==1?'first':''}">${data[i][x]}${suf}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${J.some((_,j)=>partial(j))?'<p class="sub">No incluye los partidos adelantados de la jornada 23, que sí suman en la clasificación general.</p>':''}`},
 admin(){return head('Admin',mode=='pred'?'Añade o cambia la porra de cualquiera. Queda marcada a la vista del grupo.':'Pon los resultados. Los puntos se recalculan solos.')+`<div class="seg"><button data-m="pred" aria-pressed="${mode=='pred'}">Porras</button><button data-m="res" aria-pressed="${mode=='res'}">Resultados</button></div>`+(mode=='pred'?`<select id="who" aria-label="Jugador">${P.map((p,x)=>`<option value="${x}" ${x==who?'selected':''}>Porra de ${p}</option>`).join('')}</select>`:'')+rounds()+J[jor].map((_,i)=>matchCard(jor,i,mode,who)).join('')+`<button id="reset">Restaurar datos del Excel</button><button id="wipe">${wipeArm?'Toca otra vez para borrar todas las porras':'Vaciar todas las porras'}</button><p class="sub">Resultados y porras de las jornadas 1 a 16 vienen del Excel. Una porra 0-0 es la que el Excel daba por defecto a quien no la puso.</p>`}};
 function render(){app.innerHTML=views[tab]();nav.innerHTML=[['porra','Porra'],['jornada','Jornada'],['tabla','Tabla'],['miembros','Miembros'],['evolucion','Evolución']].map(([k,l])=>`<button data-t="${k}" ${k==tab?'aria-current="page"':''}>${l}</button>`).join('')}
 const app=document.getElementById('app'),nav=document.getElementById('nav');
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(b.id==='switch-me'){askPin();return}
+if(d.t){
+  if(d.t==='admin'&&me!==ADMIN_IDX){alert('Solo Pautist puede entrar en Admin');return}
+  tab=d.t;render();scrollTo(0,0);return
+}
  if(d.t){tab=d.t;render();scrollTo(0,0);return}
  if(d.j)jor+=+d.j;if(d.m)mode=d.m;if(d.mem!==undefined)mem=+d.mem;if(d.evo)evoMode=d.evo;if(d.clear)delete S.res[d.clear];
  if(b.id!='wipe')wipeArm=false;if(b.id=='reset')S=seed();if(b.id=='wipe'){if(wipeArm){S.pred={};S.ed={};wipeArm=false}else{wipeArm=true;render();return}}
  if(d.s){const[kind,k,i,n]=d.s.split('|'),o=kind=='res'?S.res:S.pred,old=o[k],v=old?[...old]:[0,0];v[i]=Math.max(0,Math.min(20,v[i]+ +n));o[k]=v;
-  if(kind=='pred'&&tab=='admin'){const t=new Date();S.ed[k]=t.getDate()+'/'+(t.getMonth()+1)}}
+ if(kind=='pred'&&tab=='admin'){const t=new Date();S.ed[k]=t.getDate()+'/'+(t.getMonth()+1)}}
  save();render();const f=d.s&&document.querySelector(`[data-s="${d.s}"]`);if(f)f.focus({preventScroll:true})});
 document.addEventListener('change',e=>{if(e.target.id=='who'){who=+e.target.value;render()}if(e.target.id=='jsel'){jor=+e.target.value;render()}});
 render();paintSync();pullRemote();
