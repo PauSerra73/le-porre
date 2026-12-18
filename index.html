@@ -487,8 +487,22 @@ const PR=[["1-1,0-0,0-0,0-1,1-0,2-0,0-1,0-0", "0-2,0-0,0-2,3-2,0-1,1-2,1-1,0-0",
 function seed(){const S={res:{},pred:{},ed:{}},put=(k,v)=>v.split(',').forEach((c,x)=>{S.pred[k+'.'+x]=c.split('-').map(Number)});
  for(let j=0;j<L;j++)J[j].forEach((_,i)=>{const k=j+'.'+i;S.res[k]=G[j][i].g;put(k,PR[j][i])});
  FX.forEach((x,n)=>x.forEach((o,i)=>{if(!o.g)return;const k=(L+n)+'.'+i;S.res[k]=o.g;put(k,ADVPR[o.t.join('-')])}));return S}
-const KEY='porra-v7';let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!S.res)S=seed();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const KEY='porra-v7',SB_URL='https://TU-PROYECTO.supabase.co',SB_KEY='TU_PUBLISHABLE_KEY';
+const SB_H={apikey:SB_KEY,Authorization:`Bearer ${SB_KEY}`,'Content-Type':'application/json',Prefer:'return=representation'};
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!S.res)S=seed();
+let syncState='local',pushTimer=null;
+const paintSync=()=>{const el=document.getElementById('sync');if(el)el.textContent=syncState};
+async function pushRemote(){syncState='guardando…';paintSync();
+  try{const r=await fetch(`${SB_URL}/rest/v1/porra_estado?id=eq.main`,{method:'PATCH',headers:SB_H,body:JSON.stringify({data:S,updated_at:new Date().toISOString()})});
+    syncState=r.ok?'sincronizado':'error sync'}catch(e){syncState='sin red'}paintSync()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearTimeout(pushTimer);pushTimer=setTimeout(pushRemote,400)};
+async function pullRemote(){syncState='cargando…';paintSync();
+  try{const r=await fetch(`${SB_URL}/rest/v1/porra_estado?id=eq.main&select=data`,{headers:SB_H});
+    if(!r.ok){syncState='error sync';paintSync();return}
+    const rows=await r.json(),remote=rows?.[0]?.data;
+    if(remote&&remote.res){S=remote;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render();paintSync()}
+    syncState='sincronizado'}catch(e){syncState='sin red'}paintSync()}
+
 let tab='porra',jor=L,mode='pred',who=0,mem=0,evoMode='pos',wipeArm=false;
 function pts(p,r){if(!p||!r)return 0;if(p[0]==r[0]&&p[1]==r[1])return 5;const a=p[0]-p[1],b=r[0]-r[1];return a==b?3:Math.sign(a)==Math.sign(b)?2:0}
 function stats(j){return P.map((name,x)=>{let t=0,ex=0;J[j].forEach((_,i)=>{const v=pts(S.pred[j+'.'+i+'.'+x],S.res[j+'.'+i]);t+=v;if(v==5)ex++});return{name,x,t,ex}})}
@@ -499,7 +513,7 @@ function matchCard(j,i,kind,x){const m=J[j][i],mk=j+'.'+i,k=kind=='res'?mk:mk+'.
  let right=kind=='res'?(r?`<button class="link" data-clear="${mk}">Quitar resultado</button>`:'<span>Sin jugar</span>'):r?`<span>Final ${r[0]}-${r[1]} · <b class="pts">+${pts(v,r)}</b></span>`:`<span>${v?'Guardada':'Sin poner'}</span>`;
  return `<div class="card"><div class="meta"><span>${M(j,i).txt}${lock?' · cerrado':''}</span>${right}</div>${[0,1].map(n=>`<div class="row">${shirt(m[n])}<span class="name">${T[m[n]]}</span>${stepper(kind,k,v,n,lock)}</div>`).join('')}${kind=='pred'?edTag(k):''}</div>`}
 const rounds=()=>`<div class="round"><button data-j="-1" aria-label="Jornada anterior" ${jor==0?'disabled':''}>‹</button><select id="jsel" aria-label="Jornada">${J.map((_,j)=>`<option value="${j}" ${j==jor?'selected':''}>${label(j)}</option>`).join('')}</select><button data-j="1" aria-label="Jornada siguiente" ${jor==J.length-1?'disabled':''}>›</button></div>`;
-const head=(t,s)=>`<header class="top"><h1>${t}</h1><button class="adm" data-t="admin" ${tab=='admin'?'aria-current="page"':''}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg>Admin</button></header><p class="sub">${s}</p>`;
+const head=(t,s)=>`<header class="top"><h1>${t}</h1><button class="adm" data-t="admin" ${tab=='admin'?'aria-current="page"':''}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg>Admin</button></header><p class="sub">${s}</p><span class="sub" id="sync" style="display:block;margin-top:4px">${syncState}</span>`;
 function tbl(pick){const R={};TT.forEach(c=>R[c]={c,pj:0,gf:0,gc:0,pts:0});let n=0;
  J.forEach((ms,j)=>ms.forEach((m,i)=>{const r=pick(j+'.'+i);if(!r)return;n++;
   [[0,1],[1,0]].forEach(([a,b])=>{const t=R[m[a]];t.pj++;t.gf+=r[a];t.gc+=r[b];t.pts+=r[a]>r[b]?3:r[a]==r[b]?1:0})}));
@@ -553,7 +567,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(kind=='pred'&&tab=='admin'){const t=new Date();S.ed[k]=t.getDate()+'/'+(t.getMonth()+1)}}
  save();render();const f=d.s&&document.querySelector(`[data-s="${d.s}"]`);if(f)f.focus({preventScroll:true})});
 document.addEventListener('change',e=>{if(e.target.id=='who'){who=+e.target.value;render()}if(e.target.id=='jsel'){jor=+e.target.value;render()}});
-render();
+render();paintSync();pullRemote();
 </script>
 
 </body></html>
