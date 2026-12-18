@@ -538,7 +538,7 @@ const SB_H = {
   Prefer: 'return=minimal,resolution=merge-duplicates'
 };
 let syncState='local',syncDetail='',pushTimer=null;
-const paintSync=()=>{const el=document.getElementById('sync');if(el)el.textContent=syncDetail?`${syncState} (${syncDetail})`:syncState};
+const paintSync=()=>{const el=document.getElementById('sync');if(el)el.textContent=syncState};
 
 async function pushRemote(){
   syncState='guardando…';syncDetail='';paintSync();
@@ -549,9 +549,11 @@ async function pushRemote(){
       body:JSON.stringify([{id:'main',data:S,updated_at:new Date().toISOString()}])
     });
     if(!r.ok){
-      const txt=await r.text().catch(()=>'');
-      syncState='error sync';syncDetail=`${r.status} ${txt.slice(0,80)}`;paintSync();return;
-    }
+  const txt=await r.text().catch(()=>'');
+  console.warn('Supabase sync error:',r.status,txt);
+  syncState='error sync';syncDetail=`${r.status}`;paintSync();return;
+}
+
     syncState='sincronizado';syncDetail='';paintSync();
   }catch(e){
     syncState='sin red';syncDetail=e?.message||'fetch';paintSync();
