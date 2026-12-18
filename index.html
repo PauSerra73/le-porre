@@ -507,7 +507,7 @@ function seed(){
   FX.forEach((x,n)=>x.forEach((o,i)=>{if(!o.g)return;const k=(L+n)+'.'+i;S.res[k]=o.g;put(k,ADVPR[o.t.join('-')])}));
   return S;
 }
-const KEY='porra-v7',SB_URL='https://https://eoldqjfjglyhhgsrnbik.supabase.co',SB_KEY='sb_publishable_bbPQH2u_qhtcsNVXwDQUxA_MzkwudVB';
+const KEY='porra-v7',SB_URL='https://eoldqjfjglyhhgsrnbik.supabase.co',SB_KEY='sb_publishable_bbPQH2u_qhtcsNVXwDQUxA_MzkwudVB';
 const SB_H={apikey:SB_KEY,Authorization:`Bearer ${SB_KEY}`,'Content-Type':'application/json',Prefer:'return=representation'};
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!S.res)S=seed();
 let syncState='local',pushTimer=null;
@@ -523,7 +523,7 @@ async function pullRemote(){syncState='cargando…';paintSync();
     if(remote&&remote.res){S=remote;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render();paintSync()}
     syncState='sincronizado'}catch(e){syncState='sin red'}paintSync()}
 
-let tab='porra',jor=L,mode='pred',who=0,mem=0,evoMode='pos',wipeArm=false;
+let tab='porra',prevTab='porra',jor=L,mode='pred',who=0,mem=0,evoMode='pos',wipeArm=false;
 function pts(p,r){if(!p||!r)return 0;if(p[0]==r[0]&&p[1]==r[1])return 5;const a=p[0]-p[1],b=r[0]-r[1];return a==b?3:Math.sign(a)==Math.sign(b)?2:0}
 function stats(j){return P.map((name,x)=>{let t=0,ex=0;J[j].forEach((_,i)=>{const v=pts(S.pred[j+'.'+i+'.'+x],S.res[j+'.'+i]);t+=v;if(v==5)ex++});return{name,x,t,ex}})}
 function awards(j){if(partial(j))return null;if(!J[j].some((_,i)=>S.res[j+'.'+i]))return null;const s=stats(j).sort((a,b)=>b.t-a.t||b.ex-a.ex),same=a=>s.filter(o=>o.t==a.t);const m=same(s[0]),l=same(s[s.length-1]);return{m,l:m.length==P.length?[]:l,done:J[j].every((_,i)=>S.res[j+'.'+i])}}
@@ -583,9 +583,14 @@ const app=document.getElementById('app'),nav=document.getElementById('nav');
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
 if(b.id==='switch-me'){askPin();return}
 if(d.t){
-  if(d.t==='admin'&&me!==ADMIN_IDX){alert('Solo Pautist puede entrar en Admin');return}
+  if(d.t==='admin'){
+    if(me!==ADMIN_IDX){alert('Solo Pautist puede entrar en Admin');return}
+    if(tab==='admin'){tab=prevTab||'porra';render();scrollTo(0,0);return}
+    prevTab=tab;
+  }
   tab=d.t;render();scrollTo(0,0);return
 }
+
  if(d.j)jor+=+d.j;if(d.m)mode=d.m;if(d.mem!==undefined)mem=+d.mem;if(d.evo)evoMode=d.evo;if(d.clear)delete S.res[d.clear];
  if(b.id!='wipe')wipeArm=false;if(b.id=='reset')S=seed();if(b.id=='wipe'){if(wipeArm){S.pred={};S.ed={};wipeArm=false}else{wipeArm=true;render();return}}
  if(d.s){const[kind,k,i,n]=d.s.split('|'),o=kind=='res'?S.res:S.pred,old=o[k],v=old?[...old]:[0,0];v[i]=Math.max(0,Math.min(20,v[i]+ +n));o[k]=v;
