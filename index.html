@@ -72,6 +72,9 @@ select{width:100%;padding:0 10px;margin-bottom:12px}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:4px max(4px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px))}
 nav button{border:0;background:none;min-height:54px;padding:0;min-width:0;font:700 12px var(--d);letter-spacing:0;text-transform:uppercase;color:var(--muted)}
 nav button[aria-current=page]{color:var(--accent);box-shadow:inset 0 3px var(--accent)}
+.sync{display:block;margin-top:6px;font-size:12px;color:var(--muted)}
+.sync.err{background:var(--shame);color:var(--on);border-radius:8px;padding:8px 10px;font-weight:600;font-size:13px}
+.sync.warn{color:var(--shame);font-weight:600}
 </style>
 <div id="app"></div>
 <nav id="nav"></nav>
@@ -510,81 +513,92 @@ const PR=[
   ["2-1,0-0,1-0,1-1,1-2,3-0,2-0,0-0", "1-1,0-0,2-1,0-2,0-2,2-3,1-2,0-0", "2-0,0-0,0-0,1-1,1-0,3-0,1-1,0-0", "1-0,5-1,2-2,0-1,1-1,4-0,2-0,0-0", "4-0,0-0,5-1,3-0,4-0,5-1,5-1,0-0", "1-2,0-0,0-1,2-0,2-1,2-1,2-2,0-0", "1-3,0-0,0-3,1-2,1-2,1-2,1-2,0-0", "1-1,0-0,1-1,2-2,1-0,0-2,0-0,0-0", "3-1,0-0,1-1,1-1,2-1,1-2,2-1,0-0", "2-1,0-0,2-0,2-1,2-0,3-1,3-1,0-0"],
   ["0-2,0-0,0-2,0-1,3-1,0-0,1-3,0-0", "1-1,0-0,1-3,1-1,1-1,0-0,1-2,0-0", "2-0,6-0,2-1,2-2,2-0,3-0,3-1,0-0", "1-6,0-0,0-5,0-3,0-4,1-7,1-5,0-0", "3-1,0-0,1-1,3-1,1-1,4-2,3-2,0-0", "3-0,0-0,3-0,2-0,1-0,2-1,2-2,0-0", "1-2,0-0,2-1,1-2,1-0,2-2,1-3,0-0", "1-0,0-0,0-0,2-0,1-0,0-0,1-0,0-0", "2-0,0-0,4-1,2-1,2-0,3-2,3-1,0-0", "2-0,0-0,1-1,2-3,2-0,3-2,1-1,0-0"]
 ];
+/* ADVPR ya esta en el orden actual de P (no se reordena con remapCsv, a diferencia de PR) */
 const ADVPR={'RSO-RMA':'0-0,2-3,0-2,2-1,0-0,1-3,1-2,0-0','BAR-ATM':'0-0,3-0,0-2,3-0,4-2,2-1,3-1,0-0'};
 const OLD_P=['Pautist','AaronBTA','Gloomy','Metriqueo','NRK','Panto VI','Sati','Shettou'];
 const PERM=P.map(n=>OLD_P.indexOf(n));
 const remapCsv=v=>{const a=v.split(',');return PERM.every(i=>i>=0)?PERM.map(i=>a[i]).join(','):v};
 function seed(){
   const S={res:{},pred:{},ed:{}};
-  const put=(k,v)=>remapCsv(v).split(',').forEach((c,x)=>{S.pred[k+'.'+x]=c.split('-').map(Number)});
+  const put=(k,v,raw)=>(raw?v:remapCsv(v)).split(',').forEach((c,x)=>{S.pred[k+'.'+x]=c.split('-').map(Number)});
   for(let j=0;j<L;j++)J[j].forEach((_,i)=>{const k=j+'.'+i;S.res[k]=G[j][i].g;put(k,PR[j][i])});
-  FX.forEach((x,n)=>x.forEach((o,i)=>{if(!o.g)return;const k=(L+n)+'.'+i;S.res[k]=o.g;put(k,ADVPR[o.t.join('-')])}));
+  FX.forEach((x,n)=>x.forEach((o,i)=>{if(!o.g)return;const k=(L+n)+'.'+i;S.res[k]=o.g;put(k,ADVPR[o.t.join('-')],true)}));
   return S;
 }
-const KEY='porra-v7',SB_URL='https://eoldqjfjglyhhgsrnbik.supabase.co',SB_KEY='sb_publishable_bbPQH2u_qhtcsNVXwDQUxA_MzkwudVB';
+const KEY='porra-v7',SB_URL='https://eoldqjfjglyhhgsrnbik.supabase.co',SB_KEY='sb_publishable_bbPQH2u_qhtcsNVXwDQUxA_MzkwudVB',OB_KEY='porra-outbox-v1';
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.res)S=seed();
+S.pred=S.pred||{};S.ed=S.ed||{};
+let outbox=[];try{outbox=JSON.parse(localStorage.getItem(OB_KEY))||[]}catch(e){}
 const started=(j,i)=>!!S.res[j+'.'+i]||(j>=L&&Date.now()>=M(j,i).at);
 const label=j=>'Jornada '+(j+1);
 const full=j=>J[j].every((_,i)=>S.res[j+'.'+i]);
 const partial=j=>PART.has(j)&&J[j].some((_,i)=>S.res[j+'.'+i])&&!full(j);
-const SB_READ_H = {
-  apikey: SB_KEY
-};
-const SB_H = {
-  apikey: SB_KEY,
-  'Content-Type': 'application/json',
-  Prefer: 'return=minimal,resolution=merge-duplicates'
-};
-let syncState='local',syncDetail='',pushTimer=null;
-const paintSync=()=>{const el=document.getElementById('sync');if(el)el.textContent=syncState};
-function save(){
-  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
-  clearTimeout(pushTimer);
-  pushTimer=setTimeout(pushRemote,400);
-}
+const SB_READ_H={apikey:SB_KEY};
+const SB_H={apikey:SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal,resolution=merge-duplicates'};
+const SB_RPC_H={apikey:SB_KEY,'Content-Type':'application/json'};
+/* SINCRONIZACION
+   Cada toque se guarda como UNA porra suelta (funciones porra_set / porra_del de Supabase), nunca se sube el estado entero:
+   asi nadie pisa las porras de otro. Los cambios pendientes van a la cola "outbox" (tambien en localStorage) y se reintentan
+   hasta que llegan. Solo "Restaurar" y "Vaciar" (admin) suben el estado completo. */
+let lastErr='',pullErr='',lastPull=0,lastLocal=0,flushing=false,pulling=false,retryTimer=null;
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const saveOb=()=>{try{localStorage.setItem(OB_KEY,JSON.stringify(outbox))}catch(e){}};
+const hhmm=t=>new Date(t).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+const canon=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v);
+const errTxt=e=>e instanceof TypeError?'sin red':String(e&&e.message||'error').slice(0,60);
+function syncInfo(){const n=outbox.length;
+  if(n&&lastErr)return{c:'err',t:`⚠ ${n} cambio${n>1?'s':''} sin guardar en el servidor (${lastErr}). Reintentando… no cierres la app.`};
+  if(n)return{c:'',t:'Guardando…'};
+  if(pullErr&&!lastPull)return{c:'err',t:`⚠ No se pudo conectar (${pullErr}). Estás viendo los datos guardados en este móvil.`};
+  if(pullErr)return{c:'warn',t:`Sin conexión con el servidor (${pullErr}). Última sincronización ${hhmm(lastPull)}.`};
+  if(lastPull)return{c:'',t:`Sincronizado ✓ ${hhmm(lastPull)}`};
+  return{c:'',t:'Conectando…'}}
+const syncHtml=()=>{const s=syncInfo();return `<span class="sync ${s.c}" id="sync" role="status">${s.t}</span>`};
+const paintSync=()=>{const el=document.getElementById('sync');if(!el)return;const s=syncInfo();el.className='sync '+s.c;el.textContent=s.t};
+
+async function post(fn,body){
+  const r=await fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:SB_RPC_H,body:JSON.stringify(body)});
+  if(r.ok)return;
+  const t=await r.text().catch(()=>''),err=new Error(r.status+(t?' '+t:''));err.body=t;throw err}
+async function send(it){
+  const fn=it.op==='set'?'porra_set':'porra_del',body={p_sec:it.sec,p_k:it.k};if(it.op==='set')body.p_v=it.v;
+  try{await post(fn,body)}
+  catch(e){
+    /* la fila 'main' aun no existe en Supabase: se crea con el estado completo y se repite */
+    if(String(e.body||'').includes('sin_fila')){await pushRemote();await post(fn,body)}else throw e}}
 async function pushRemote(){
-  syncState='guardando…';syncDetail='';paintSync();
+  const r=await fetch(`${SB_URL}/rest/v1/porra_estado?on_conflict=id`,{method:'POST',headers:SB_H,body:JSON.stringify([{id:'main',data:S,updated_at:new Date().toISOString()}])});
+  if(!r.ok){const t=await r.text().catch(()=>'');throw new Error(r.status+(t?' '+t:''))}}
+async function flush(){
+  if(flushing)return;flushing=true;clearTimeout(retryTimer);
   try{
-    const r=await fetch(`${SB_URL}/rest/v1/porra_estado?on_conflict=id`,{
-      method:'POST',
-      headers:SB_H,
-      body:JSON.stringify([{id:'main',data:S,updated_at:new Date().toISOString()}])
-    });
-    if(!r.ok){
-  const txt=await r.text().catch(()=>'');
-  console.warn('Supabase sync error:',r.status,txt);
-  syncState='error sync';syncDetail=`${r.status}`;paintSync();return;
-}
-
-    syncState='sincronizado';syncDetail='';paintSync();
-  }catch(e){
-    syncState='sin red';syncDetail=e?.message||'fetch';paintSync();
-  }
-}
-
+    while(outbox.length){
+      const it=outbox[0];
+      if(it.op==='full')await pushRemote();else await send(it);
+      const i=outbox.indexOf(it);if(i>=0)outbox.splice(i,1);saveOb();lastErr='';paintSync()}
+    lastErr='';
+  }catch(e){lastErr=errTxt(e);retryTimer=setTimeout(flush,8000)}
+  finally{flushing=false;paintSync()}}
+function touch(op,sec,k,v){lastLocal=Date.now();outbox=outbox.filter(o=>!(o.sec===sec&&o.k===k));outbox.push({op,sec,k,v});saveOb();paintSync();flush()}
+function fullPush(){lastLocal=Date.now();outbox=[{op:'full'}];saveOb();paintSync();flush()}
+const editing=()=>{const a=document.activeElement;return !!a&&a.tagName==='SELECT'};
 async function pullRemote(){
-  syncState='cargando…';syncDetail='';paintSync();
+  if(pulling)return;pulling=true;const t0=Date.now();
   try{
-    const r=await fetch(`${SB_URL}/rest/v1/porra_estado?id=eq.main&select=data,updated_at`,{headers:SB_READ_H});
-    if(!r.ok){
-      const txt=await r.text().catch(()=>'');
-      syncState='error sync';syncDetail=`${r.status} ${txt.slice(0,80)}`;paintSync();return;
-    }
-    const rows=await r.json(),remote=rows?.[0]?.data;
-    if(remote&&remote.res){
-      S=remote;
-      try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
-      render();
-    }
-    syncState='sincronizado';syncDetail='';paintSync();
-  }catch(e){
-    syncState='sin red';syncDetail=e?.message||'fetch';paintSync();
-  }
-}
+    const r=await fetch(`${SB_URL}/rest/v1/porra_estado?id=eq.main&select=data`,{headers:SB_READ_H,cache:'no-store'});
+    if(!r.ok){const t=await r.text().catch(()=>'');throw new Error(r.status+(t?' '+t:''))}
+    const rows=await r.json(),remote=rows&&rows[0]&&rows[0].data;
+    /* solo se acepta lo del servidor si no hay nada pendiente de enviar ni se ha tocado nada mientras tanto */
+    if(remote&&remote.res&&!outbox.length&&!flushing&&lastLocal<=t0){
+      const n={res:remote.res,pred:remote.pred||{},ed:remote.ed||{}};
+      if(canon(n)!==canon(S)){S=n;persist();if(!editing())render()}}
+    pullErr='';lastPull=Date.now();
+  }catch(e){pullErr=errTxt(e)}
+  finally{pulling=false;paintSync()}}
 
-let tab='porra',prevTab='porra',jor=L,mode='pred',who=0,mem=0,evoMode='pos',wipeArm=false;
+let tab='porra',prevTab='porra',jor=L,mode='pred',who=0,mem=me===null?0:me,evoMode='pos',wipeArm=false,resetArm=false;
 function pts(p,r){if(!p||!r)return 0;if(p[0]==r[0]&&p[1]==r[1])return 5;const a=p[0]-p[1],b=r[0]-r[1];return a==b?3:Math.sign(a)==Math.sign(b)?2:0}
 function stats(j){return P.map((name,x)=>{let t=0,ex=0;J[j].forEach((_,i)=>{const v=pts(S.pred[j+'.'+i+'.'+x],S.res[j+'.'+i]);t+=v;if(v==5)ex++});return{name,x,t,ex}})}
 function awards(j){if(partial(j))return null;if(!J[j].some((_,i)=>S.res[j+'.'+i]))return null;const s=stats(j).sort((a,b)=>b.t-a.t||b.ex-a.ex),same=a=>s.filter(o=>o.t==a.t);const m=same(s[0]),l=same(s[s.length-1]);return{m,l:m.length==P.length?[]:l,done:J[j].every((_,i)=>S.res[j+'.'+i])}}
@@ -594,7 +608,7 @@ function matchCard(j,i,kind,x){const m=J[j][i],mk=j+'.'+i,k=kind=='res'?mk:mk+'.
  let right=kind=='res'?(r?`<button class="link" data-clear="${mk}">Quitar resultado</button>`:'<span>Sin jugar</span>'):r?`<span>Final ${r[0]}-${r[1]} · <b class="pts">+${pts(v,r)}</b></span>`:`<span>${v?'Guardada':'Sin poner'}</span>`;
  return `<div class="card"><div class="meta"><span>${M(j,i).txt}${lock?' · cerrado':''}</span>${right}</div>${[0,1].map(n=>`<div class="row">${shirt(m[n])}<span class="name">${T[m[n]]}</span>${stepper(kind,k,v,n,lock)}</div>`).join('')}${kind=='pred'?edTag(k):''}</div>`}
 const rounds=()=>`<div class="round"><button data-j="-1" aria-label="Jornada anterior" ${jor==0?'disabled':''}>‹</button><select id="jsel" aria-label="Jornada">${J.map((_,j)=>`<option value="${j}" ${j==jor?'selected':''}>${label(j)}</option>`).join('')}</select><button data-j="1" aria-label="Jornada siguiente" ${jor==J.length-1?'disabled':''}>›</button></div>`;
-const head=(t,s)=>`<header class="top"><h1>${t}</h1><div style="display:flex;gap:6px;flex:none"><button class="adm" id="switch-me">${me===null?'Entrar':P[me]}</button>${me===ADMIN_IDX?`<button class="adm" data-t="admin" ${tab=='admin'?'aria-current="page"':''}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg>Admin</button>`:''}</div></header><p class="sub">${s}</p><span class="sub" id="sync" style="display:block;margin-top:4px">${typeof syncState!=='undefined'?syncState:''}</span>`;
+const head=(t,s)=>`<header class="top"><h1>${t}</h1><div style="display:flex;gap:6px;flex:none"><button class="adm" id="switch-me">${me===null?'Entrar':P[me]}</button>${me===ADMIN_IDX?`<button class="adm" data-t="admin" ${tab=='admin'?'aria-current="page"':''}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg>Admin</button>`:''}</div></header><p class="sub">${s}</p>${syncHtml()}`;
 function tbl(pick){const R={};TT.forEach(c=>R[c]={c,pj:0,gf:0,gc:0,pts:0});let n=0;
  J.forEach((ms,j)=>ms.forEach((m,i)=>{const r=pick(j+'.'+i);if(!r)return;n++;
   [[0,1],[1,0]].forEach(([a,b])=>{const t=R[m[a]];t.pj++;t.gf+=r[a];t.gc+=r[b];t.pts+=r[a]>r[b]?3:r[a]==r[b]?1:0})}));
@@ -611,7 +625,7 @@ function chart(d,mode){const W=360,H=250,l=30,r=88,tp=14,b=30,w=W-l-r,h=H-tp-b,n
  const Y=v=>mode=='pos'?tp+(v-1)/(P.length-1)*h:tp+(1-v/hi)*h,ticks=mode=='pos'?P.map((_,k)=>k+1):[0,1,2,3,4].map(k=>k*step);
  let g=ticks.map(t=>`<line x1="${l}" x2="${W-r}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="${l-8}" y="${Y(t)+4}" text-anchor="end">${t}</text>`).join('');
  const skip=Math.ceil(n/7);g+=d.done.map((j,i)=>i%skip==0||i==n-1?`<text x="${X(i)}" y="${H-8}" text-anchor="middle">J${j+1}</text>`:'').join('');
- g+=P.map((p,x)=>`<polyline points="${d.done.map((_,i)=>X(i).toFixed(1)+','+Y(data[i][x]).toFixed(1)).join(' ')}" fill="none" style="stroke:var(--c${x})" stroke-width="${x?(n>8?1.6:2):(n>8?3:3.5)}" stroke-linejoin="round" stroke-linecap="round"/>`+d.done.map((_,i)=>n>8&&i<n-1?'':`<circle cx="${X(i).toFixed(1)}" cy="${Y(data[i][x]).toFixed(1)}" r="${i==n-1?4.5:3}" style="fill:var(--c${x})"/>`).join('')).join('');
+ g+=P.map((p,x)=>`<polyline points="${d.done.map((_,i)=>X(i).toFixed(1)+','+Y(data[i][x]).toFixed(1)).join(' ')}" fill="none" style="stroke:var(--c${x})" stroke-width="${x!==me?(n>8?1.6:2):(n>8?3:3.5)}" stroke-linejoin="round" stroke-linecap="round"/>`+d.done.map((_,i)=>n>8&&i<n-1?'':`<circle cx="${X(i).toFixed(1)}" cy="${Y(data[i][x]).toFixed(1)}" r="${i==n-1?4.5:3}" style="fill:var(--c${x})"/>`).join('')).join('');
  const e=P.map((p,x)=>({x,y:Y(data[n-1][x])})).sort((a,b)=>a.y-b.y);e.forEach((o,i)=>{if(i&&o.y<e[i-1].y+14)o.y=e[i-1].y+14});
  g+=e.map(o=>`<circle cx="${W-r+8}" cy="${o.y}" r="4" style="fill:var(--c${o.x})"/><text class="lb" x="${W-r+16}" y="${o.y+4}">${P[o.x]}</text>`).join('');
  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${mode=='pos'?'Posición':'Puntos acumulados'} de cada jugador por jornada">${g}</svg>`}
@@ -627,7 +641,7 @@ jornada(){const a=awards(jor);let h=head('La jornada','Exacto +5 · ganador y di
 tabla(){const all=P.map((name,x)=>({name,t:0,ex:0,m:0,l:0}));J.forEach((_,j)=>{stats(j).forEach(o=>{all[o.x].t+=o.t;all[o.x].ex+=o.ex});const a=awards(j);if(a&&a.done){a.m.forEach(o=>all[o.x].m++);a.l.forEach(o=>all[o.x].l++)}});
  all.sort((a,b)=>b.t-a.t||b.ex-a.ex);return head('Clasificación','Todas las jornadas. Empates: más marcadores exactos.')+'<div>'+all.map((o,n)=>`<div class="rank"><span class="pos">${n+1}</span><span class="name">${o.name}<br><small class="sub">${o.ex} exactos · ${o.m} MVP · ${o.l} LVP</small></span><span class="total">${o.t}</span></div>`).join('')+'</div>'},
 miembros(){const sel=mem,t=table(sel),real=sel<0,fp=v=>v>0?'▲'+v:v<0?'▼'+-v:'=',sg=v=>v>0?'+'+v:v<0?'−'+-v:'0';
- return head('Miembros',real?'Tabla real de LaLiga con los resultados puestos en la app.':sel==0?'Así quedaría LaLiga con tus porras de los partidos ya jugados.':`Así quedaría LaLiga con las porras de ${P[sel]} en los partidos ya jugados.`)
+ return head('Miembros',real?'Tabla real de LaLiga con los resultados puestos en la app.':sel===me?'Así quedaría LaLiga con tus porras de los partidos ya jugados.':`Así quedaría LaLiga con las porras de ${P[sel]} en los partidos ya jugados.`)
  +`<div class="chips" role="group" aria-label="Elegir tabla">${P.map((p,x)=>`<button data-mem="${x}" aria-pressed="${sel==x}">${p}</button>`).join('')}<button data-mem="-1" aria-pressed="${real}">Real</button></div>`
  +`<div class="tr th ${real?'sm':''}"><span>#</span><span style="text-align:left">Equipo</span><span>PJ</span><span>DG</span><span>Pts</span>${real?'':'<span>Δ Pos</span><span>Δ Pts</span>'}</div>`
  +t.rows.map((o,n)=>`<div class="tr ${real?'sm':''} ${n<4?'ucl':n>16?'rel':''}"><span>${n+1}</span><span class="tn">${shirt(o.c)}<span>${T[o.c]}</span></span><span>${o.pj}</span><span>${o.gf-o.gc>0?'+':''}${o.gf-o.gc}</span><b>${o.pts}</b>${real?'':`<span>${fp(o.dp)}</span><span>${sg(o.dpts)}</span>`}</div>`).join('')
@@ -635,10 +649,10 @@ miembros(){const sel=mem,t=table(sel),real=sel<0,fp=v=>v>0?'▲'+v:v<0?'▼'+-v:
 evolucion(){const d=evoData(),n=d.done.length;
  if(!n)return head('Evolución','Aún no hay resultados.')+'<div class="card">Cuando el admin ponga el primer resultado verás aquí cómo cambia la clasificación jornada a jornada.</div>';
  const lp=d.pos[n-1],lead=lp.indexOf(1),data=evoMode=='pos'?d.pos:d.pts,suf=evoMode=='pos'?'º':'';
- return head('Evolución',`Tras ${n} jornada${n>1?'s':''}: ${lead==(me??ADMIN_IDX)?'vas primero.':`lidera ${P[lead]} y tú vas ${lp[me??ADMIN_IDX]}º.`}`)
+ return head('Evolución',`Tras ${n} jornada${n>1?'s':''}: ${me===null?`lidera ${P[lead]}.`:lead==me?'vas primero.':`lidera ${P[lead]} y tú vas ${lp[me]}º.`}`)
  +`<div class="seg"><button data-evo="pos" aria-pressed="${evoMode=='pos'}">Posición</button><button data-evo="pts" aria-pressed="${evoMode=='pts'}">Puntos acumulados</button></div>`
  +`<div class="card">${chart(d,evoMode)}</div><h2>${evoMode=='pos'?'Puesto':'Puntos'} tras cada jornada</h2><div class="scroll"><table class="pt"><thead><tr><th>Jugador</th>${d.done.map(j=>`<th>J${j+1}</th>`).join('')}</tr></thead><tbody>${P.map((p,x)=>`<tr><th scope="row">${p}</th>${d.done.map((_,i)=>`<td class="${evoMode=='pos'&&data[i][x]==1?'first':''}">${data[i][x]}${suf}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${J.some((_,j)=>partial(j))?'<p class="sub">No incluye los partidos adelantados de la jornada 23, que sí suman en la clasificación general.</p>':''}`},
-admin(){return head('Admin',mode=='pred'?'Añade o cambia la porra de cualquiera. Queda marcada a la vista del grupo.':'Pon los resultados. Los puntos se recalculan solos.')+`<div class="seg"><button data-m="pred" aria-pressed="${mode=='pred'}">Porras</button><button data-m="res" aria-pressed="${mode=='res'}">Resultados</button></div>`+(mode=='pred'?`<select id="who" aria-label="Jugador">${P.map((p,x)=>`<option value="${x}" ${x==who?'selected':''}>Porra de ${p}</option>`).join('')}</select>`:'')+rounds()+J[jor].map((_,i)=>matchCard(jor,i,mode,who)).join('')+`<button id="reset">Restaurar datos del Excel</button><button id="wipe">${wipeArm?'Toca otra vez para borrar todas las porras':'Vaciar todas las porras'}</button><p class="sub">Resultados y porras de las jornadas 1 a 16 vienen del Excel. Una porra 0-0 es la que el Excel daba por defecto a quien no la puso.</p>`}};
+admin(){return head('Admin',mode=='pred'?'Añade o cambia la porra de cualquiera. Queda marcada a la vista del grupo.':'Pon los resultados. Los puntos se recalculan solos.')+`<div class="seg"><button data-m="pred" aria-pressed="${mode=='pred'}">Porras</button><button data-m="res" aria-pressed="${mode=='res'}">Resultados</button></div>`+(mode=='pred'?`<select id="who" aria-label="Jugador">${P.map((p,x)=>`<option value="${x}" ${x==who?'selected':''}>Porra de ${p}</option>`).join('')}</select>`:'')+rounds()+J[jor].map((_,i)=>matchCard(jor,i,mode,who)).join('')+`<button id="reset">${resetArm?'Toca otra vez: sustituye las porras y resultados de TODOS por los del Excel':'Restaurar datos del Excel'}</button><button id="wipe">${wipeArm?'Toca otra vez para borrar todas las porras':'Vaciar todas las porras'}</button><p class="sub">Resultados y porras de las jornadas 1 a 16 vienen del Excel. Una porra 0-0 es la que el Excel daba por defecto a quien no la puso.</p>`}};
 function render(){app.innerHTML=views[tab]();nav.innerHTML=[['porra','Porra'],['jornada','Jornada'],['tabla','Tabla'],['miembros','Miembros'],['evolucion','Evolución']].map(([k,l])=>`<button data-t="${k}" ${k==tab?'aria-current="page"':''}>${l}</button>`).join('')}
 const app=document.getElementById('app'),nav=document.getElementById('nav');
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -652,13 +666,19 @@ if(d.t){
   tab=d.t;render();scrollTo(0,0);return
 }
 
- if(d.j)jor+=+d.j;if(d.m)mode=d.m;if(d.mem!==undefined)mem=+d.mem;if(d.evo)evoMode=d.evo;if(d.clear)delete S.res[d.clear];
- if(b.id!='wipe')wipeArm=false;if(b.id=='reset')S=seed();if(b.id=='wipe'){if(wipeArm){S.pred={};S.ed={};wipeArm=false}else{wipeArm=true;render();return}}
- if(d.s){const[kind,k,i,n]=d.s.split('|'),o=kind=='res'?S.res:S.pred,old=o[k],v=old?[...old]:[0,0];v[i]=Math.max(0,Math.min(20,v[i]+ +n));o[k]=v;
- if(kind=='pred'&&tab=='admin'){const t=new Date();S.ed[k]=t.getDate()+'/'+(t.getMonth()+1)}}
- save();render();const f=d.s&&document.querySelector(`[data-s="${d.s}"]`);if(f)f.focus({preventScroll:true})});
+ if(d.j)jor+=+d.j;if(d.m)mode=d.m;if(d.mem!==undefined)mem=+d.mem;if(d.evo)evoMode=d.evo;
+ if(d.clear){delete S.res[d.clear];touch('del','res',d.clear)}
+ if(b.id!='wipe')wipeArm=false;if(b.id!='reset')resetArm=false;
+ if(b.id=='reset'){if(!resetArm){resetArm=true;render();return}resetArm=false;S=seed();fullPush()}
+ if(b.id=='wipe'){if(wipeArm){S.pred={};S.ed={};wipeArm=false;fullPush()}else{wipeArm=true;render();return}}
+ if(d.s){const[kind,k,i,n]=d.s.split('|'),sec=kind=='res'?'res':'pred',o=S[sec],old=o[k],v=old?[...old]:[0,0];v[i]=Math.max(0,Math.min(20,v[i]+ +n));o[k]=v;touch('set',sec,k,v);
+ if(kind=='pred'&&tab=='admin'){const t=new Date();S.ed[k]=t.getDate()+'/'+(t.getMonth()+1);touch('set','ed',k,S.ed[k])}}
+ persist();render();const f=d.s&&document.querySelector(`[data-s="${d.s}"]`);if(f)f.focus({preventScroll:true})});
 document.addEventListener('change',e=>{if(e.target.id=='who'){who=+e.target.value;render()}if(e.target.id=='jsel'){jor=+e.target.value;render()}});
-render();paintSync();pullRemote();
+render();paintSync();flush();pullRemote();
+setInterval(()=>{if(!document.hidden)pullRemote()},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){flush();pullRemote()}});
+addEventListener('online',()=>{flush();pullRemote()});
 </script>
 
 </body></html>
