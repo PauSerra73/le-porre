@@ -539,7 +539,11 @@ const SB_H = {
 };
 let syncState='local',syncDetail='',pushTimer=null;
 const paintSync=()=>{const el=document.getElementById('sync');if(el)el.textContent=syncState};
-
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  clearTimeout(pushTimer);
+  pushTimer=setTimeout(pushRemote,400);
+}
 async function pushRemote(){
   syncState='guardando…';syncDetail='';paintSync();
   try{
