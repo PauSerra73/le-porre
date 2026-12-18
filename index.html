@@ -526,21 +526,47 @@ function seed(){
   return S;
 }
 const KEY='porra-v7',SB_URL='https://eoldqjfjglyhhgsrnbik.supabase.co',SB_KEY='sb_publishable_bbPQH2u_qhtcsNVXwDQUxA_MzkwudVB';
-const SB_H={apikey:SB_KEY,Authorization:`Bearer ${SB_KEY}`,'Content-Type':'application/json',Prefer:'return=representation'};
+const SB_H={apikey:SB_KEY,Authorization:`Bearer ${SB_KEY}`,'Content-Type':'application/json',Prefer:'return=minimal,resolution=merge-duplicates'};
+let syncState='local',syncDetail='',pushTimer=null;
+const paintSync=()=>{const el=document.getElementById('sync');if(el)el.textContent=syncDetail?`${syncState} (${syncDetail})`:syncState};
 
-let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!S.res)S=seed();
-let syncState='local',pushTimer=null;
-const paintSync=()=>{const el=document.getElementById('sync');if(el)el.textContent=syncState};
-async function pushRemote(){syncState='guardando…';paintSync();
-  try{const r=await fetch(`${SB_URL}/rest/v1/porra_estado?id=eq.main`,{method:'PATCH',headers:SB_H,body:JSON.stringify({data:S,updated_at:new Date().toISOString()})});
-    syncState=r.ok?'sincronizado':'error sync'}catch(e){syncState='sin red'}paintSync()}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearTimeout(pushTimer);pushTimer=setTimeout(pushRemote,400)};
-async function pullRemote(){syncState='cargando…';paintSync();
-  try{const r=await fetch(`${SB_URL}/rest/v1/porra_estado?id=eq.main&select=data`,{headers:SB_H});
-    if(!r.ok){syncState='error sync';paintSync();return}
+async function pushRemote(){
+  syncState='guardando…';syncDetail='';paintSync();
+  try{
+    const r=await fetch(`${SB_URL}/rest/v1/porra_estado?on_conflict=id`,{
+      method:'POST',
+      headers:SB_H,
+      body:JSON.stringify([{id:'main',data:S,updated_at:new Date().toISOString()}])
+    });
+    if(!r.ok){
+      const txt=await r.text().catch(()=>'');
+      syncState='error sync';syncDetail=`${r.status} ${txt.slice(0,80)}`;paintSync();return;
+    }
+    syncState='sincronizado';syncDetail='';paintSync();
+  }catch(e){
+    syncState='sin red';syncDetail=e?.message||'fetch';paintSync();
+  }
+}
+
+async function pullRemote(){
+  syncState='cargando…';syncDetail='';paintSync();
+  try{
+    const r=await fetch(`${SB_URL}/rest/v1/porra_estado?id=eq.main&select=data,updated_at`,{headers:{apikey:SB_KEY,Authorization:`Bearer ${SB_KEY}`}});
+    if(!r.ok){
+      const txt=await r.text().catch(()=>'');
+      syncState='error sync';syncDetail=`${r.status} ${txt.slice(0,80)}`;paintSync();return;
+    }
     const rows=await r.json(),remote=rows?.[0]?.data;
-    if(remote&&remote.res){S=remote;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render();paintSync()}
-    syncState='sincronizado'}catch(e){syncState='sin red'}paintSync()}
+    if(remote&&remote.res){
+      S=remote;
+      try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+      render();
+    }
+    syncState='sincronizado';syncDetail='';paintSync();
+  }catch(e){
+    syncState='sin red';syncDetail=e?.message||'fetch';paintSync();
+  }
+}
 
 let tab='porra',prevTab='porra',jor=L,mode='pred',who=0,mem=0,evoMode='pos',wipeArm=false;
 function pts(p,r){if(!p||!r)return 0;if(p[0]==r[0]&&p[1]==r[1])return 5;const a=p[0]-p[1],b=r[0]-r[1];return a==b?3:Math.sign(a)==Math.sign(b)?2:0}
