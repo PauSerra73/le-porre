@@ -502,7 +502,7 @@ const PR=[["1-1,0-0,0-0,0-1,1-0,2-0,0-1,0-0", "0-2,0-0,0-2,3-2,0-1,1-2,1-1,0-0",
 function seed(){const S={res:{},pred:{},ed:{}},put=(k,v)=>v.split(',').forEach((c,x)=>{S.pred[k+'.'+x]=c.split('-').map(Number)});
  for(let j=0;j<L;j++)J[j].forEach((_,i)=>{const k=j+'.'+i;S.res[k]=G[j][i].g;put(k,PR[j][i])});
  FX.forEach((x,n)=>x.forEach((o,i)=>{if(!o.g)return;const k=(L+n)+'.'+i;S.res[k]=o.g;put(k,ADVPR[o.t.join('-')])}));return S}
-const KEY='porra-v7',SB_URL='https://TU-PROYECTO.supabase.co',SB_KEY='TU_PUBLISHABLE_KEY';
+const KEY='porra-v7',SB_URL='https://https://eoldqjfjglyhhgsrnbik.supabase.co',SB_KEY='sb_publishable_bbPQH2u_qhtcsNVXwDQUxA_MzkwudVB';
 const SB_H={apikey:SB_KEY,Authorization:`Bearer ${SB_KEY}`,'Content-Type':'application/json',Prefer:'return=representation'};
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!S.res)S=seed();
 let syncState='local',pushTimer=null;
@@ -581,7 +581,6 @@ if(d.t){
   if(d.t==='admin'&&me!==ADMIN_IDX){alert('Solo Pautist puede entrar en Admin');return}
   tab=d.t;render();scrollTo(0,0);return
 }
- if(d.t){tab=d.t;render();scrollTo(0,0);return}
  if(d.j)jor+=+d.j;if(d.m)mode=d.m;if(d.mem!==undefined)mem=+d.mem;if(d.evo)evoMode=d.evo;if(d.clear)delete S.res[d.clear];
  if(b.id!='wipe')wipeArm=false;if(b.id=='reset')S=seed();if(b.id=='wipe'){if(wipeArm){S.pred={};S.ed={};wipeArm=false}else{wipeArm=true;render();return}}
  if(d.s){const[kind,k,i,n]=d.s.split('|'),o=kind=='res'?S.res:S.pred,old=o[k],v=old?[...old]:[0,0];v[i]=Math.max(0,Math.min(20,v[i]+ +n));o[k]=v;
