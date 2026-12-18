@@ -529,7 +529,14 @@ const started=(j,i)=>!!S.res[j+'.'+i]||(j>=L&&Date.now()>=M(j,i).at);
 const label=j=>'Jornada '+(j+1);
 const full=j=>J[j].every((_,i)=>S.res[j+'.'+i]);
 const partial=j=>PART.has(j)&&J[j].some((_,i)=>S.res[j+'.'+i])&&!full(j);
-const SB_H={apikey:SB_KEY,Authorization:`Bearer ${SB_KEY}`,'Content-Type':'application/json',Prefer:'return=minimal,resolution=merge-duplicates'};
+const SB_READ_H = {
+  apikey: SB_KEY
+};
+const SB_H = {
+  apikey: SB_KEY,
+  'Content-Type': 'application/json',
+  Prefer: 'return=minimal,resolution=merge-duplicates'
+};
 let syncState='local',syncDetail='',pushTimer=null;
 const paintSync=()=>{const el=document.getElementById('sync');if(el)el.textContent=syncDetail?`${syncState} (${syncDetail})`:syncState};
 
@@ -554,7 +561,7 @@ async function pushRemote(){
 async function pullRemote(){
   syncState='cargando…';syncDetail='';paintSync();
   try{
-    const r=await fetch(`${SB_URL}/rest/v1/porra_estado?id=eq.main&select=data,updated_at`,{headers:{apikey:SB_KEY,Authorization:`Bearer ${SB_KEY}`}});
+    const r=await fetch(`${SB_URL}/rest/v1/porra_estado?id=eq.main&select=data,updated_at`,{headers:SB_READ_H});
     if(!r.ok){
       const txt=await r.text().catch(()=>'');
       syncState='error sync';syncDetail=`${r.status} ${txt.slice(0,80)}`;paintSync();return;
