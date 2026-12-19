@@ -744,7 +744,9 @@ async function pullRemote(){
   finally{pulling=false;paintSync()}}
 
 // ESTADO DE LA PANTALLA (no se guarda): tab = pestaña activa · jor = jornada que se ve (empieza en la 17) · mode = Porras/Resultados en Admin · who = jugador elegido en Admin · mem = tabla de Miembros que se ve · evoMode = Posición/Puntos · wipeArm/resetArm = "toca otra vez para confirmar".
-let tab='porra',prevTab='porra',jor=L,mode='pred',who=0,mem=me===null?0:me,evoMode='pos',wipeArm=false,resetArm=false;
+/* Pestaña recordada: al recargar se vuelve a la última que se estaba viendo (Admin solo si eres el admin). */
+const TAB_KEY='porra-tab-v1';let tab0='porra';try{const s=localStorage.getItem(TAB_KEY);if(['porra','jornada','tabla','miembros','evolucion'].includes(s)||(s==='admin'&&me===ADMIN_IDX))tab0=s}catch(e){}
+let tab=tab0,prevTab='porra',jor=L,mode='pred',who=0,mem=me===null?0:me,evoMode='pos',wipeArm=false,resetArm=false;
 // PUNTOS. pts(porra, resultado): 5 = marcador exacto · 3 = mismo ganador (o empate) y misma diferencia de goles · 2 = solo acierta ganador o empate · 0 = nada. Quien no ha puesto porra cuenta como 0-0.
 function pts(p,r){if(!r)return 0;if(!p)p=[0,0];if(p[0]==r[0]&&p[1]==r[1])return 5;const a=p[0]-p[1],b=r[0]-r[1];return a==b?3:Math.sign(a)==Math.sign(b)?2:0}
 // stats(j): puntos y marcadores exactos de cada jugador en la jornada j.
@@ -838,7 +840,7 @@ evolucion(){const d=evoData(),n=d.done.length;
 // Pestaña ADMIN (solo Pautist): poner resultados y editar la porra de cualquiera.
 admin(){return head('Admin',mode=='pred'?'Añade o cambia la porra de cualquiera. Queda marcada a la vista del grupo.':'Pon los resultados. Los puntos se recalculan solos.')+`<div class="seg"><button data-m="pred" aria-pressed="${mode=='pred'}">Porras</button><button data-m="res" aria-pressed="${mode=='res'}">Resultados</button></div>`+(mode=='pred'?`<select id="who" aria-label="Jugador">${P.map((p,x)=>`<option value="${x}" ${x==who?'selected':''}>Porra de ${p}</option>`).join('')}</select>`:'')+rounds()+J[jor].map((_,i)=>matchCard(jor,i,mode,who)).join('')+`<button id="reset">${resetArm?'Toca otra vez: sustituye las porras y resultados de TODOS por los del Excel':'Restaurar datos del Excel'}</button><button id="wipe">${wipeArm?'Toca otra vez para borrar todas las porras':'Vaciar todas las porras'}</button><p class="sub">Resultados y porras de las jornadas 1 a 16 vienen del Excel. Una porra 0-0 es la que el Excel daba por defecto a quien no la puso.</p>`}};
 // render: pinta la pestaña activa y la barra de pestañas de abajo. Se llama cada vez que algo cambia.
-function render(){app.innerHTML=views[tab]();nav.innerHTML=[['porra','Porra'],['jornada','Jornada'],['tabla','Tabla'],['miembros','Miembros'],['evolucion','Evolución']].map(([k,l])=>`<button data-t="${k}" ${k==tab?'aria-current="page"':''}>${l}</button>`).join('')}
+function render(){try{localStorage.setItem(TAB_KEY,tab)}catch(e){}app.innerHTML=views[tab]();nav.innerHTML=[['porra','Porra'],['jornada','Jornada'],['tabla','Tabla'],['miembros','Miembros'],['evolucion','Evolución']].map(([k,l])=>`<button data-t="${k}" ${k==tab?'aria-current="page"':''}>${l}</button>`).join('')}
 // Los dos huecos del HTML que rellenamos.
 const app=document.getElementById('app'),nav=document.getElementById('nav');
 // CLICS. Un único oyente para todos los botones: según el botón (su id o sus data-…) hace una cosa u otra. Al final guarda y repinta.
