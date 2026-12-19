@@ -4,10 +4,14 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap">
 <style>
+/* ESTILOS (el aspecto): colores, tamaños y cajas. Nada de aquí cambia lo que hace la app, solo cómo se ve. */
 /* una columna de móvil, cabecera con jornada, navegación abajo al alcance del pulgar */
+/* COLORES Y FUENTES en variables (modo claro). Si cambias un color aquí, cambia en toda la app. */
 :root{--bg:#eef3ef;--card:#fff;--fg:#10241a;--muted:#5b6f63;--line:#d5e0d8;--accent:#0b7a43;--on:#fff;--mvp:#f2c230;--shame:#c02a5b;--c0:#0b7a43;--c1:#d9622b;--c2:#7b4fc9;--c3:#b8860b;--c4:#1b7f9e;--c5:#c2407e;--c6:#2b57c9;--c7:#7a6a5a;--d:'Barlow Condensed','Arial Narrow',sans-serif;--b:'Barlow',system-ui,sans-serif}
+/* MODO OSCURO: se activa solo si el móvil está en modo oscuro. */
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1710;--card:#13241a;--fg:#e8f2eb;--muted:#92a89a;--line:#26402f;--accent:#46d68a;--on:#062313;--shame:#ff6f9c;--c0:#46d68a;--c1:#ff9061;--c2:#b392f0;--c3:#f2c230;--c4:#5cc8e8;--c5:#ff7ab8;--c6:#7da2ff;--c7:#c4b5a5;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#0b1710;--card:#13241a;--fg:#e8f2eb;--muted:#92a89a;--line:#26402f;--accent:#46d68a;--on:#062313;--shame:#ff6f9c;--c0:#46d68a;--c1:#ff9061;--c2:#b392f0;--c3:#f2c230;--c4:#5cc8e8;--c5:#ff7ab8;--c6:#7da2ff;--c7:#c4b5a5;color-scheme:dark}
+/* BASE: cuerpo de la página, columna central de móvil, títulos y botones. */
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font:500 15px/1.35 var(--b)}
 #app{max-width:480px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px calc(92px + env(safe-area-inset-bottom,0px))}
@@ -17,9 +21,11 @@ h2{font:700 20px var(--d);text-transform:uppercase;letter-spacing:.04em;margin:2
 button,select{font:600 15px var(--b);color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;cursor:pointer;touch-action:manipulation}
 button:disabled{opacity:.3;cursor:default}
 button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+/* SELECTOR DE JORNADA: flechas ‹ › y desplegable. */
 .round{display:flex;align-items:center;justify-content:space-between;margin:12px 0}
 .round button{width:52px;font-size:22px}
 .round b{font:700 22px var(--d);text-transform:uppercase}
+/* TARJETA DE PARTIDO: cabecera con la fecha, y una fila por equipo (escudo + nombre + contador de goles). */
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
 .meta{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:12px;margin-bottom:6px}
 .row{display:flex;align-items:center;gap:10px;min-height:48px}
@@ -29,29 +35,37 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outlin
 .step{display:flex;align-items:center;gap:2px}
 .step button{width:44px;font-size:22px}
 .num{font:800 30px var(--d);width:34px;text-align:center;font-variant-numeric:tabular-nums}
+/* ETIQUETAS Y PUNTOS: "Editada por el admin", "+3" y el marcador grande. */
 .tag{display:inline-block;font-size:11px;color:var(--shame);border:1px solid var(--shame);border-radius:20px;padding:1px 8px;margin-top:6px}
 .pts{font:700 15px var(--d);color:var(--accent)}
 .score{font:800 28px var(--d);font-variant-numeric:tabular-nums}
+/* PORRAS DE TODOS en cada partido (pestaña Jornada). */
 .picks{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
 .pick{display:flex;justify-content:space-between;gap:6px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13px;font-variant-numeric:tabular-nums}
 .pick.hit{border-color:var(--accent)}
+/* CAJAS DE MVP (borde dorado) y LVP (borde rosa). */
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .award{border-radius:14px;padding:12px;border:2px solid var(--mvp);background:var(--card)}
 .award.lvp{border-color:var(--shame)}
 .award strong{display:block;font:800 21px/1.1 var(--d);text-transform:uppercase;overflow-wrap:break-word}
 .award small{color:var(--muted)}
+/* FILAS DE CLASIFICACIÓN (pestaña Tabla y mini clasificación de la jornada). */
 .rank{display:flex;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid var(--line)}
 .rank .pos{font:800 24px var(--d);width:24px;color:var(--muted)}
 .rank .total{font:800 30px var(--d);font-variant-numeric:tabular-nums}
+/* BOTONES DE ELEGIR ENTRE DOS OPCIONES (Porras/Resultados, Posición/Puntos). */
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
 .seg button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
 select{width:100%;padding:0 10px;margin-bottom:12px}
 .link{min-height:32px;font-size:12px;padding:0 10px}
+/* CABECERA de cada pantalla: título + botones Entrar y Admin. */
 .top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .adm{flex:none;display:flex;align-items:center;gap:6px;padding:0 12px;font-size:13px}
 .adm[aria-current=page],.chips button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
+/* BOTONES CON EL NOMBRE de cada jugador (pestaña Miembros). */
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .chips button{min-height:40px;padding:0 16px}
+/* TABLA DE LALIGA (pestaña Miembros): una fila por equipo. El borde izquierdo de color marca la zona (oro, Champions, Europa League, Conference, descenso). */
 .tr{display:grid;grid-template-columns:22px 1fr 28px 34px 32px 42px 42px;align-items:center;gap:3px;min-height:40px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;text-align:center;border-left:4px solid transparent;padding-left:4px}
 .tr.sm{grid-template-columns:26px 1fr 34px 40px 40px}
 .tr.th{min-height:28px;color:var(--muted);font-size:11px;border-bottom:2px solid var(--line)}
@@ -64,6 +78,7 @@ select{width:100%;padding:0 10px;margin-bottom:12px}
 .tr .tn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tr .kit{width:22px;height:22px}
 .tr b{font:800 18px var(--d)}
+/* GRÁFICA de Evolución y su tabla de puestos. */
 .chart{width:100%;height:auto;display:block}
 .chart text{font:600 11px var(--b);fill:var(--muted)}
 .chart text.lb{fill:var(--fg);font-size:12px}
@@ -74,20 +89,25 @@ select{width:100%;padding:0 10px;margin-bottom:12px}
 .round select{width:auto;margin:0;padding:0 12px;font:700 20px var(--d);text-transform:uppercase}
 #reset,#wipe{width:100%;margin-top:8px}
 .pt td.first{color:var(--accent);font-weight:800}
+/* BARRA DE PESTAÑAS de abajo (siempre visible). */
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:4px max(4px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px))}
 nav button{border:0;background:none;min-height:54px;padding:0;min-width:0;font:700 12px var(--d);letter-spacing:0;text-transform:uppercase;color:var(--muted)}
 nav button[aria-current=page]{color:var(--accent);box-shadow:inset 0 3px var(--accent)}
+/* AVISOS DE SINCRONIZACIÓN con el servidor: gris = normal, rojo = hay cambios sin guardar. */
 .sync{display:block;margin-top:6px;font-size:12px;color:var(--muted)}
 .sync.err{background:var(--shame);color:var(--on);border-radius:8px;padding:8px 10px;font-weight:600;font-size:13px}
 .sync.warn{color:var(--shame);font-weight:600}
+/* BOTONES DE EXPORTAR PORRA (Copiar y WhatsApp). */
 .exp-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .exp-btns .wa{background:var(--accent);color:var(--on);border-color:var(--accent)}
+/* PANTALLA DE ERROR a pantalla completa: solo se ve si algo falla al cargar la app. */
 .fatal{position:fixed;inset:0;z-index:9999;background:var(--bg);color:var(--fg);display:flex;align-items:center;justify-content:center;padding:20px}
 .fatal .box{max-width:420px;width:100%;background:var(--card);border:2px solid var(--shame);border-radius:16px;padding:18px}
 .fatal h2{margin:0 0 8px;color:var(--shame)}
 .fatal pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;max-height:180px;overflow:auto}
 .fatal .act{display:flex;gap:8px;margin-top:12px}
 .fatal button{flex:1}
+/* PODIO (oro, plata y bronce) y zona roja en la clasificación. */
 .rank{border-left:4px solid transparent;padding-left:8px}
 .rank.p1{border-left-color:var(--mvp);background:color-mix(in srgb,var(--mvp) 13%,var(--card))}
 .rank.p1 .pos,.rank.p1 .total{color:var(--mvp)}
@@ -98,11 +118,16 @@ nav button[aria-current=page]{color:var(--accent);box-shadow:inset 0 3px var(--a
 .rank.rel{border-left-color:var(--shame);background:color-mix(in srgb,var(--shame) 11%,var(--card))}
 .rank.rel .pos,.rank.rel .total{color:var(--shame)}
 </style>
+<!-- Aquí se dibuja la pantalla activa (lo rellena el JavaScript de abajo). -->
 <div id="app"></div>
+<!-- Barra de pestañas de abajo (también la rellena el JavaScript). -->
 <nav id="nav"></nav>
 <script>
+// PANTALLA DE ERROR. Está en su propio bloque a propósito: si la app tuviera un fallo, este bloque seguiría funcionando y enseñaría el error en vez de dejar la página en blanco.
 (function(){
+  // "shown" evita enseñar la pantalla de error más de una vez.
   let shown=false;
+  // showFatal: crea la pantalla de error con el texto del fallo y los botones "Copiar error" y "Recargar".
   const showFatal=msg=>{
     if(shown)return;shown=true;
     const d=document.createElement('div');
@@ -116,10 +141,12 @@ nav button[aria-current=page]{color:var(--accent);box-shadow:inset 0 3px var(--a
     });
     d.querySelector('#err-reload')?.addEventListener('click',()=>location.reload());
   };
+  // Cualquier error de JavaScript (incluidos los de escritura al cargar la página) acaba aquí.
   addEventListener('error',e=>{
     const info=`${e.message||e.type} (${e.filename||''}:${e.lineno||''})\n${e.error&&e.error.stack?e.error.stack:''}`.trim();
     showFatal(info);
   });
+  // Errores en tareas asíncronas que nadie ha controlado (por ejemplo, fallos de red inesperados).
   addEventListener('unhandledrejection',e=>{
     const r=e.reason;
     const info=r&&r.stack?r.stack:String(r||'Promesa rechazada');
@@ -127,12 +154,37 @@ nav button[aria-current=page]{color:var(--accent);box-shadow:inset 0 3px var(--a
   });
 })();
 </script>
+<!-- LA APP. Va en un bloque de script distinto del de la pantalla de error, para que un fallo de escritura aquí no impida mostrar el aviso. -->
 <script>
+/* ============================================================
+MAPA DEL CÓDIGO (de arriba abajo)
+ 1. JUGADORES Y ENTRADA       quiénes son, códigos de 4 dígitos, quién es el admin
+ 2. EQUIPOS Y ESCUDOS         nombres, colores de camiseta, escudo (imagen o dibujo de repuesto)
+ 3. CALENDARIO Y RESULTADOS   jornadas 1-38: partidos, fechas y resultados reales
+ 4. PORRAS DEL EXCEL          porras importadas de las jornadas 1-16 y la función seed()
+ 5. ESTADO Y SINCRONIZACIÓN   la variable S (todo lo que se guarda) y cómo viaja a Supabase
+ 6. PUNTOS Y CLASIFICACIONES  cálculo de puntos, MVP/LVP, tablas y gráfica
+ 7. PANTALLAS                 una función por pestaña (Porra, Jornada, Tabla, Miembros, Evolución, Admin)
+ 8. CLICS Y ARRANQUE          qué pasa al tocar un botón y cómo arranca la app
+
+CONCEPTOS CLAVE
+ · S = el estado: S.res (resultados), S.pred (porras), S.ed (porras editadas por el admin).
+ · Una clave como "16.3.5" significa: jornada 17 (se cuenta desde 0), partido 4, jugador nº 6 (Pautist).
+   Las porras se guardan por POSICIÓN del jugador en la lista P: no cambies el orden de P.
+   Para añadir un jugador pídeselo a Claude, porque hay datos importados que dependen de ese orden.
+ · Puntos: 5 marcador exacto · 3 ganador (o empate) y diferencia de goles · 2 solo ganador o empate.
+   Quien no ha puesto porra cuenta como 0-0 (se muestra "0-0 (s.p.)"). La función es pts().
+============================================================ */
 const P=['AaronBTA','Gloomy','Metriqueo','NRK','Panto VI','Pautist','Sati','Shettou'];
+// Código de 4 dígitos de cada jugador, en el MISMO orden que P (el 1º es de AaronBTA, etc.). OJO: están a la vista en el código; la seguridad es solo "entre amigos".
 const CODES=['1001','2002','3003','4004','5005','6006','7007','8008'];
+// Posición del admin en la lista P (Pautist). Solo él ve el botón Admin.
 const ADMIN_IDX=P.indexOf('Pautist');
+// Nombre con el que el móvil recuerda quién eres, para no pedirte el código cada vez.
 const ME_KEY='porra-me-v7';
+// "me" = posición del jugador que ha entrado (null si nadie). Se recupera de lo guardado en el móvil.
 let me=null;try{const m=JSON.parse(localStorage.getItem(ME_KEY));if(Number.isInteger(m)&&m>=0&&m<P.length)me=m}catch(e){}
+// Botón "Entrar": pide el código, comprueba que existe y guarda quién eres.
 function askPin(){
   const raw=prompt('Introduce tu código de 4 dígitos:');
   if(raw===null)return false;
@@ -143,9 +195,11 @@ function askPin(){
   mem=me;render();if(typeof paintSync==='function')paintSync();
   return true;
 }
+// EQUIPOS. Nombre completo de cada equipo a partir de su código de 3 letras.
 const T={ALA:'Alavés',ATH:'Athletic',ATM:'Atlético',BAR:'Barcelona',BET:'Betis',CEL:'Celta',DEP:'Deportivo',ELC:'Elche',ESP:'Espanyol',GET:'Getafe',LEV:'Levante',MGA:'Málaga',OSA:'Osasuna',RAC:'Racing',RAY:'Rayo',RMA:'Real Madrid',RSO:'Real Sociedad',SEV:'Sevilla',VAL:'Valencia',VIL:'Villarreal'};
 /* colores de camiseta: fondo, segundo color, rayas */
 const K={ALA:['#1d57b5','#fff',1],ATH:['#d81e2c','#fff',1],ATM:['#cb2030','#fff',1],BAR:['#1c3f94','#a3123f',1],BET:['#0a8a4a','#fff',1],CEL:['#8ccbee','#fff'],DEP:['#1763b6','#fff',1],ELC:['#fff','#0a8a4a'],ESP:['#1876c9','#fff',1],GET:['#1b50a8','#1b50a8'],LEV:['#173a7a','#9e1b44',1],MGA:['#62b5e5','#fff',1],OSA:['#b81d2c','#16245c'],RAC:['#fff','#178a43'],RAY:['#fff','#d81e2c'],RMA:['#fff','#d9c27a'],RSO:['#1a5fbf','#fff',1],SEV:['#fff','#d81e2c'],VAL:['#fff','#222'],VIL:['#ffe135','#1a4f9c']};
+// Escudo de un equipo: intenta cargar la imagen ./escudos/xxx.png. Si no existe (o falla), la imagen se sustituye sola por una camiseta dibujada con los colores de K.
 const crest=c=>{
   const code=c.toLowerCase();
   const[a,b,st]=K[c],d='M10 3 3 7l3 7 3-1v16h14V13l3 1 3-7-7-4c-2 4-10 4-12 0Z';
@@ -153,8 +207,11 @@ const crest=c=>{
   const fbAttr=encodeURIComponent(fallback);
   return `<img class="kit" src="./escudos/${code}.png" alt="" loading="lazy" onerror="this.outerHTML=decodeURIComponent('${fbAttr}')">`;
 };
+// Alias: el resto del código llama a "shirt", que ahora es el escudo.
 const shirt = crest;
+// Zona de cada puesto en la tabla de Miembros: 1º campeón, 2º-4º Champions, 5º Europa League, 6º Conference, 18º-20º descenso.
 const zone = n => n === 0 ? 'champ' : n < 4 ? 'ucl' : n === 4 ? 'uel' : n === 5 ? 'uecl' : n > 16 ? 'rel' : '';
+// TT = lista de códigos de equipo. L = nº de jornadas con resultados importados (16).
 const TT=Object.keys(T),L=16;
 /* jornadas 1-16: resultados reales (fuente: futbolweb.net), hora peninsular */
 const RAW=[`ALA-GET 3-0 sáb 15 ago, 19:30
@@ -317,7 +374,9 @@ DEP-ATH 1-1 dom 13 dic, 16:15
 RSO-GET 2-0 dom 13 dic, 18:30
 RMA-OSA 5-0 dom 13 dic, 21:00
 ESP-CEL 1-1 lun 14 dic, 21:00`];
+// Convierte el texto de RAW en datos: de cada partido saca los equipos [local, visitante], los goles [x, y] y el texto de la fecha.
 const G=RAW.map(t=>t.split('\n').map(l=>{const m=l.trim().match(/^(\w+)-(\w+) (\d+)-(\d+) (.+)$/);return{t:[m[1],m[2]],g:[+m[3],+m[4]],txt:m[5]}}));
+// Jornadas 17-38: una línea por partido "LOCAL-VISITANTE fecha hora". Si no hay hora se pone "-". Si el partido ya se jugó, la línea termina con el resultado.
 const FXRAW=[
 `SEV-RAC 2026-12-19 14:00
 VAL-ESP 2026-12-19 16:15
@@ -540,17 +599,25 @@ OSA-VAL 2027-05-30 -
 RMA-DEP 2027-05-30 -
 RSO-VIL 2027-05-30 -`];
 /* jornadas 17-38: calendario (futbolweb.net). Sin hora = horario por confirmar; J23 trae 2 partidos adelantados ya jugados (Supercopa) */
+// Convierte FXRAW en datos (equipos, día, hora y resultado si ya se jugó).
 const FX=FXRAW.map(t=>t.split('\n').map(l=>{const m=l.trim().match(/^(\w+)-(\w+) (\S+) (\S+)(?: (\d+)-(\d+))?$/);return{t:[m[1],m[2]],d:m[3],h:m[4]=='-'?null:m[4],g:m[5]!=null?[+m[5],+m[6]]:null}}));
+// J = calendario completo: J[0] es la jornada 1, y cada jornada es una lista de partidos [local, visitante].
 const J=G.map(g=>g.map(o=>o.t)).concat(FX.map(x=>x.map(o=>o.t)));
+// Jornadas con partidos adelantados ya jugados (la 23, posición 22): sus puntos cuentan ya, pero MVP/LVP esperan a que se jueguen todos.
 const PART=new Set([22]);
+// Nombres cortos de meses y de días de la semana, para escribir las fechas.
 const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],DS=['dom','lun','mar','mié','jue','vie','sáb'];
+// Diferencia horaria de España con UTC: +01:00 en invierno y +02:00 desde el 28 de marzo de 2027 (cambio de hora).
 const off=d=>d>='2027-03-28'?'+02:00':'+01:00';
+// Para un partido de las jornadas 17+, devuelve el texto de fecha que se ve ("sáb 19 dic, 14:00") y el instante exacto ("at") en que se cierran las porras.
 function fxInfo(o){const t=new Date(o.d+'T12:00:00Z'),f=d=>({w:DS[d.getUTCDay()],n:d.getUTCDate(),m:MES[d.getUTCMonth()]});
  if(o.h){const x=f(t);return{txt:`${x.w} ${x.n} ${x.m}, ${o.h}`,at:Date.parse(`${o.d}T${o.h}:00${off(o.d)}`)}}
  /* sin horario: los partidos caen entre viernes y lunes (o entre semana); la porra se cierra antes del primer partido posible */
  const sun=t.getUTCDay()==0,a=new Date(t.getTime()-(sun?2:1)*864e5),b=new Date(t.getTime()+864e5),fa=f(a),fb=f(b),sd=a.toISOString().slice(0,10);
  return{txt:`${fa.w} ${fa.n}${fa.m==fb.m?'':' '+fa.m} – ${fb.w} ${fb.n} ${fb.m} · sin hora`,at:Date.parse(`${sd}T${sun?'21:00':'18:00'}:00${off(sd)}`)}}
+// M(j,i) = datos de fecha del partido i de la jornada j (en las jornadas 1-16 salen de G; en el resto, de fxInfo).
 const M=(j,i)=>j<L?G[j][i]:fxInfo(FX[j-L][i]);
+// PORRAS IMPORTADAS DE TU EXCEL (jornadas 1-16). Una línea por partido con las 8 porras separadas por comas, en el orden antiguo de jugadores (OLD_P). "0-0" = lo que ponía el Excel a quien no puso porra.
 const PR=[
   ["1-1,0-0,0-0,0-1,1-0,2-0,0-1,0-0", "0-2,0-0,0-2,3-2,0-1,1-2,1-1,0-0", "1-3,0-0,0-1,0-3,0-2,0-3,0-3,0-0", "2-2,0-0,1-1,2-0,1-1,2-1,1-1,0-0", "1-1,0-0,1-1,4-0,1-0,4-0,2-1,0-0", "2-0,0-0,1-0,2-0,2-0,5-0,2-0,0-0", "0-1,0-0,0-2,0-1,0-1,0-2,1-2,0-0", "3-1,0-0,2-1,3-1,2-0,4-0,2-0,0-0", "2-0,0-0,2-0,1-1,2-0,3-1,2-0,0-0", "3-0,0-0,2-0,1-0,3-0,4-0,2-0,0-0"],
   ["1-0,0-0,1-1,2-0,0-0,1-3,1-2,0-0", "1-1,0-0,2-1,1-0,0-0,3-1,3-1,0-0", "1-0,0-0,1-1,2-2,0-0,1-2,2-1,0-0", "1-2,0-0,0-1,1-1,0-0,0-2,1-1,0-0", "0-2,0-0,0-3,0-2,0-0,2-1,0-3,0-0", "1-3,0-0,0-1,2-0,0-0,2-1,2-2,0-0", "0-2,0-0,1-0,1-1,0-0,1-0,1-1,0-0", "0-3,0-0,0-3,0-3,0-0,0-5,0-2,0-0", "0-0,0-0,1-1,3-0,0-0,3-0,0-0,0-0", "0-2,0-0,0-0,0-2,0-0,2-2,1-2,0-0"],
@@ -571,9 +638,13 @@ const PR=[
 ];
 /* ADVPR ya esta en el orden actual de P (no se reordena con remapCsv, a diferencia de PR) */
 const ADVPR={'RSO-RMA':'0-0,2-3,0-2,2-1,0-0,1-3,1-2,0-0','BAR-ATM':'0-0,3-0,0-2,3-0,4-2,2-1,3-1,0-0'};
+// Orden que tenían los jugadores cuando se escribió PR (Pautist el primero).
 const OLD_P=['Pautist','AaronBTA','Gloomy','Metriqueo','NRK','Panto VI','Sati','Shettou'];
+// Para cada jugador del orden actual, en qué posición estaba en el orden antiguo.
 const PERM=P.map(n=>OLD_P.indexOf(n));
+// Reordena una línea de 8 porras del orden antiguo al orden actual.
 const remapCsv=v=>{const a=v.split(',');return PERM.every(i=>i>=0)?PERM.map(i=>a[i]).join(','):v};
+// Crea los datos iniciales: resultados reales + porras del Excel. Se usa la primera vez y con "Restaurar datos del Excel".
 function seed(){
   const S={res:{},pred:{},ed:{}};
   const put=(k,v,raw)=>(raw?v:remapCsv(v)).split(',').forEach((c,x)=>{S.pred[k+'.'+x]=c.split('-').map(Number)});
@@ -581,16 +652,22 @@ function seed(){
   FX.forEach((x,n)=>x.forEach((o,i)=>{if(!o.g)return;const k=(L+n)+'.'+i;S.res[k]=o.g;put(k,ADVPR[o.t.join('-')],true)}));
   return S;
 }
+// ESTADO. KEY = nombre con el que el móvil guarda una copia local · SB_URL / SB_KEY = dirección y clave PÚBLICA de Supabase (la clave "publishable" está pensada para ir en la web) · OB_KEY = cola de cambios sin enviar.
 const KEY='porra-v7',SB_URL='https://eoldqjfjglyhhgsrnbik.supabase.co',SB_KEY='sb_publishable_bbPQH2u_qhtcsNVXwDQUxA_MzkwudVB',OB_KEY='porra-outbox-v1';
+// S = TODO lo que se guarda: S.res (resultados), S.pred (porras) y S.ed (marcas de "editada por el admin"). Empieza con lo guardado en el móvil, o con los datos del Excel si no hay nada.
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.res)S=seed();
 S.pred=S.pred||{};S.ed=S.ed||{};
+// outbox = cola de cambios pendientes de enviar a Supabase. Sobrevive aunque cierres la app.
 let outbox=[];try{outbox=JSON.parse(localStorage.getItem(OB_KEY))||[]}catch(e){}
+// ¿Ha empezado el partido (j,i)? Sí si ya tiene resultado o si ya pasó su hora. Una vez empezado, la porra queda cerrada.
 const started=(j,i)=>!!S.res[j+'.'+i]||(j>=L&&Date.now()>=M(j,i).at);
+// Utilidades de jornada: título, "¿tiene todos sus resultados?" y "¿está a medias?" (partidos adelantados).
 const label=j=>'Jornada '+(j+1);
 const full=j=>J[j].every((_,i)=>S.res[j+'.'+i]);
 const partial=j=>PART.has(j)&&J[j].some((_,i)=>S.res[j+'.'+i])&&!full(j);
+// Cabeceras para hablar con Supabase: lectura, escritura completa y llamada a funciones.
 const SB_READ_H={apikey:SB_KEY};
 const SB_H={apikey:SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal,resolution=merge-duplicates'};
 const SB_RPC_H={apikey:SB_KEY,'Content-Type':'application/json'};
@@ -598,12 +675,15 @@ const SB_RPC_H={apikey:SB_KEY,'Content-Type':'application/json'};
    Cada toque se guarda como UNA porra suelta (funciones porra_set / porra_del de Supabase), nunca se sube el estado entero:
    asi nadie pisa las porras de otro. Los cambios pendientes van a la cola "outbox" (tambien en localStorage) y se reintentan
    hasta que llegan. Solo "Restaurar" y "Vaciar" (admin) suben el estado completo. */
+// Variables de la sincronización: último error, último fallo al descargar, hora de la última descarga, etc.
 let lastErr='',pullErr='',lastPull=0,lastLocal=0,flushing=false,pulling=false,retryTimer=null;
+// persist = guarda S en el móvil · saveOb = guarda la cola · hhmm = hora tipo "13:08" · canon = S como texto con claves ordenadas (para comparar dos estados) · errTxt = texto corto de un error.
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const saveOb=()=>{try{localStorage.setItem(OB_KEY,JSON.stringify(outbox))}catch(e){}};
 const hhmm=t=>new Date(t).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
 const canon=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v);
 const errTxt=e=>e instanceof TypeError?'sin red':String(e&&e.message||'error').slice(0,60);
+// Decide qué mensaje de estado se ve bajo el título: guardando, error, sincronizado… ("err" = rojo, "warn" = aviso).
 function syncInfo(){const n=outbox.length;
   if(n&&lastErr)return{c:'err',t:`⚠ ${n} cambio${n>1?'s':''} sin guardar en el servidor (${lastErr}). Reintentando… no cierres la app.`};
   if(n)return{c:'',t:'Guardando…'};
@@ -611,22 +691,27 @@ function syncInfo(){const n=outbox.length;
   if(pullErr)return{c:'warn',t:`Sin conexión con el servidor (${pullErr}). Última sincronización ${hhmm(lastPull)}.`};
   if(lastPull)return{c:'',t:`Sincronizado ✓ ${hhmm(lastPull)}`};
   return{c:'',t:'Conectando…'}}
+// Dibuja ese mensaje: syncHtml al pintar la página; paintSync lo actualiza sin repintar todo.
 const syncHtml=()=>{const s=syncInfo();return `<span class="sync ${s.c}" id="sync" role="status">${s.t}</span>`};
 const paintSync=()=>{const el=document.getElementById('sync');if(!el)return;const s=syncInfo();el.className='sync '+s.c;el.textContent=s.t};
 
+// post: llama a una función de Supabase (porra_set / porra_del). Si falla, lanza un error con el texto de la respuesta.
 async function post(fn,body){
   const r=await fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:SB_RPC_H,body:JSON.stringify(body)});
   if(r.ok)return;
   const t=await r.text().catch(()=>''),err=new Error(r.status+(t?' '+t:''));err.body=t;throw err}
+// send: envía UN cambio de la cola. Si la fila principal aún no existe, la crea con el estado completo y repite.
 async function send(it){
   const fn=it.op==='set'?'porra_set':'porra_del',body={p_sec:it.sec,p_k:it.k};if(it.op==='set')body.p_v=it.v;
   try{await post(fn,body)}
   catch(e){
     /* la fila 'main' aun no existe en Supabase: se crea con el estado completo y se repite */
     if(String(e.body||'').includes('sin_fila')){await pushRemote();await post(fn,body)}else throw e}}
+// pushRemote: sube el estado COMPLETO (solo para crear la fila, Restaurar y Vaciar).
 async function pushRemote(){
   const r=await fetch(`${SB_URL}/rest/v1/porra_estado?on_conflict=id`,{method:'POST',headers:SB_H,body:JSON.stringify([{id:'main',data:S,updated_at:new Date().toISOString()}])});
   if(!r.ok){const t=await r.text().catch(()=>'');throw new Error(r.status+(t?' '+t:''))}}
+// flush: vacía la cola enviando los cambios de uno en uno. Si algo falla, los conserva y reintenta a los 8 segundos.
 async function flush(){
   if(flushing)return;flushing=true;clearTimeout(retryTimer);
   try{
@@ -637,9 +722,13 @@ async function flush(){
     lastErr='';
   }catch(e){lastErr=errTxt(e);retryTimer=setTimeout(flush,8000)}
   finally{flushing=false;paintSync()}}
+// touch: apunta un cambio nuevo en la cola (si ya había uno pendiente para la misma porra, se sustituye por el último) e intenta enviarlo.
 function touch(op,sec,k,v){lastLocal=Date.now();outbox=outbox.filter(o=>!(o.sec===sec&&o.k===k));outbox.push({op,sec,k,v});saveOb();paintSync();flush()}
+// fullPush: encola "subir todo" (lo usan Restaurar y Vaciar).
 function fullPush(){lastLocal=Date.now();outbox=[{op:'full'}];saveOb();paintSync();flush()}
+// ¿Tiene el usuario un desplegable abierto? Entonces no repintamos, para no cerrárselo.
 const editing=()=>{const a=document.activeElement;return !!a&&a.tagName==='SELECT'};
+// pullRemote: descarga lo último del servidor (al abrir, cada 30 s y al volver a la app). Solo lo acepta si no hay nada pendiente de enviar, para no borrar porras recién puestas.
 async function pullRemote(){
   if(pulling)return;pulling=true;const t0=Date.now();
   try{
@@ -654,28 +743,41 @@ async function pullRemote(){
   }catch(e){pullErr=errTxt(e)}
   finally{pulling=false;paintSync()}}
 
+// ESTADO DE LA PANTALLA (no se guarda): tab = pestaña activa · jor = jornada que se ve (empieza en la 17) · mode = Porras/Resultados en Admin · who = jugador elegido en Admin · mem = tabla de Miembros que se ve · evoMode = Posición/Puntos · wipeArm/resetArm = "toca otra vez para confirmar".
 let tab='porra',prevTab='porra',jor=L,mode='pred',who=0,mem=me===null?0:me,evoMode='pos',wipeArm=false,resetArm=false;
-function pts(p,r){if(!p||!r)return 0;if(p[0]==r[0]&&p[1]==r[1])return 5;const a=p[0]-p[1],b=r[0]-r[1];return a==b?3:Math.sign(a)==Math.sign(b)?2:0}
+// PUNTOS. pts(porra, resultado): 5 = marcador exacto · 3 = mismo ganador (o empate) y misma diferencia de goles · 2 = solo acierta ganador o empate · 0 = nada. Quien no ha puesto porra cuenta como 0-0.
+function pts(p,r){if(!r)return 0;if(!p)p=[0,0];if(p[0]==r[0]&&p[1]==r[1])return 5;const a=p[0]-p[1],b=r[0]-r[1];return a==b?3:Math.sign(a)==Math.sign(b)?2:0}
+// stats(j): puntos y marcadores exactos de cada jugador en la jornada j.
 function stats(j){return P.map((name,x)=>{let t=0,ex=0;J[j].forEach((_,i)=>{const v=pts(S.pred[j+'.'+i+'.'+x],S.res[j+'.'+i]);t+=v;if(v==5)ex++});return{name,x,t,ex}})}
+// awards(j): quién es MVP (más puntos) y LVP (menos puntos) de la jornada j. Si empatan salen todos. Devuelve null si la jornada está a medias o aún no hay resultados.
 function awards(j){if(partial(j))return null;if(!J[j].some((_,i)=>S.res[j+'.'+i]))return null;const s=stats(j).sort((a,b)=>b.t-a.t||b.ex-a.ex),same=a=>s.filter(o=>o.t==a.t);const m=same(s[0]),l=same(s[s.length-1]);return{m,l:m.length==P.length?[]:l,done:J[j].every((_,i)=>S.res[j+'.'+i])}}
+// Etiqueta "Editada por el admin" (con la fecha) bajo una porra que él cambió.
 const edTag=k=>S.ed[k]?`<span class="tag">Editada por el admin · ${S.ed[k]}</span>`:'';
+// stepper: el contador "− 2 +" de goles. kind = porra o resultado; dis = bloqueado.
 function stepper(kind,k,v,i,dis){const lab=kind=='res'?'resultado':'predicción';return `<div class="step"><button data-s="${kind}|${k}|${i}|-1" aria-label="Restar gol, ${lab}" ${dis?'disabled':''}>−</button><span class="num">${v?v[i]:'–'}</span><button data-s="${kind}|${k}|${i}|1" aria-label="Sumar gol, ${lab}" ${dis?'disabled':''}>+</button></div>`}
+// matchCard: la tarjeta de un partido (fecha, escudos, nombres y contadores). Sirve para tu porra y para Admin.
 function matchCard(j,i,kind,x){const m=J[j][i],mk=j+'.'+i,k=kind=='res'?mk:mk+'.'+x,v=S[kind=='res'?'res':'pred'][k],r=S.res[mk],lock=tab=='porra'&&started(j,i);
  let right=kind=='res'?(r?`<button class="link" data-clear="${mk}">Quitar resultado</button>`:'<span>Sin jugar</span>'):r?`<span>Final ${r[0]}-${r[1]} · <b class="pts">+${pts(v,r)}</b></span>`:`<span>${v?'Guardada':'Sin poner'}</span>`;
  return `<div class="card"><div class="meta"><span>${M(j,i).txt}${lock?' · cerrado':''}</span>${right}</div>${[0,1].map(n=>`<div class="row">${shirt(m[n])}<span class="name">${T[m[n]]}</span>${stepper(kind,k,v,n,lock)}</div>`).join('')}${kind=='pred'?edTag(k):''}</div>`}
+// rounds: la barra "‹ Jornada 17 ›" para cambiar de jornada.
 const rounds=()=>`<div class="round"><button data-j="-1" aria-label="Jornada anterior" ${jor==0?'disabled':''}>‹</button><select id="jsel" aria-label="Jornada">${J.map((_,j)=>`<option value="${j}" ${j==jor?'selected':''}>${label(j)}</option>`).join('')}</select><button data-j="1" aria-label="Jornada siguiente" ${jor==J.length-1?'disabled':''}>›</button></div>`;
+// head: la cabecera de cada pantalla (título, subtítulo, botón Entrar/tu nombre, Admin y estado de sincronización).
 const head=(t,s)=>`<header class="top"><h1>${t}</h1><div style="display:flex;gap:6px;flex:none"><button class="adm" id="switch-me">${me===null?'Entrar':P[me]}</button>${me===ADMIN_IDX?`<button class="adm" data-t="admin" ${tab=='admin'?'aria-current="page"':''}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg>Admin</button>`:''}</div></header><p class="sub">${s}</p>${syncHtml()}`;
+// tbl: construye una tabla de LaLiga (3 puntos por victoria, 1 por empate) a partir de unos marcadores. Desempata por diferencia de goles y goles a favor.
 function tbl(pick){const R={};TT.forEach(c=>R[c]={c,pj:0,gf:0,gc:0,pts:0});let n=0;
  J.forEach((ms,j)=>ms.forEach((m,i)=>{const r=pick(j+'.'+i);if(!r)return;n++;
   [[0,1],[1,0]].forEach(([a,b])=>{const t=R[m[a]];t.pj++;t.gf+=r[a];t.gc+=r[b];t.pts+=r[a]>r[b]?3:r[a]==r[b]?1:0})}));
  return{n,rows:Object.values(R).sort((a,b)=>b.pts-a.pts||(b.gf-b.gc)-(a.gf-a.gc)||b.gf-a.gf||T[a.c].localeCompare(T[b.c]))}}
+// table(x): tabla de LaLiga según las porras del jugador x (x = -1 es la tabla REAL). Añade Δ Pos y Δ Pts: la diferencia con la tabla real de esos mismos partidos.
 function table(x){if(x<0)return tbl(k=>S.res[k]);
- const ok=k=>S.res[k]&&S.pred[k+'.'+x],p=tbl(k=>ok(k)&&S.pred[k+'.'+x]),re=tbl(k=>ok(k)&&S.res[k]),real={};
+ const ok=k=>S.res[k],p=tbl(k=>ok(k)&&(S.pred[k+'.'+x]||[0,0])),re=tbl(k=>ok(k)&&S.res[k]),real={};
  re.rows.forEach((o,n)=>real[o.c]={n:n+1,pts:o.pts});
  p.rows.forEach((o,n)=>{o.dp=real[o.c].n-(n+1);o.dpts=o.pts-real[o.c].pts});return p}
+// evoData: puntos acumulados y puesto de cada jugador tras cada jornada terminada.
 function evoData(){const done=J.map((_,j)=>j).filter(j=>!partial(j)&&J[j].some((_,i)=>S.res[j+'.'+i])),cum=P.map(()=>({t:0,ex:0})),pts=[],pos=[];
  done.forEach(j=>{stats(j).forEach(o=>{cum[o.x].t+=o.t;cum[o.x].ex+=o.ex});pts.push(cum.map(c=>c.t));const r=[];P.map((_,x)=>x).sort((a,b)=>cum[b].t-cum[a].t||cum[b].ex-cum[a].ex||a-b).forEach((x,n)=>r[x]=n+1);pos.push(r)});
  return{done,pts,pos}}
+// chart: dibuja la gráfica de Evolución (una línea por jugador).
 function chart(d,mode){const W=360,H=250,l=30,r=88,tp=14,b=30,w=W-l-r,h=H-tp-b,n=d.done.length,X=i=>l+(n==1?w/2:i*w/(n-1)),data=mode=='pos'?d.pos:d.pts;
  let step=1,hi=P.length;if(mode!='pos'){step=Math.max(1,Math.ceil(Math.max(...data.flat())/4));hi=step*4}
  const Y=v=>mode=='pos'?tp+(v-1)/(P.length-1)*h:tp+(1-v/hi)*h,ticks=mode=='pos'?P.map((_,k)=>k+1):[0,1,2,3,4].map(k=>k*step);
@@ -686,42 +788,56 @@ function chart(d,mode){const W=360,H=250,l=30,r=88,tp=14,b=30,w=W-l-r,h=H-tp-b,n
  g+=e.map(o=>`<circle cx="${W-r+8}" cy="${o.y}" r="4" style="fill:var(--c${o.x})"/><text class="lb" x="${W-r+16}" y="${o.y+4}">${P[o.x]}</text>`).join('');
  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${mode=='pos'?'Posición':'Puntos acumulados'} de cada jugador por jornada">${g}</svg>`}
 /* texto de la porra de un jugador en una jornada, listo para pegar en WhatsApp */
-const exportText=(j,x)=>'PORRA JORNADA '+(j+1)+'\n'+J[j].map((m,i)=>{const v=S.pred[j+'.'+i+'.'+x];return `${T[m[0]]} ${T[m[1]]} ${v?v[0]+'-'+v[1]:'sin porra'}`}).join('\n');
+const exportText=(j,x)=>'PORRA JORNADA '+(j+1)+'\n'+J[j].map((m,i)=>{const v=S.pred[j+'.'+i+'.'+x];return `${T[m[0]]} ${T[m[1]]} ${v?v[0]+'-'+v[1]:'0-0 (s.p.)'}`}).join('\n');
+// exportBlock: los botones Copiar y WhatsApp.
 const exportBlock=()=>`<h2>Exportar porra</h2><div class="exp-btns"><button id="ex-copy">Copiar</button><button id="ex-wa" class="wa">WhatsApp</button></div>`;
+// PANTALLAS. Cada función devuelve el HTML de una pestaña; render() elige la de la pestaña activa y la pinta.
 const views={
+// Pestaña PORRA: tus partidos de la jornada (primero los abiertos), contadores para tus goles y botones de exportar.
 porra(){const open=J[jor].map((_,i)=>i).filter(i=>!started(jor,i)),done=open.filter(i=>S.pred[jor+'.'+i+'.'+me]).length;
  if(me===null)return head('Tu porra','Pulsa Entrar arriba para poner tu código.')+'<div class="card">Introduce tu código de 4 dígitos para ver y editar tu porra.</div>';
  const order=[...open,...J[jor].map((_,i)=>i).filter(i=>started(jor,i))];
  return head('Tu porra',open.length?`${done} de ${open.length} partidos abiertos con predicción. Se guarda al tocar.`:'Jornada cerrada.')+rounds()+order.map(i=>matchCard(jor,i,'pred',me)).join('')+exportBlock()},
+// Pestaña JORNADA: MVP y LVP, los partidos con las porras de todos (solo cuando el partido ya empezó) y la mini clasificación.
 jornada(){const a=awards(jor);let h=head('La jornada','Exacto +5 · ganador y diferencia +3 · ganador o empate +2')+rounds();
  if(a){const names=l=>l.length<2?l.map(o=>o.name).join(''):l.slice(0,-1).map(o=>o.name).join(', ')+' y '+l[l.length-1].name;h+=`<div class="duo"><div class="award"><small>MVP${a.done?'':' provisional'}</small><strong>${names(a.m)}</strong><small>${a.m[0].t} puntos</small></div><div class="award lvp"><small>LVP${a.done?'':' provisional'}</small><strong>${a.l.length?names(a.l):'Nadie'}</strong><small>${a.l.length?a.l[0].t+' puntos':'Empate general'}</small></div></div>`}
- if(partial(jor))h+='<p class="sub">Esta jornada tiene dos partidos adelantados por la Supercopa, ya jugados. Sus puntos ya cuentan en la clasificación. El MVP y el LVP se darán cuando se jueguen todos.</p>';h+='<h2>Partidos</h2>'+J[jor].map((m,i)=>{const k=jor+'.'+i,r=S.res[k];return `<div class="card"><div class="meta"><span>${M(jor,i).txt}</span></div><div class="row">${shirt(m[0])}<span class="name">${T[m[0]]}</span><span class="score">${r?r[0]+' - '+r[1]:'vs'}</span><span class="name" style="text-align:right">${T[m[1]]}</span>${shirt(m[1])}</div>${started(jor,i)?`<div class="picks">${P.map((p,x)=>{const v=S.pred[k+'.'+x],n=pts(v,r);return `<div class="pick ${n?'hit':''}"><span>${p}${S.ed[k+'.'+x]?' ✎':''} ${v?v[0]+'-'+v[1]:'sin porra'}</span><b class="pts">+${n}</b></div>`}).join('')}</div>`:'<p class="sub">Las porras de los demás se ven cuando empiece.</p>'}</div>`}).join('');
+ if(partial(jor))h+='<p class="sub">Esta jornada tiene dos partidos adelantados por la Supercopa, ya jugados. Sus puntos ya cuentan en la clasificación. El MVP y el LVP se darán cuando se jueguen todos.</p>';h+='<h2>Partidos</h2>'+J[jor].map((m,i)=>{const k=jor+'.'+i,r=S.res[k];return `<div class="card"><div class="meta"><span>${M(jor,i).txt}</span></div><div class="row">${shirt(m[0])}<span class="name">${T[m[0]]}</span><span class="score">${r?r[0]+' - '+r[1]:'vs'}</span><span class="name" style="text-align:right">${T[m[1]]}</span>${shirt(m[1])}</div>${started(jor,i)?`<div class="picks">${P.map((p,x)=>{const v=S.pred[k+'.'+x],n=pts(v,r);return `<div class="pick ${n?'hit':''}"><span>${p}${S.ed[k+'.'+x]?' ✎':''} ${v?v[0]+'-'+v[1]:'0-0 (s.p.)'}</span><b class="pts">+${n}</b></div>`}).join('')}</div>`:'<p class="sub">Las porras de los demás se ven cuando empiece.</p>'}</div>`}).join('');
  /* mini clasificación solo de esta jornada: empates en puntos comparten puesto, dentro del empate van antes los que tienen más exactos */
  const mini=(()=>{if(!J[jor].some((_,i)=>S.res[jor+'.'+i]))return '';const s=stats(jor).sort((a,b)=>b.t-a.t||b.ex-a.ex||a.x-b.x);let pos=0;
   return '<h2>Clasificación de la jornada</h2><div>'+s.map((o,n)=>{if(n==0||o.t!=s[n-1].t)pos=n+1;return `<div class="rank"><span class="pos">${pos}</span><span class="name">${o.name}<br><small class="sub">${o.ex} exacto${o.ex==1?'':'s'}</small></span><span class="total">${o.t}</span></div>`}).join('')+'</div>'+(full(jor)?'':'<p class="sub">Provisional: aún quedan partidos por jugar.</p>')})();
- return h+mini+'<p class="sub">✎ Predicción editada por el admin.</p>'},
+ return h+mini+'<p class="sub">✎ Predicción editada por el admin. s.p. = sin porra: cuenta como 0-0.</p>'},
+// Pestaña TABLA: clasificación general sumando todas las jornadas (desempata por marcadores exactos).
 tabla(){const all=P.map((name,x)=>({name,t:0,ex:0,m:0,l:0}));J.forEach((_,j)=>{stats(j).forEach(o=>{all[o.x].t+=o.t;all[o.x].ex+=o.ex});const a=awards(j);if(a&&a.done){a.m.forEach(o=>all[o.x].m++);a.l.forEach(o=>all[o.x].l++)}});
  all.sort((a,b)=>b.t-a.t||b.ex-a.ex);return head('Clasificación','Todas las jornadas. Empates: más marcadores exactos.')+'<div>'+all.map((o,n)=>`<div class="rank ${n===0?'p1':n===1?'p2':n===2?'p3':n>=6?'rel':''}"><span class="pos">${n+1}</span><span class="name">${o.name}<br><small class="sub">${o.ex} exactos · ${o.m} MVP · ${o.l} LVP</small></span><span class="total">${o.t}</span></div>`).join('')+'</div>'},
+// Pestaña MIEMBROS: la tabla de LaLiga que saldría con las porras de cada jugador (o la real).
 miembros(){const sel=mem,t=table(sel),real=sel<0,fp=v=>v>0?'▲'+v:v<0?'▼'+-v:'=',sg=v=>v>0?'+'+v:v<0?'−'+-v:'0';
  return head('Miembros',real?'Tabla real de LaLiga con los resultados puestos en la app.':sel===me?'Así quedaría LaLiga con tus porras de los partidos ya jugados.':`Así quedaría LaLiga con las porras de ${P[sel]} en los partidos ya jugados.`)
  +`<div class="chips" role="group" aria-label="Elegir tabla">${P.map((p,x)=>`<button data-mem="${x}" aria-pressed="${sel==x}">${p}</button>`).join('')}<button data-mem="-1" aria-pressed="${real}">Real</button></div>`
  +`<div class="tr th ${real?'sm':''}"><span>#</span><span style="text-align:left">Equipo</span><span>PJ</span><span>DG</span><span>Pts</span>${real?'':'<span>Δ Pos</span><span>Δ Pts</span>'}</div>`
  +t.rows.map((o,n)=>`<div class="tr ${real?'sm':''} ${zone(n)}"><span>${n+1}</span><span class="tn">${shirt(o.c)}<span>${T[o.c]}</span></span><span>${o.pj}</span><span>${o.gf-o.gc>0?'+':''}${o.gf-o.gc}</span><b>${o.pts}</b>${real?'':`<span>${fp(o.dp)}</span><span>${sg(o.dpts)}</span>`}</div>`).join('')
  +`<p class="sub">Oro: campeón · Azul: Champions · Naranja: Europa League · Verde: Conference · Rosa: descenso. Calculada con ${t.n} partidos.${real?'':' Δ Pos: puestos que el equipo sube (▲) o baja (▼) respecto a la tabla real de esos mismos partidos. Δ Pts: puntos de más (+) o de menos (−).'}</p>`},
+// Pestaña EVOLUCIÓN: gráfica y tabla de cómo cambian los puestos y los puntos jornada a jornada.
 evolucion(){const d=evoData(),n=d.done.length;
  if(!n)return head('Evolución','Aún no hay resultados.')+'<div class="card">Cuando el admin ponga el primer resultado verás aquí cómo cambia la clasificación jornada a jornada.</div>';
  const lp=d.pos[n-1],lead=lp.indexOf(1),data=evoMode=='pos'?d.pos:d.pts,suf=evoMode=='pos'?'º':'';
  return head('Evolución',`Tras ${n} jornada${n>1?'s':''}: ${me===null?`lidera ${P[lead]}.`:lead==me?'vas primero.':`lidera ${P[lead]} y tú vas ${lp[me]}º.`}`)
  +`<div class="seg"><button data-evo="pos" aria-pressed="${evoMode=='pos'}">Posición</button><button data-evo="pts" aria-pressed="${evoMode=='pts'}">Puntos acumulados</button></div>`
  +`<div class="card">${chart(d,evoMode)}</div><h2>${evoMode=='pos'?'Puesto':'Puntos'} tras cada jornada</h2><div class="scroll"><table class="pt"><thead><tr><th>Jugador</th>${d.done.map(j=>`<th>J${j+1}</th>`).join('')}</tr></thead><tbody>${P.map((p,x)=>`<tr><th scope="row">${p}</th>${d.done.map((_,i)=>`<td class="${evoMode=='pos'&&data[i][x]==1?'first':''}">${data[i][x]}${suf}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${J.some((_,j)=>partial(j))?'<p class="sub">No incluye los partidos adelantados de la jornada 23, que sí suman en la clasificación general.</p>':''}`},
+// Pestaña ADMIN (solo Pautist): poner resultados y editar la porra de cualquiera.
 admin(){return head('Admin',mode=='pred'?'Añade o cambia la porra de cualquiera. Queda marcada a la vista del grupo.':'Pon los resultados. Los puntos se recalculan solos.')+`<div class="seg"><button data-m="pred" aria-pressed="${mode=='pred'}">Porras</button><button data-m="res" aria-pressed="${mode=='res'}">Resultados</button></div>`+(mode=='pred'?`<select id="who" aria-label="Jugador">${P.map((p,x)=>`<option value="${x}" ${x==who?'selected':''}>Porra de ${p}</option>`).join('')}</select>`:'')+rounds()+J[jor].map((_,i)=>matchCard(jor,i,mode,who)).join('')+`<button id="reset">${resetArm?'Toca otra vez: sustituye las porras y resultados de TODOS por los del Excel':'Restaurar datos del Excel'}</button><button id="wipe">${wipeArm?'Toca otra vez para borrar todas las porras':'Vaciar todas las porras'}</button><p class="sub">Resultados y porras de las jornadas 1 a 16 vienen del Excel. Una porra 0-0 es la que el Excel daba por defecto a quien no la puso.</p>`}};
+// render: pinta la pestaña activa y la barra de pestañas de abajo. Se llama cada vez que algo cambia.
 function render(){app.innerHTML=views[tab]();nav.innerHTML=[['porra','Porra'],['jornada','Jornada'],['tabla','Tabla'],['miembros','Miembros'],['evolucion','Evolución']].map(([k,l])=>`<button data-t="${k}" ${k==tab?'aria-current="page"':''}>${l}</button>`).join('')}
+// Los dos huecos del HTML que rellenamos.
 const app=document.getElementById('app'),nav=document.getElementById('nav');
+// CLICS. Un único oyente para todos los botones: según el botón (su id o sus data-…) hace una cosa u otra. Al final guarda y repinta.
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ // Exportar: WhatsApp abre wa.me con el texto ya escrito; Copiar lo deja en el portapapeles.
  if(b.id==='ex-wa'){window.open('https://wa.me/?text='+encodeURIComponent(exportText(jor,me)),'_blank');return}
  if(b.id==='ex-copy'){const txt=exportText(jor,me),ok=()=>{b.textContent='Copiado ✓';setTimeout(()=>{if(b.isConnected)b.textContent='Copiar'},1800)};
   (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(txt):Promise.reject()).then(ok).catch(()=>{const a=document.createElement('textarea');a.value=txt;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(_){}a.remove()});return}
+// Botón Entrar / tu nombre.
 if(b.id==='switch-me'){askPin();return}
+// Cambio de pestaña (data-t). Admin solo para el admin; si ya estás en Admin, el botón vuelve a la pestaña anterior.
 if(d.t){
   if(d.t==='admin'){
     if(me!==ADMIN_IDX){alert('Solo Pautist puede entrar en Admin');return}
@@ -731,18 +847,29 @@ if(d.t){
   tab=d.t;render();scrollTo(0,0);return
 }
 
+ // Cambios de pantalla: jornada (data-j), modo de Admin (data-m), tabla de Miembros (data-mem) y gráfica (data-evo).
  if(d.j)jor+=+d.j;if(d.m)mode=d.m;if(d.mem!==undefined)mem=+d.mem;if(d.evo)evoMode=d.evo;
+ // "Quitar resultado" (Admin): borra el resultado y lo apunta en la cola.
  if(d.clear){delete S.res[d.clear];touch('del','res',d.clear)}
+ // Restaurar y Vaciar necesitan dos toques seguidos: cualquier otro botón cancela la confirmación.
  if(b.id!='wipe')wipeArm=false;if(b.id!='reset')resetArm=false;
+ // Restaurar (2 toques): vuelve a los datos del Excel y los sube. Vaciar (2 toques): borra todas las porras.
  if(b.id=='reset'){if(!resetArm){resetArm=true;render();return}resetArm=false;S=seed();fullPush()}
  if(b.id=='wipe'){if(wipeArm){S.pred={};S.ed={};wipeArm=false;fullPush()}else{wipeArm=true;render();return}}
+ // Botones − / + de un contador (data-s = tipo|partido|lado|±1): cambia el valor (entre 0 y 20), lo guarda en S y lo apunta en la cola para enviarlo. Si el admin edita la porra de otro, la marca como editada.
  if(d.s){const[kind,k,i,n]=d.s.split('|'),sec=kind=='res'?'res':'pred',o=S[sec],old=o[k],v=old?[...old]:[0,0];v[i]=Math.max(0,Math.min(20,v[i]+ +n));o[k]=v;touch('set',sec,k,v);
  if(kind=='pred'&&tab=='admin'){const t=new Date();S.ed[k]=t.getDate()+'/'+(t.getMonth()+1);touch('set','ed',k,S.ed[k])}}
+ // Guarda copia en el móvil, repinta y devuelve el foco al botón tocado (para poder tocar varias veces seguidas).
  persist();render();const f=d.s&&document.querySelector(`[data-s="${d.s}"]`);if(f)f.focus({preventScroll:true})});
+// Desplegables (jugador en Admin y jornada): al cambiar, se actualiza y se repinta.
 document.addEventListener('change',e=>{if(e.target.id=='who'){who=+e.target.value;render()}if(e.target.id=='jsel'){jor=+e.target.value;render()}});
+// ARRANQUE: pinta la pantalla, envía lo que hubiera quedado pendiente y descarga lo último del servidor.
 render();paintSync();flush();pullRemote();
+// Refresco automático cada 30 segundos mientras la app está a la vista.
 setInterval(()=>{if(!document.hidden)pullRemote()},30000);
+// Al volver a la app desde otra app o pestaña: envía pendientes y refresca.
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){flush();pullRemote()}});
+// Al recuperar la conexión a internet: envía pendientes y refresca.
 addEventListener('online',()=>{flush();pullRemote()});
 </script>
 
