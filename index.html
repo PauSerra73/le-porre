@@ -790,7 +790,20 @@ function chart(d,mode){const W=360,H=250,l=30,r=88,tp=14,b=30,w=W-l-r,h=H-tp-b,n
 /* texto de la porra de un jugador en una jornada, listo para pegar en WhatsApp */
 const exportText=(j,x)=>'PORRA JORNADA '+(j+1)+'\n'+J[j].map((m,i)=>{const v=S.pred[j+'.'+i+'.'+x];return `${T[m[0]]} ${T[m[1]]} ${v?v[0]+'-'+v[1]:'0-0 (s.p.)'}`}).join('\n');
 // exportBlock: los botones Copiar y WhatsApp.
-const exportBlock=()=>`<h2>Exportar porra</h2><div class="exp-btns"><button id="ex-copy">Copiar</button><button id="ex-wa" class="wa">WhatsApp</button></div>`;
+// kind dice qué se exporta: 'porra' (tu porra), 'tabla' (clasificación general) o 'jornada' (clasificación de la jornada).
+const exportBlock=(kind='porra',title='Exportar porra')=>`<h2>${title}</h2><div class="exp-btns"><button id="ex-copy" data-ex="${kind}">Copiar</button><button id="ex-wa" data-ex="${kind}" class="wa">WhatsApp</button></div>`;
+/* Filas de la clasificación general (suma de todas las jornadas). Las usan la pestaña Tabla y su exportación. */
+const allRows=()=>{const all=P.map((name,x)=>({name,t:0,ex:0,m:0,l:0}));J.forEach((_,j)=>{stats(j).forEach(o=>{all[o.x].t+=o.t;all[o.x].ex+=o.ex});const a=awards(j);if(a&&a.done){a.m.forEach(o=>all[o.x].m++);a.l.forEach(o=>all[o.x].l++)}});return all.sort((a,b)=>b.t-a.t||b.ex-a.ex)};
+/* Última jornada con algún resultado (-1 si aún no hay ninguno). */
+const lastPlayed=()=>{let l=-1;J.forEach((ms,j)=>{if(ms.some((_,i)=>S.res[j+'.'+i]))l=j});return l};
+/* Texto de una clasificación: título, línea en blanco y "1. Nombre 240 pts". pos(n) da el puesto de la fila n. */
+const rankText=(title,rows,pos)=>title+'\n\n'+rows.map((o,n)=>pos(n)+'. '+o.name+' '+o.t+(o.t==1?' pt':' pts')).join('\n');
+/* Clasificación general tal como se ve en la pestaña Tabla, con el nº de la última jornada jugada. */
+const tablaText=()=>rankText('Clasificación Jornada '+(lastPlayed()+1),allRows(),n=>n+1);
+/* Clasificación de una sola jornada (empates comparten puesto, igual que la mini clasificación). */
+const jornadaText=j=>{const s=stats(j).sort((a,b)=>b.t-a.t||b.ex-a.ex||a.x-b.x),ps=[];s.forEach((o,n)=>ps[n]=n&&o.t==s[n-1].t?ps[n-1]:n+1);return rankText('Clasificación Jornada '+(j+1)+(full(j)?'':' (provisional)'),s,n=>ps[n])};
+/* Qué texto toca según el botón pulsado. */
+const exportFor=k=>k=='tabla'?tablaText():k=='jornada'?jornadaText(jor):exportText(jor,me);
 // PANTALLAS. Cada función devuelve el HTML de una pestaña; render() elige la de la pestaña activa y la pinta.
 const views={
 // Pestaña PORRA: tus partidos de la jornada (primero los abiertos), contadores para tus goles y botones de exportar.
@@ -805,10 +818,9 @@ jornada(){const a=awards(jor);let h=head('La jornada','Exacto +5 · ganador y di
  /* mini clasificación solo de esta jornada: empates en puntos comparten puesto, dentro del empate van antes los que tienen más exactos */
  const mini=(()=>{if(!J[jor].some((_,i)=>S.res[jor+'.'+i]))return '';const s=stats(jor).sort((a,b)=>b.t-a.t||b.ex-a.ex||a.x-b.x);let pos=0;
   return '<h2>Clasificación de la jornada</h2><div>'+s.map((o,n)=>{if(n==0||o.t!=s[n-1].t)pos=n+1;return `<div class="rank"><span class="pos">${pos}</span><span class="name">${o.name}<br><small class="sub">${o.ex} exacto${o.ex==1?'':'s'}</small></span><span class="total">${o.t}</span></div>`}).join('')+'</div>'+(full(jor)?'':'<p class="sub">Provisional: aún quedan partidos por jugar.</p>')})();
- return h+mini+'<p class="sub">✎ Predicción editada por el admin. s.p. = sin porra: cuenta como 0-0.</p>'},
+ return h+mini+(mini?exportBlock('jornada','Exportar clasificación de la jornada'):'')+'<p class="sub">✎ Predicción editada por el admin. s.p. = sin porra: cuenta como 0-0.</p>'},
 // Pestaña TABLA: clasificación general sumando todas las jornadas (desempata por marcadores exactos).
-tabla(){const all=P.map((name,x)=>({name,t:0,ex:0,m:0,l:0}));J.forEach((_,j)=>{stats(j).forEach(o=>{all[o.x].t+=o.t;all[o.x].ex+=o.ex});const a=awards(j);if(a&&a.done){a.m.forEach(o=>all[o.x].m++);a.l.forEach(o=>all[o.x].l++)}});
- all.sort((a,b)=>b.t-a.t||b.ex-a.ex);return head('Clasificación','Todas las jornadas. Empates: más marcadores exactos.')+'<div>'+all.map((o,n)=>`<div class="rank ${n===0?'p1':n===1?'p2':n===2?'p3':n>=6?'rel':''}"><span class="pos">${n+1}</span><span class="name">${o.name}<br><small class="sub">${o.ex} exactos · ${o.m} MVP · ${o.l} LVP</small></span><span class="total">${o.t}</span></div>`).join('')+'</div>'},
+tabla(){const all=allRows();return head('Clasificación','Todas las jornadas. Empates: más marcadores exactos.')+'<div>'+all.map((o,n)=>`<div class="rank ${n===0?'p1':n===1?'p2':n===2?'p3':n>=6?'rel':''}"><span class="pos">${n+1}</span><span class="name">${o.name}<br><small class="sub">${o.ex} exactos · ${o.m} MVP · ${o.l} LVP</small></span><span class="total">${o.t}</span></div>`).join('')+'</div>'+(lastPlayed()>=0?exportBlock('tabla','Exportar clasificación'):'')},
 // Pestaña MIEMBROS: la tabla de LaLiga que saldría con las porras de cada jugador (o la real).
 miembros(){const sel=mem,t=table(sel),real=sel<0,fp=v=>v>0?'▲'+v:v<0?'▼'+-v:'=',sg=v=>v>0?'+'+v:v<0?'−'+-v:'0';
  return head('Miembros',real?'Tabla real de LaLiga con los resultados puestos en la app.':sel===me?'Así quedaría LaLiga con tus porras de los partidos ya jugados.':`Así quedaría LaLiga con las porras de ${P[sel]} en los partidos ya jugados.`)
@@ -832,8 +844,8 @@ const app=document.getElementById('app'),nav=document.getElementById('nav');
 // CLICS. Un único oyente para todos los botones: según el botón (su id o sus data-…) hace una cosa u otra. Al final guarda y repinta.
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  // Exportar: WhatsApp abre wa.me con el texto ya escrito; Copiar lo deja en el portapapeles.
- if(b.id==='ex-wa'){window.open('https://wa.me/?text='+encodeURIComponent(exportText(jor,me)),'_blank');return}
- if(b.id==='ex-copy'){const txt=exportText(jor,me),ok=()=>{b.textContent='Copiado ✓';setTimeout(()=>{if(b.isConnected)b.textContent='Copiar'},1800)};
+ if(b.id==='ex-wa'){window.open('https://wa.me/?text='+encodeURIComponent(exportFor(b.dataset.ex)),'_blank');return}
+ if(b.id==='ex-copy'){const txt=exportFor(b.dataset.ex),ok=()=>{b.textContent='Copiado ✓';setTimeout(()=>{if(b.isConnected)b.textContent='Copiar'},1800)};
   (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(txt):Promise.reject()).then(ok).catch(()=>{const a=document.createElement('textarea');a.value=txt;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(_){}a.remove()});return}
 // Botón Entrar / tu nombre.
 if(b.id==='switch-me'){askPin();return}
