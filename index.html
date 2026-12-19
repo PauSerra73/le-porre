@@ -76,10 +76,50 @@ nav button[aria-current=page]{color:var(--accent);box-shadow:inset 0 3px var(--a
 .sync{display:block;margin-top:6px;font-size:12px;color:var(--muted)}
 .sync.err{background:var(--shame);color:var(--on);border-radius:8px;padding:8px 10px;font-weight:600;font-size:13px}
 .sync.warn{color:var(--shame);font-weight:600}
+.fatal{position:fixed;inset:0;z-index:9999;background:var(--bg);color:var(--fg);display:flex;align-items:center;justify-content:center;padding:20px}
+.fatal .box{max-width:420px;width:100%;background:var(--card);border:2px solid var(--shame);border-radius:16px;padding:18px}
+.fatal h2{margin:0 0 8px;color:var(--shame)}
+.fatal pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;max-height:180px;overflow:auto}
+.fatal .act{display:flex;gap:8px;margin-top:12px}
+.fatal button{flex:1}
+.rank{border-left:4px solid transparent;padding-left:8px}
+.rank.p1{border-left-color:var(--mvp);background:color-mix(in srgb,var(--mvp) 13%,var(--card))}
+.rank.p1 .pos,.rank.p1 .total{color:var(--mvp)}
+.rank.p2{border-left-color:#9aa5ad;background:color-mix(in srgb,#9aa5ad 13%,var(--card))}
+.rank.p2 .pos,.rank.p2 .total{color:#7d8a93}
+.rank.p3{border-left-color:#cd7f32;background:color-mix(in srgb,#cd7f32 13%,var(--card))}
+.rank.p3 .pos,.rank.p3 .total{color:#b86b20}
+.rank.rel{border-left-color:var(--shame);background:color-mix(in srgb,var(--shame) 11%,var(--card))}
+.rank.rel .pos,.rank.rel .total{color:var(--shame)}
 </style>
 <div id="app"></div>
 <nav id="nav"></nav>
 <script>
+(function(){
+  let shown=false;
+  const showFatal=msg=>{
+    if(shown)return;shown=true;
+    const d=document.createElement('div');
+    d.className='fatal';
+    const txt=String(msg||'Error desconocido');
+    d.innerHTML=`<div class="box"><h2>Error, avísame para que lo arregle</h2><p class="sub">Ha fallado algo al cargar o actualizar la página. Copia este texto y pásamelo.</p><pre id="err-txt"></pre><div class="act"><button id="err-copy">Copiar error</button><button id="err-reload">Recargar</button></div></div>`;
+    (document.body||document.documentElement).appendChild(d);
+    const pre=d.querySelector('#err-txt');if(pre)pre.textContent=txt;
+    d.querySelector('#err-copy')?.addEventListener('click',async()=>{
+      try{await navigator.clipboard.writeText(txt);d.querySelector('#err-copy').textContent='Copiado ✓'}catch(e){}
+    });
+    d.querySelector('#err-reload')?.addEventListener('click',()=>location.reload());
+  };
+  addEventListener('error',e=>{
+    const info=`${e.message||e.type} (${e.filename||''}:${e.lineno||''})\n${e.error&&e.error.stack?e.error.stack:''}`.trim();
+    showFatal(info);
+  });
+  addEventListener('unhandledrejection',e=>{
+    const r=e.reason;
+    const info=r&&r.stack?r.stack:String(r||'Promesa rechazada');
+    showFatal(info);
+  });
+})();
 const P=['AaronBTA','Gloomy','Metriqueo','NRK','Panto VI','Pautist','Sati','Shettou'];
 const CODES=['1001','2002','3003','4004','5005','6006','7007','8008'];
 const ADMIN_IDX=P.indexOf('Pautist');
@@ -650,7 +690,7 @@ jornada(){const a=awards(jor);let h=head('La jornada','Exacto +5 · ganador y di
   return '<h2>Clasificación de la jornada</h2><div>'+s.map((o,n)=>{if(n==0||o.t!=s[n-1].t)pos=n+1;return `<div class="rank"><span class="pos">${pos}</span><span class="name">${o.name}<br><small class="sub">${o.ex} exacto${o.ex==1?'':'s'}</small></span><span class="total">${o.t}</span></div>`}).join('')+'</div>'+(full(jor)?'':'<p class="sub">Provisional: aún quedan partidos por jugar.</p>')})();
  return h+mini+'<p class="sub">✎ Predicción editada por el admin.</p>'},
 tabla(){const all=P.map((name,x)=>({name,t:0,ex:0,m:0,l:0}));J.forEach((_,j)=>{stats(j).forEach(o=>{all[o.x].t+=o.t;all[o.x].ex+=o.ex});const a=awards(j);if(a&&a.done){a.m.forEach(o=>all[o.x].m++);a.l.forEach(o=>all[o.x].l++)}});
- all.sort((a,b)=>b.t-a.t||b.ex-a.ex);return head('Clasificación','Todas las jornadas. Empates: más marcadores exactos.')+'<div>'+all.map((o,n)=>`<div class="rank"><span class="pos">${n+1}</span><span class="name">${o.name}<br><small class="sub">${o.ex} exactos · ${o.m} MVP · ${o.l} LVP</small></span><span class="total">${o.t}</span></div>`).join('')+'</div>'},
+ all.sort((a,b)=>b.t-a.t||b.ex-a.ex);return head('Clasificación','Todas las jornadas. Empates: más marcadores exactos.')+'<div>'+all.map((o,n)=>`<div class="rank ${n===0?'p1':n===1?'p2':n===2?'p3':n>=6?'rel':''}"><span class="pos">${n+1}</span><span class="name">${o.name}<br><small class="sub">${o.ex} exactos · ${o.m} MVP · ${o.l} LVP</small></span><span class="total">${o.t}</span></div>`).join('')+'</div>'},
 miembros(){const sel=mem,t=table(sel),real=sel<0,fp=v=>v>0?'▲'+v:v<0?'▼'+-v:'=',sg=v=>v>0?'+'+v:v<0?'−'+-v:'0';
  return head('Miembros',real?'Tabla real de LaLiga con los resultados puestos en la app.':sel===me?'Así quedaría LaLiga con tus porras de los partidos ya jugados.':`Así quedaría LaLiga con las porras de ${P[sel]} en los partidos ya jugados.`)
  +`<div class="chips" role="group" aria-label="Elegir tabla">${P.map((p,x)=>`<button data-mem="${x}" aria-pressed="${sel==x}">${p}</button>`).join('')}<button data-mem="-1" aria-pressed="${real}">Real</button></div>`
