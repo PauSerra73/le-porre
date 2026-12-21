@@ -1137,7 +1137,7 @@ if(d.tsub){tsub=d.tsub;render();scrollTo(0,0);return}
 document.addEventListener('change',e=>{if(e.target.id=='who'){who=+e.target.value;render()}if(e.target.id=='jsel'){jor=+e.target.value;render()}if(e.target.id=='creq'){crQ.eq=e.target.value;crMore=60;render()}if(e.target.id=='crr'){crQ.r=e.target.value;crMore=60;render()}if(e.target.id=='crwho'){crWho=+e.target.value;crMore=60;render()}});
 // ARRANQUE: pinta la pantalla, envía lo que hubiera quedado pendiente y descarga lo último del servidor.
 // Los cromos (datos/cromos.json) se cargan antes del primer pintado (máximo 3 s) para que el saldo cuente bien los sobres ya abiertos.
-const crLoad=fetch('datos/cromos.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{CR=d;CRP=d.map(p=>({id:p.id,r:p.r}));CRB=Object.fromEntries(d.map(p=>[p.id,p]));if(booted)render()});
+const crLoad=fetch('datos/cromos.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{CR=d;CRP=d.map(p=>({id:p.id,r:p.r}));CRB=Object.fromEntries(d.map(p=>[p.id,p]));if(booted)render()});
 Promise.race([crLoad,new Promise(r=>setTimeout(r,3000))]).catch(()=>{}).then(()=>{booted=true;render();paintSync();flush();pullRemote()});
 // Refresco automático cada 30 segundos mientras la app está a la vista.
 setInterval(()=>{if(!document.hidden)pullRemote()},30000);
