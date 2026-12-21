@@ -4,10 +4,10 @@
   var SHOW=['Promesa','Veterano'];
   var SIL='<svg viewBox="0 0 100 130" fill="currentColor"><circle cx="50" cy="34" r="22"/><path d="M8 130c0-30 18-50 42-50s42 20 42 50z"/></svg>';
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-  w.cromoHTML=function(p,base){
+  w.cromoHTML=function(p,base,lazy){
     base=base||'';
     var rc='r-'+p.r.toLowerCase();
-    var foto=p.f?'<img src="'+base+esc(p.f)+'" alt="" decoding="async">':SIL;
+    var foto=p.f?'<img src="'+base+esc(p.f)+'" alt="" decoding="async"'+(lazy?' loading="lazy"':'')+'>':SIL;
     var cap=p.t.indexOf('Capitán')>=0;
     var rest=p.t.filter(function(t){return SHOW.indexOf(t)>=0});
     var tags=rest.length?'<div class="tags">'+rest.map(function(t){return'<span class="tag">'+esc(t)+'</span>'}).join('')+'</div>':'';
