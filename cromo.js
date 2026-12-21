@@ -2,6 +2,7 @@
 (function(w){
   // Etiquetas del lateral: Promesa y Veterano mandan; Canterano solo sale si no hay ninguna de las dos. Goleador sigue congelado (irá en una colección aparte).
   var SHOW=['Promesa','Veterano'];
+  var POS={POR:'Portero',DEF:'Defensa',MED:'Medio',DEL:'Delantero'};
   var SIL='<svg viewBox="0 0 100 130" fill="currentColor"><circle cx="50" cy="34" r="22"/><path d="M8 130c0-30 18-50 42-50s42 20 42 50z"/></svg>';
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   w.cromoHTML=function(p,base,lazy){
@@ -16,10 +17,10 @@
     return '<div class="cromo '+rc+'" data-id="'+esc(p.id)+'"><div class="ci">'
       +'<div class="ph">'+foto+'</div>'
       +(p.d?'<div class="dor">'+esc(p.d)+'</div>':'')
-      +'<div class="pos">'+esc(p.pos)+'</div>'+band
+      +band
       +'<img class="esc" src="'+base+'escudos/'+esc(p.c)+'.png" alt="'+esc(p.eq)+'">'
       +tags
-      +'<div class="bar"><div class="nom">'+esc(p.n)+'</div><div class="sub"><b>'+esc(p.r)+'</b> · '+esc(p.eq)+'</div></div>'
+      +'<div class="bar"><div class="nom">'+esc(p.n)+'</div><div class="sub"><b>'+esc(p.r)+'</b> · '+esc(POS[p.pos]||p.pos)+'</div></div>'
       +'</div></div>';
   };
 })(window);
