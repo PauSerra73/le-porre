@@ -46,23 +46,28 @@ t(d.sobres[1]==0&&d.gasto[1]==0,'ignora venta sin cromo / sobre inválido / juga
 // 5) sobres de 10 cartas: 9 jugadores + 1 especial (escudo/estadio, sin rareza, todos valen lo mismo); el diario solo da jugadores; EV de venta < precio; los sobres antiguos de 5 cartas siguen valiendo
 {const D2=require('./datos/cromos.json'),pool2=D2.map(p=>({id:p.id,r:p.r,k:p.k||'jug'})),kOf=Object.fromEntries(pool2.map(c=>[c.id,c.k])),r2=Object.fromEntries(pool2.map(c=>[c.id,c.r]));
  t(pool2.filter(c=>c.k=='esc').length==20&&pool2.filter(c=>c.k=='est').length==20&&pool2.filter(c=>c.k=='ent').length==20&&pool2.filter(c=>['esc','est','ent'].includes(c.k)).every(c=>c.r=='Especial'),'20 escudos y 20 estadios, todos Especial');
- for(const tipo of ['basico','elite']){let val=0,N=20000,mal=0;for(let i=0;i<N;i++){const s=C.abrirSobre(pool2,tipo);if(s.length!=10||s.filter(id=>kOf[id]!='jug').length!=1||kOf[s[9]]=='jug')mal++;s.forEach(id=>val+=C.VENTA[r2[id]])}
+ for(const tipo of ['basico','elite']){let val=0,N=20000,mal=0;for(let i=0;i<N;i++){const s=C.abrirSobre(pool2,tipo);if(s.length!=10||s.filter(id=>['esc','est','ent'].includes(kOf[id])).length!=1||!['esc','est','ent'].includes(kOf[s[9]]))mal++;s.forEach(id=>val+=C.VENTA[r2[id]])}
   console.log(tipo,'precio',C.SOBRES[tipo].precio,'valor venta medio/sobre',(val/N).toFixed(0));t(mal==0,'composición 9+1 '+tipo);t(val/N<C.SOBRES[tipo].precio,'EV venta < precio '+tipo)}
  let g=0;for(let i=0;i<4000;i++){if(C.abrirSobre(pool2,'elite').some(id=>['Estrella','Crack','Leyenda'].includes(r2[id])))g++}t(g==4000,'élite garantiza Estrella+ '+g);
- let bad2=0;for(let i=0;i<3000;i++){const d=C.abrirDiario(pool2,7);if(d.ids.length!=3||!d.ids.every(id=>kOf[id]=='jug'))bad2++}t(bad2==0,'el diario solo da jugadores');
+ let bad2=0;for(let i=0;i<3000;i++){const d=C.abrirDiario(pool2,7);if(d.ids.length!=3||d.ids.some(id=>['esc','est','ent'].includes(kOf[id])))bad2++}t(bad2==0,'el diario no da cartas de club (solo jugadores y especiales de jugador)');
  // especiales: todos los que existen pueden salir (uniforme)
- const vistos=new Set();for(let i=0;i<8000;i++)C.abrirSobre(pool2,'basico').forEach(id=>{if(kOf[id]!='jug')vistos.add(id)});t(vistos.size==60,'salen los 60 especiales (escudos, estadios, entrenadores) '+vistos.size);
+ const vistos=new Set();for(let i=0;i<8000;i++)C.abrirSobre(pool2,'basico').forEach(id=>{if(['esc','est','ent'].includes(kOf[id]))vistos.add(id)});t(vistos.size==60,'salen los 60 del combo (escudos, estadios, entrenadores) '+vistos.size);
  // derivar: sobre nuevo (10) cobra el precio nuevo, sobre antiguo (5) el de entonces, longitudes raras se ignoran
  const cr={};const ids10=C.abrirSobre(pool2,'basico');cr['p.0.n']=['basico',ids10,1];cr['p.0.v']=['basico',ids10.slice(0,5),2];cr['p.0.x']=['basico',ids10.slice(0,7),3];
  const dd=C.derivar(cr,pool2,8);t(dd.gasto[0]==400+300&&dd.sobres[0]==2,'gasto sobres nuevo+antiguo '+dd.gasto[0]);
  t(C.VENTA.Especial==25,'valor especial');
  // otras colecciones de jugadores (k propio, p. ej. mitos) no salen en los sobres normales
  const pool3=pool2.concat([{id:'mit-x',r:'Leyenda',k:'mit'}]);let leak=0;for(let i=0;i<3000;i++)if(C.abrirSobre(pool3,'elite').includes('mit-x'))leak++;t(leak==0,'otras colecciones no salen en sobres normales')}
-// 6) sobre especial: 1 carta de MVP del mes / especiales (Leyenda); solo sale ahí; precio 2000 y EV de venta < precio
+// 6) cartas de jugador especiales (mvp/esp/ido): sin sobre propio; entran en la ranura Leyenda de cualquier sobre con el mismo peso que cada Leyenda; el easter egg está marcado h
 {const D2=require('./datos/cromos.json'),pool2=D2.map(p=>({id:p.id,r:p.r,k:p.k||'jug'})),kOf=Object.fromEntries(pool2.map(c=>[c.id,c.k]));
- const esp=pool2.filter(c=>c.k=='mvp'||c.k=='esp');t(esp.length==6&&esp.every(c=>c.r=='Leyenda'),'6 cartas MVP/especiales, todas Leyenda');
- const vistos=new Set();let mal=0;for(let i=0;i<3000;i++){const s=C.abrirSobre(pool2,'especial');if(s.length!=1||!(kOf[s[0]]=='mvp'||kOf[s[0]]=='esp'))mal++;vistos.add(s[0])}
- t(mal==0&&vistos.size==6,'el sobre especial da 1 carta y salen las 6 '+vistos.size);t(C.SOBRES.especial.precio>C.VENTA.Leyenda,'precio especial > valor de venta');
- let leak=0;for(const tipo of ['basico','elite'])for(let i=0;i<3000;i++)if(C.abrirSobre(pool2,tipo).some(id=>kOf[id]=='mvp'||kOf[id]=='esp'))leak++;t(leak==0,'MVP/especiales no salen en sobres normales');
- const ids=C.abrirSobre(pool2,'especial'),cr={'p.0.a':['especial',ids,1],'p.0.b':['especial',ids.concat(ids,ids,ids,ids),2]};const dd=C.derivar(cr,pool2,8);t(dd.gasto[0]==2000&&dd.sobres[0]==1,'gasto del sobre especial; longitud 5 no vale '+dd.gasto[0])}
+ const esp=pool2.filter(c=>['mvp','esp','ido'].includes(c.k));t(esp.length==6&&esp.every(c=>c.r=='Leyenda'),'6 cartas especiales de jugador, todas Leyenda');
+ t(!C.SOBRES.especial,'no hay sobre propio'); t(D2.filter(c=>c.h).map(c=>c.id).join()=='esp-vinicius','solo Vinícius es easter egg');
+ const ley=pool2.filter(c=>c.r=='Leyenda'&&['jug','mvp','esp','ido'].includes(c.k)).length;
+ // en un sobre élite con 2% de Leyenda por carta: cada carta Leyenda (jugador o especial) sale con la misma frecuencia
+ const cnt={};let N=60000;for(let i=0;i<N;i++){C.abrirSobre(pool2,'elite').forEach(id=>{if(pool2.find&&true)cnt[id]=(cnt[id]||0)+1})}
+ const rl=Object.entries(cnt).filter(([id])=>pool2.some(c=>c.id==id&&c.r=='Leyenda'&&(c.k=='jug'||['mvp','esp','ido'].includes(c.k)))).map(([,n])=>n);
+ const mean=rl.reduce((a,b)=>a+b,0)/rl.length;t(rl.length==ley&&rl.every(n=>Math.abs(n-mean)<mean*.25),'misma frecuencia en las '+ley+' Leyendas (media '+mean.toFixed(0)+', min '+Math.min(...rl)+', max '+Math.max(...rl)+')');
+ const vistos=new Set();for(let i=0;i<20000;i++)C.abrirSobre(pool2,'elite').forEach(id=>{if(['mvp','esp','ido'].includes(kOf[id]))vistos.add(id)});t(vistos.size==6,'salen las 6 en los sobres normales '+vistos.size);
+ const dv=new Set();for(let i=0;i<20000;i++)C.abrirDiario(pool2,7).ids.forEach(id=>{if(['mvp','esp','ido'].includes(kOf[id]))dv.add(id)});t(dv.size>0,'también pueden salir en el diario');
+ let bad=0;for(let i=0;i<3000;i++){const s=C.abrirSobre(pool2,'basico');if(s.length!=10||s.filter(id=>['esc','est','ent'].includes(kOf[id])).length!=1)bad++}t(bad==0,'sobre básico sigue siendo 9 jugadores + 1 club')}
 console.log('ok',ok,'bad',bad);

@@ -16,7 +16,7 @@ html = open(os.path.join(RAIZ, "index.html"), encoding="utf-8").read()
 K = dict((c, (a, b)) for c, a, b in re.findall(r"(\w{3}):\['(#\w+)','(#\w+)'", html[html.index("const K={"):html.index("const K={")+1500]))
 T = dict(re.findall(r"(\w{3}):'([^']+)'", html[html.index("const T={"):html.index("const T={")+500]))
 col = lambda c: {"VAL":"#e9801c"}.get(c) or (K[c][1] if K[c][0].lower() in ("#fff", "#ffffff") else K[c][0])
-p = os.path.join(RAIZ, "datos", "cromos.json"); d = [c for c in json.load(open(p, encoding="utf-8")) if c.get("k") not in ("esc", "est", "ent", "mvp", "esp")]
+p = os.path.join(RAIZ, "datos", "cromos.json"); d = [c for c in json.load(open(p, encoding="utf-8")) if c.get("k") not in ("esc", "est", "ent", "mvp", "esp", "ido")]
 for c in sorted(RAR, key=lambda c: T[c]):
     d.append({"id": f"esc-{c.lower()}", "n": T[c], "eq": T[c], "c": c.lower(), "k": "esc", "r": "Especial", "t": [], "y": FUND[c], "col": col(c)})
 for c in sorted(RAR, key=lambda c: T[c]):
@@ -37,11 +37,12 @@ ESPECIALES = [
     ("mvp-mbappe", "Kylian Mbappé", "RMA", "DEL", "10", "mvp", "MVP Octubre", "mvp"),
     ("mvp-zabiri", "Yassir Zabiri", "RAC", "DEL", "21", "mvp", "MVP Noviembre", "mvp"),
     ("esp-rodri", "Rodri", "BAR", "MED", "16", "esp", "Balón de Oro", "oro"),
-    ("esp-sadiq", "Umar Sadiq", "VAL", "DEL", "", "esp", "Ídolo", "rosa"),
+    ("ido-sadiq", "Umar Sadiq", "VAL", "DEL", "", "ido", "Ídolo", "rosa"),
     ("esp-vinicius", "Vinícius Jr", "RMA", "DEL", "7", "esp", "Balón de Playa", "rosa"),
 ]
 for id_, n, c, pos, dor, k, m, th in ESPECIALES:
     e = {"id": id_, "n": n, "eq": T[c], "c": c.lower(), "pos": pos, "r": "Leyenda", "t": [], "k": k, "m": m, "th": th}
+    if id_ == "esp-vinicius": e["h"] = 1  # easter egg: oculta en el álbum hasta que se consigue
     if dor: e["d"] = dor
     if os.path.exists(os.path.join(RAIZ, "cromos", id_ + ".webp")): e["f"] = "cromos/" + id_ + ".webp"
     d.append(e)

@@ -19,9 +19,9 @@
     return '--bg:linear-gradient(160deg,'+f(40)+','+f(29)+' 58%,'+f(14)+');--bd:'+f(70)+';--glow:hsla('+H+','+Math.round(S)+'%,72%,.42);--acc:'+f(86,Math.min(S,70))+';--tx:#fff'}
   // MVP del mes y especiales: carta de jugador con la foto a sangre. p.th = tema (mvp granate y negro, oro, rosa); p.m = texto de la barra.
   function especialJug(p,base){
-    var foto=p.f?'<img src="'+base+esc_(p.f)+'" alt="" decoding="async">':SIL;
-    return '<div class="cromo r-'+esc_(p.th||'mvp')+' k-'+p.k+'" data-id="'+esc_(p.id)+'"><div class="ci">'
-      +'<div class="ph full">'+foto+'</div>'
+    var fb=p.k!=='mvp',foto=p.f?'<img src="'+base+esc_(p.f)+'" alt="" decoding="async">':SIL;  // MVP: jugador recortado; el resto: foto a sangre
+    return '<div class="cromo r-'+esc_(p.th||'mvp')+' k-'+p.k+(fb?' fb':'')+'" data-id="'+esc_(p.id)+'"><div class="ci">'
+      +'<div class="ph'+(fb?' full':'')+'">'+foto+'</div>'
       +(p.d?'<div class="dor">'+esc_(p.d)+'</div>':'')
       +'<img class="esc" src="'+base+'escudos/'+esc_(p.c)+'.png" alt="'+esc_(p.eq)+'">'
       +'<div class="bar"><div class="nom">'+esc_(p.n)+'</div><div class="sub"><b>'+esc_(p.m||'Especial')+'</b> · '+esc_(POS[p.pos]||p.pos)+'</div></div>'
@@ -43,7 +43,7 @@
   var esc_=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
   w.cromoHTML=function(p,base,lazy){
     base=base||'';
-    if(p.k==='mvp'||p.k==='esp')return especialJug(p,base);
+    if(p.k==='mvp'||p.k==='esp'||p.k==='ido')return especialJug(p,base);
     if(p.k==='esc'||p.k==='est'||p.k==='ent')return especial(p,base,'r-'+p.r.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''));
     var rc='r-'+p.r.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
     var foto=p.f?'<img src="'+base+esc(p.f)+'" alt="" decoding="async"'+(lazy?' loading="lazy"':'')+'>':SIL;
