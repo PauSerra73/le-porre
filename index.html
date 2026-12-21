@@ -91,12 +91,14 @@ select{width:100%;padding:0 10px;margin-bottom:12px}
 #reset,#wipe{width:100%;margin-top:8px}
 .pt td.first{color:var(--accent);font-weight:800}
 /* BARRA DE PESTAÑAS de abajo (siempre visible). */
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(7,1fr);padding:4px max(4px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px))}
-nav button{border:0;background:none;min-height:54px;padding:0;min-width:0;font:700 9.5px var(--d);letter-spacing:-.03em;text-transform:uppercase;color:var(--muted)}
-@media (max-width:360px){nav button{font-size:8.5px;letter-spacing:-.04em}}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);align-items:center;padding:4px max(4px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left,0px))}
+nav button{border:0;background:none;min-height:56px;padding:0;min-width:0;display:flex;align-items:center;justify-content:center;color:var(--muted)}
 nav button[aria-current=page]{color:var(--accent);box-shadow:inset 0 3px var(--accent)}
+/* Porra: botón central grande y destacado */
+nav button.mid{justify-self:center;width:62px;height:62px;min-height:0;margin-top:-22px;border-radius:50%;background:var(--accent);color:var(--on);border:4px solid var(--card);box-shadow:0 3px 10px rgba(0,0,0,.28)}
+nav button.mid[aria-current=page]{color:var(--on);box-shadow:0 3px 10px rgba(0,0,0,.28),0 0 0 3px color-mix(in srgb,var(--accent) 45%,transparent)}
 /* AVISOS DE SINCRONIZACIÓN con el servidor: gris = normal, rojo = hay cambios sin guardar. */
-.sync{display:block;margin-top:6px;font-size:12px;color:var(--muted)}
+.sync{display:block;margin:6px 0 14px;font-size:12px;color:var(--muted)}
 .sync.err{background:var(--shame);color:var(--on);border-radius:8px;padding:8px 10px;font-weight:600;font-size:13px}
 .sync.warn{color:var(--shame);font-weight:600}
 /* BOTONES DE EXPORTAR PORRA (Copiar y WhatsApp). */
@@ -815,8 +817,8 @@ async function pullRemote(){
 
 // ESTADO DE LA PANTALLA (no se guarda): tab = pestaña activa · jor = jornada que se ve (empieza en la 17) · mode = Porras/Resultados en Admin · who = jugador elegido en Admin · mem = tabla de Miembros que se ve · evoMode = Posición/Puntos · wipeArm/resetArm = "toca otra vez para confirmar".
 /* Pestaña recordada: al recargar se vuelve a la última que se estaba viendo (Admin solo si eres el admin). */
-const TAB_KEY='porra-tab-v1';let tab0='porra';try{const s=localStorage.getItem(TAB_KEY);if(['porra','jornada','tabla','miembros','evolucion','apuestas','cromos'].includes(s)||(s==='admin'&&me===ADMIN_IDX))tab0=s}catch(e){}
-let tab=tab0,prevTab='porra',jor=L,mode='pred',who=0,mem=me===null?0:me,evoMode='pos',wipeArm=false,resetArm=false;
+const TAB_KEY='porra-tab-v1',TSUB_KEY='porra-tsub-v1';let tab0='porra',tsub='clas';try{let s=localStorage.getItem(TAB_KEY);if(s==='miembros'||s==='evolucion'){tsub=s;s='tabla'}else{const t=localStorage.getItem(TSUB_KEY);if(['clas','miembros','evolucion'].includes(t))tsub=t}if(['porra','jornada','tabla','apuestas','cromos'].includes(s)||(s==='admin'&&me===ADMIN_IDX))tab0=s}catch(e){}
+let tab=tab0,prevTab='porra',jor=L,mode='res',who=0,mem=me===null?0:me,evoMode='pos',wipeArm=false,resetArm=false;
 // PUNTOS. pts(porra, resultado): 5 = marcador exacto · 3 = mismo ganador (o empate) y misma diferencia de goles · 2 = solo acierta ganador o empate · 0 = nada. Quien no ha puesto porra cuenta como 0-0.
 function pts(p,r){if(!r)return 0;if(!p)p=[0,0];if(p[0]==r[0]&&p[1]==r[1])return 5;const a=p[0]-p[1],b=r[0]-r[1];return a==b?3:Math.sign(a)==Math.sign(b)?2:0}
 // stats(j): puntos y marcadores exactos de cada jugador en la jornada j.
@@ -834,7 +836,9 @@ function matchCard(j,i,kind,x){const m=J[j][i],mk=j+'.'+i,k=kind=='res'?mk:mk+'.
 // rounds: la barra "‹ Jornada 17 ›" para cambiar de jornada.
 const rounds=()=>`<div class="round"><button data-j="-1" aria-label="Jornada anterior" ${jor==0?'disabled':''}>‹</button><select id="jsel" aria-label="Jornada">${J.map((_,j)=>`<option value="${j}" ${j==jor?'selected':''}>${label(j)}</option>`).join('')}</select><button data-j="1" aria-label="Jornada siguiente" ${jor==J.length-1?'disabled':''}>›</button></div>`;
 // head: la cabecera de cada pantalla (título, subtítulo, botón Entrar/tu nombre, Admin y estado de sincronización).
-const head=(t,s)=>`<header class="top"><h1>${t}</h1><div style="display:flex;gap:6px;flex:none">${me===null?'':`<button class="adm coinbtn" data-t="apuestas" aria-label="Tus monedas">${coinIcon}${num(econ().E[me].saldo)}</button>`}<button class="adm" id="switch-me">${me===null?'Entrar':P[me]}</button>${me===ADMIN_IDX?`<button class="adm" data-t="admin" ${tab=='admin'?'aria-current="page"':''}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg>Admin</button>`:''}</div></header><p class="sub">${s}</p>${syncHtml()}`;
+// tsegs: las tres subpestañas de Tabla (Clasificación · Miembros · Evolución).
+const tsegs=()=>`<div class="seg3">${[['clas','Clasificación'],['miembros','Miembros'],['evolucion','Evolución']].map(([k,l])=>`<button data-tsub="${k}" aria-pressed="${tsub==k}">${l}</button>`).join('')}</div>`;
+const head=(t,s)=>`<header class="top"><h1>${t}</h1><div style="display:flex;gap:6px;flex:none">${me===null?'':`<button class="adm coinbtn" data-t="apuestas" aria-label="Tus monedas">${coinIcon}${num(econ().E[me].saldo)}</button>`}<button class="adm" id="switch-me">${me===null?'Entrar':P[me]}</button>${me===ADMIN_IDX?`<button class="adm" data-t="admin" ${tab=='admin'?'aria-current="page"':''}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg>Admin</button>`:''}</div></header><p class="sub">${s}</p>${syncHtml()}${tab=='tabla'?tsegs():''}`;
 // tbl: construye una tabla de LaLiga (3 puntos por victoria, 1 por empate) a partir de unos marcadores. Desempata por diferencia de goles y goles a favor.
 function tbl(pick){const R={};TT.forEach(c=>R[c]={c,pj:0,gf:0,gc:0,pts:0});let n=0;
  J.forEach((ms,j)=>ms.forEach((m,i)=>{const r=pick(j+'.'+i);if(!r)return;n++;
@@ -1041,7 +1045,8 @@ jornada(){const a=awards(jor);let h=head('La jornada','Exacto +5 · ganador y di
   return '<h2>Clasificación de la jornada</h2><div>'+s.map((o,n)=>{if(n==0||o.t!=s[n-1].t)pos=n+1;return `<div class="rank"><span class="pos">${pos}</span><span class="name">${o.name}<br><small class="sub">${o.ex} exacto${o.ex==1?'':'s'}</small></span><span class="total">${o.t}</span></div>`}).join('')+'</div>'+(full(jor)?'':'<p class="sub">Provisional: aún quedan partidos por jugar.</p>')})();
  return h+mini+(mini?exportBlock('jornada','Exportar clasificación de la jornada'):'')+'<p class="sub">✎ Predicción editada por el admin. s.p. = sin porra: cuenta como 0-0.</p>'},
 // Pestaña TABLA: clasificación general sumando todas las jornadas (desempata por marcadores exactos).
-tabla(){const all=allRows();return head('Clasificación','Todas las jornadas. Empates: más marcadores exactos.')+'<div>'+all.map((o,n)=>`<div class="rank ${n===0?'p1':n===1?'p2':n===2?'p3':n>=6?'rel':''}"><span class="pos">${n+1}</span><span class="name">${o.name}<br><small class="sub">${o.ex} exactos · ${o.m} MVP · ${o.l} LVP</small></span><span class="total">${o.t}</span></div>`).join('')+'</div>'+(lastPlayed()>=0?exportBlock('tabla','Exportar clasificación'):'')},
+tabla(){return tsub=='miembros'?views.miembros():tsub=='evolucion'?views.evolucion():views.clas()},
+clas(){const all=allRows();return head('Clasificación','Todas las jornadas. Empates: más marcadores exactos.')+'<div>'+all.map((o,n)=>`<div class="rank ${n===0?'p1':n===1?'p2':n===2?'p3':n>=6?'rel':''}"><span class="pos">${n+1}</span><span class="name">${o.name}<br><small class="sub">${o.ex} exactos · ${o.m} MVP · ${o.l} LVP</small></span><span class="total">${o.t}</span></div>`).join('')+'</div>'+(lastPlayed()>=0?exportBlock('tabla','Exportar clasificación'):'')},
 // Pestaña MIEMBROS: la tabla de LaLiga que saldría con las porras de cada jugador (o la real).
 miembros(){const sel=mem,t=table(sel),real=sel<0,fp=v=>v>0?'▲'+v:v<0?'▼'+-v:'=',sg=v=>v>0?'+'+v:v<0?'−'+-v:'0';
  return head('Miembros',real?'Tabla real de LaLiga con los resultados puestos en la app.':sel===me?'Así quedaría LaLiga con tus porras de los partidos ya jugados.':`Así quedaría LaLiga con las porras de ${P[sel]} en los partidos ya jugados.`)
@@ -1077,7 +1082,10 @@ apuestas(){const X=econ(),me_=me;
 // Pestaña ADMIN (solo Pautist): poner resultados y editar la porra de cualquiera.
 admin(){return head('Admin',mode=='pred'?'Añade o cambia la porra de cualquiera. Queda marcada a la vista del grupo.':'Pon los resultados. Los puntos se recalculan solos.')+`<div class="seg"><button data-m="pred" aria-pressed="${mode=='pred'}">Porras</button><button data-m="res" aria-pressed="${mode=='res'}">Resultados</button></div>`+(mode=='pred'?`<select id="who" aria-label="Jugador">${P.map((p,x)=>`<option value="${x}" ${x==who?'selected':''}>Porra de ${p}</option>`).join('')}</select>`:'')+rounds()+J[jor].map((_,i)=>matchCard(jor,i,mode,who)).join('')+`<button id="reset">${resetArm?'Toca otra vez: sustituye las porras y resultados de TODOS por los del Excel':'Restaurar datos del Excel'}</button><button id="wipe">${wipeArm?'Toca otra vez para borrar todas las porras':'Vaciar todas las porras'}</button><p class="sub">Resultados y porras de las jornadas 1 a 16 vienen del Excel. Una porra 0-0 es la que el Excel daba por defecto a quien no la puso.</p>`}};
 // render: pinta la pestaña activa y la barra de pestañas de abajo. Se llama cada vez que algo cambia.
-function render(){try{localStorage.setItem(TAB_KEY,tab)}catch(e){}app.innerHTML=views[tab]();nav.innerHTML=[['porra','Porra'],['jornada','Jornada'],['tabla','Tabla'],['miembros','Miembros'],['evolucion','Evolución'],['apuestas','Apuestas'],['cromos','Cromos']].map(([k,l])=>`<button data-t="${k}" ${k==tab?'aria-current="page"':''}>${l}</button>`).join('')}
+// ICONOS de la barra de pestañas (trazos simples; el nombre va en aria-label para lectores de pantalla).
+const NAVIC={jornada:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',tabla:'<path d="M3 20V11h5.5v9M8.5 20V4h7v16M15.5 20v-6H21v6"/>',porra:'<circle cx="12" cy="12" r="9"/><path d="m12 8 3.4 2.5-1.3 4H9.9l-1.3-4z"/><path d="M12 3v5M20.5 9.5l-5.1 1M17.4 19.6l-3.3-5.1M6.6 19.6l3.3-5.1M3.5 9.5l5.1 1"/>',apuestas:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/>',cromos:'<rect x="8" y="3" width="12" height="16" rx="2"/><path d="M5 7v12a2 2 0 0 0 2 2h10"/>'};
+const NAVT=[['jornada','Jornada'],['tabla','Tabla'],['porra','Porra'],['apuestas','Apuestas'],['cromos','Cromos']];
+function render(){try{localStorage.setItem(TAB_KEY,tab);localStorage.setItem(TSUB_KEY,tsub)}catch(e){}app.innerHTML=views[tab]();nav.innerHTML=NAVT.map(([k,l])=>`<button data-t="${k}" class="${k=='porra'?'mid':''}" aria-label="${l}" title="${l}" ${k==tab?'aria-current="page"':''}><svg width="${k=='porra'?30:26}" height="${k=='porra'?30:26}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAVIC[k]}</svg></button>`).join('')}
 // Los dos huecos del HTML que rellenamos.
 const app=document.getElementById('app'),nav=document.getElementById('nav');
 // CLICS. Un único oyente para todos los botones: según el botón (su id o sus data-…) hace una cosa u otra. Al final guarda y repinta.
@@ -1093,12 +1101,13 @@ if(d.t){
   if(d.t==='admin'){
     if(me!==ADMIN_IDX){alert('Solo Pautist puede entrar en Admin');return}
     if(tab==='admin'){tab=prevTab||'porra';render();scrollTo(0,0);return}
-    prevTab=tab;
+    prevTab=tab;mode='res';
   }
   tab=d.t;render();scrollTo(0,0);return
 }
 
-// CROMOS: data-crsub (subpestaña), data-crpack (abrir sobre), data-crt (filtro tengo/faltan), data-cropen / data-crclose (ver un cromo), data-crmore (ver más), data-crsell y data-crsellall (vender).
+if(d.tsub){tsub=d.tsub;render();scrollTo(0,0);return}
+ // CROMOS: data-crsub (subpestaña), data-crpack (abrir sobre), data-crt (filtro tengo/faltan), data-cropen / data-crclose (ver un cromo), data-crmore (ver más), data-crsell y data-crsellall (vender).
  if(d.crsub){crSub=d.crsub;crOpen=null;crArm=false;render();scrollTo(0,0);return}
  if(d.crpack){crOpenPack(d.crpack);persist();render();if(lastPack&&!crMsg)scrollTo(0,0);return}
  if(d.crt){crQ.t=d.crt;crMore=60;render();return}
