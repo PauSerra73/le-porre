@@ -50,6 +50,15 @@ Deno.serve(async (req) => {
         return m ? { i, home: m[1], away: m[2], d: m[3], h: m[4] === "-" ? null : m[4] } : null;
       }).filter(Boolean) as any[],
     }));
+    // calendario actualizado desde la API (datos/calendario.json): pisa fecha y hora; los aplazados se ignoran hasta que tengan fecha
+    try {
+      const cj = await (await fetch(PAGES.replace("index.html", "datos/calendario.json") + "?t=" + Date.now(), { cache: "no-store" })).json();
+      for (const jr of jornadas) {
+        const lista = (cj.j || {})[String(jr.j + 1)] || [];
+        for (const m of jr.ms) { const c = lista[m.i]; if (c && c.l === m.home && c.v === m.away) { m.d = c.d; m.h = c.h || null; m.ap = !!c.ap; } }
+        jr.ms = jr.ms.filter((m: any) => !m.ap);
+      }
+    } catch (_) { /* sin calendario.json se usa el de index.html */ }
     const today = madParts(now);
     const plan: { sub: any; kind: string; ref: string; title: string; body: string; url: string }[] = [];
     // partidos aún abiertos de una jornada: sin resultado y que no han empezado (si no hay hora, cuenta el día entero)

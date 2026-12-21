@@ -44,6 +44,23 @@ def calendario(html):
             out[(h, a)] = (FIRST_J + bi, k, ini)
     return out
 
+def calendario_json(path):
+    """datos/calendario.json → mismo formato que calendario(). Los aplazados no tienen inicio."""
+    d = json.load(open(path, encoding="utf-8")); out = {}
+    for jn, ms in d["j"].items():
+        for k, c in enumerate(ms):
+            ini = None
+            if c.get("h") and not c.get("ap"):
+                off = 2 if c["d"] >= "2027-03-28" else 1
+                ini = datetime.fromisoformat(f"{c['d']}T{c['h']}:00").replace(tzinfo=timezone(timedelta(hours=off))).astimezone(timezone.utc)
+            out[(c["l"], c["v"])] = (int(jn) - 1, k, ini)
+    return out
+
+def cargar_calendario(html):
+    p = os.path.join(os.path.dirname(INDEX), "datos", "calendario.json")
+    try: return calendario_json(p)
+    except Exception: return calendario(html)
+
 def http(url, headers=None, data=None):
     req = urllib.request.Request(url, data=data, headers=headers or {})
     with urllib.request.urlopen(req, timeout=30) as r:
@@ -62,7 +79,7 @@ def api_terminados(token):
     return http("https://api.football-data.org/v4/competitions/PD/matches?status=FINISHED", {"X-Auth-Token": token}).get("matches", [])
 
 def sincronizar(html, res, partidos, dry=False, guardar_fn=guardar):
-    cal = calendario(html); nuevos = []
+    cal = cargar_calendario(html); nuevos = []
     for m in partidos:
         if m.get("status") != "FINISHED": continue
         h, a = code(m["homeTeam"]), code(m["awayTeam"])
@@ -80,7 +97,7 @@ def sincronizar(html, res, partidos, dry=False, guardar_fn=guardar):
 def main():
     dry = "--dry" in sys.argv
     now = datetime.fromisoformat(sys.argv[sys.argv.index("--now") + 1].replace("Z", "+00:00")) if "--now" in sys.argv else datetime.now(timezone.utc)
-    html = open(INDEX, encoding="utf-8").read(); res = estado_res(); cal = calendario(html)
+    html = open(INDEX, encoding="utf-8").read(); res = estado_res(); cal = cargar_calendario(html)
     # Sin llamar a la API si no hay ningún partido que debiera haber acabado ya (inicio + 105 min) y siga sin resultado.
     pend = [1 for (h, a), (j, i, ini) in cal.items() if f"{j}.{i}" not in res and ini and now >= ini + timedelta(minutes=105)]
     if not pend:

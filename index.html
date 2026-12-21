@@ -689,6 +689,7 @@ const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','di
 const off=d=>d>='2027-03-28'?'+02:00':'+01:00';
 // Para un partido de las jornadas 17+, devuelve el texto de fecha que se ve ("sáb 19 dic, 14:00") y el instante exacto ("at") en que se cierran las porras.
 function fxInfo(o){const t=new Date(o.d+'T12:00:00Z'),f=d=>({w:DS[d.getUTCDay()],n:d.getUTCDate(),m:MES[d.getUTCMonth()]});
+ if(o.ap)return{txt:'Aplazado · sin fecha',at:Infinity};
  if(o.h){const x=f(t);return{txt:`${x.w} ${x.n} ${x.m}, ${o.h}`,at:Date.parse(`${o.d}T${o.h}:00${off(o.d)}`)}}
  /* sin horario: los partidos caen entre viernes y lunes (o entre semana); la porra se cierra antes del primer partido posible */
  const sun=t.getUTCDay()==0,a=new Date(t.getTime()-(sun?2:1)*864e5),b=new Date(t.getTime()+864e5),fa=f(a),fb=f(b),sd=a.toISOString().slice(0,10);
@@ -1235,9 +1236,11 @@ if(e.target.id=='who'){who=+e.target.value;render()}if(e.target.id=='jsel'){jor=
 let crSyncMsg='';
 // Admin → "Sincronizar cartas": vuelve a descargar datos/cromos.json saltándose la copia guardada y repinta (rarezas, nombres, fotos).
 async function crSync(){crSyncMsg='Sincronizando…';render();try{const r=await fetch('datos/cromos.json?v='+Date.now(),{cache:'reload'});if(!r.ok)throw 0;const d=await r.json();CRBASE=d;crRebuild();crSyncMsg='✓ Cartas sincronizadas ('+d.length+' cromos)'}catch(e){crSyncMsg='No se pudo sincronizar. Prueba otra vez'}render();setTimeout(()=>{crSyncMsg='';if(tab=='admin')render()},4000)}
+// CALENDARIO AUTOMÁTICO: datos/calendario.json (lo actualiza cada día un workflow con la API de la liga) pisa fecha y hora de FXRAW. Si falla la descarga se queda el calendario de arriba.
+const calLoad=fetch('datos/calendario.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{let ch=0;for(const k in d.j||{}){const jj=FX[+k-17];if(!jj)continue;d.j[k].forEach((c,i)=>{const o=jj[i];if(!o||o.t[0]!=c.l||o.t[1]!=c.v)return;if(o.d!=c.d||o.h!=(c.h||null)||!!o.ap!=!!c.ap){o.d=c.d;o.h=c.h||null;o.ap=c.ap?1:0;ch++}})}if(ch&&booted)render()}).catch(()=>{});
 const crLoad=fetch('datos/cromos.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{CRBASE=d;crRebuild();if(booted)render()});
 pushInit();
-Promise.race([crLoad,new Promise(r=>setTimeout(r,3000))]).catch(()=>{}).then(()=>{booted=true;render();paintSync();flush();pullRemote()});
+Promise.race([Promise.all([crLoad,calLoad]),new Promise(r=>setTimeout(r,3000))]).catch(()=>{}).then(()=>{booted=true;render();paintSync();flush();pullRemote()});
 // Refresco automático cada 30 segundos mientras la app está a la vista.
 setInterval(()=>{if(!document.hidden)pullRemote()},30000);
 // Al volver a la app desde otra app o pestaña: envía pendientes y refresca.
