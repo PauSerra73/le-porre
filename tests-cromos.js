@@ -54,6 +54,8 @@ t(d.sobres[1]==0&&d.gasto[1]==0,'ignora venta sin cromo / sobre inválido / juga
  const vistos=new Set();for(let i=0;i<4000;i++)C.abrirSobre(pool2,'basico').forEach(id=>{if(kOf[id]!='jug')vistos.add(id)});t(vistos.size==40,'salen los 40 especiales '+vistos.size);
  // derivar: sobre nuevo (10) cobra el precio nuevo, sobre antiguo (5) el de entonces, longitudes raras se ignoran
  const cr={};const ids10=C.abrirSobre(pool2,'basico');cr['p.0.n']=['basico',ids10,1];cr['p.0.v']=['basico',ids10.slice(0,5),2];cr['p.0.x']=['basico',ids10.slice(0,7),3];
- const dd=C.derivar(cr,pool2,8);t(dd.gasto[0]==600+300&&dd.sobres[0]==2,'gasto sobres nuevo+antiguo '+dd.gasto[0]);
- t(C.VENTA.Especial==25,'valor especial')}
+ const dd=C.derivar(cr,pool2,8);t(dd.gasto[0]==400+300&&dd.sobres[0]==2,'gasto sobres nuevo+antiguo '+dd.gasto[0]);
+ t(C.VENTA.Especial==25,'valor especial');
+ // otras colecciones de jugadores (k propio, p. ej. mitos) no salen en los sobres normales
+ const pool3=pool2.concat([{id:'mit-x',r:'Leyenda',k:'mit'}]);let leak=0;for(let i=0;i<3000;i++)if(C.abrirSobre(pool3,'elite').includes('mit-x'))leak++;t(leak==0,'otras colecciones no salen en sobres normales')}
 console.log('ok',ok,'bad',bad);

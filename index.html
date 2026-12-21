@@ -1034,7 +1034,7 @@ const crVal=id=>Cromos.VENTA[CRB[id].r];
 const crCromo=(p,own)=>cromoHTML(own?p:{...p,f:null},'',true);
 function crSobres(){
   let h='';
-  if(lastPack){h+=`<div class="card"><div class="meta"><span>${lastPack.tipo=='diario'?'Sobre diario · día '+lastPack.dia+' · +'+lastPack.coins+' monedas':Cromos.SOBRES[lastPack.tipo].nombre}</span><span>${lastPack.cards.filter(c=>c.nuevo).length} nuevos</span></div><div class="rev">`
+  if(lastPack){h+=`<div class="card"><div class="meta"><span>${lastPack.tipo=='diario'?'Sobre diario · día '+lastPack.dia+' · +'+lastPack.coins+' monedas':Cromos.SOBRES[lastPack.tipo].nombre}</span><span>${lastPack.cards.filter(c=>c.nuevo).length} nuevos · <button class="link" data-crlastx="1">Cerrar</button></span></div><div class="rev">`
     +lastPack.cards.map((c,i)=>`<div class="rc" style="--i:${i}"><span class="nw ${c.nuevo?'':'dup'}">${c.nuevo?'¡Nuevo!':'Repetido'}</span>${cromoHTML(CRB[c.id],'',true)}</div>`).join('')+'</div></div>'}
   if(crMsg)h+=`<p class="sub bmsg" style="color:var(--shame)">${crMsg}</p>`;
   const saldo=me===null?0:econ().E[me].saldo,di=dailyInfo();
@@ -1230,7 +1230,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 // Botón Entrar / tu nombre.
 if(b.id==='switch-me'){askPin();return}
 // Cambio de pestaña (data-t). Admin solo para el admin; si ya estás en Admin, el botón vuelve a la pestaña anterior.
-if(d.t){
+if(d.t){lastPack=null;
   if(d.t==='admin'){
     if(me!==ADMIN_IDX){alert('Solo Pautist puede entrar en Admin');return}
     if(tab==='admin'){tab=prevTab||'porra';render();scrollTo(0,0);return}
@@ -1241,7 +1241,8 @@ if(d.t){
 
 if(d.tsub){tsub=d.tsub;render();scrollTo(0,0);return}
  // CROMOS: data-crsub (subpestaña), data-crpack (abrir sobre), data-crt (filtro tengo/faltan), data-cropen / data-crclose (ver un cromo), data-crmore (ver más), data-crsell y data-crsellall (vender).
- if(d.crsub){crSub=d.crsub;crOpen=null;crArm=false;render();scrollTo(0,0);return}
+ if(d.crlastx){lastPack=null;render();return}
+ if(d.crsub){crSub=d.crsub;crOpen=null;crArm=false;lastPack=null;render();scrollTo(0,0);return}
  if(b.dataset.bell){pushOpen=true;pushMsg='';render();return}
  if(b.dataset.pushclose){pushOpen=false;pushMsg='';render();return}
  if(b.dataset.pushon){pushOn();return}
