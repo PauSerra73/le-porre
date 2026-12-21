@@ -19,4 +19,27 @@ t(d.sobres[1]==0&&d.gasto[1]==0,'ignora venta sin cromo / sobre inválido / juga
  const ev=(val+c)/N;console.log('diario dia',dia,'valor medio',ev.toFixed(0));t(ev>prev,'mejora con los dias '+dia);prev=ev}}
 {const cro2={};cro2['d.0.2026-12-21']=[2,30,[a,b,a],5];cro2['d.0.2026-12-22']=[1,999,[a,b,a],6];cro2['d.1.2026-12-21']=[9,30,[a,b,a],7];cro2['d.2.hoy']=[1,30,[a,b,a],8];cro2['d.3.2026-12-21']=[1,30,[a,'noexiste',a],9];
  const d2=C.derivar(cro2,pool,8);t(d2.bonus[0]==30&&d2.inv[0][a]==2&&d2.inv[0][b]==1,'diario valido suma monedas y cromos');t(d2.bonus[1]==0&&d2.bonus[2]==0&&d2.bonus[3]==0,'diario invalido ignorado');t(d2.neto[0]==0,'diario no cuenta como gasto')}
+
+// 4) tratos entre jugadores: dar, cambiar y vender (solo repetidos), rechazar/cancelar, respuestas ilegítimas
+{const A=pool[0].id,B=pool[1].id,Cc=pool[2].id,tr={};
+ // jugador 0 tiene A×3 y Cc×1; jugador 1 tiene B×2 y A×1
+ tr['p.0.a']=['basico',[A,A,A,Cc,Cc],10];tr['s.0.s']=[Cc,1,11];tr['p.1.a']=['basico',[B,B,A,A,A],10];tr['s.1.s']=[A,2,11]; // 0: A3 Cc1 ; 1: B2 A1
+ let d=C.derivar(tr,pool,8);t(d.inv[0][A]==3&&d.inv[1][B]==2&&d.inv[1][A]==1,'base tratos '+JSON.stringify([d.inv[0],d.inv[1]]));
+ const T=Object.assign({},tr);
+ T['t.0.o1']=['dar',1,A,0,100];T['u.1.o1']=['ok',101,0];                // 0 regala A a 1 → 0:A2 · 1:A2
+ T['t.1.o2']=['cambio',0,B,A,200];T['u.0.o2']=['ok',201,1];            // 1 da B por A de 0 → 1:B1 A3 · 0:B1 A1
+ T['t.0.o3']=['venta',1,A,40,300];T['u.1.o3']=['ok',301,0];            // 0 solo tiene 1 A (tras el cambio) → fallida
+ T['t.1.o4']=['venta',0,A,25,400];T['u.0.o4']=['ok',401,1];            // 1 vende A a 0 por 25 (1 tiene A3) → válida
+ T['t.1.o5']=['dar',0,A,0,500];T['u.1.o5']=['ok',501,1];                // responde quien no debe → ignorado (sigue abierta)
+ T['t.1.o6']=['dar',0,A,0,600];T['u.1.o6']=['x',601,1];T['u.0.o6']=['ok',602,1]; // cancelada y luego aceptada → no cuenta
+ T['t.0.o7']=['dar',0,A,0,700];                                          // a sí mismo → inválida
+ T['t.0.o8']=['venta',1,A,-5,800];                                       // precio inválido
+ d=C.derivar(T,pool,8);const E=d.ofertas;
+ t(E['0.o1'].estado=='aceptada'&&E['1.o2'].estado=='aceptada'&&E['0.o3'].estado=='fallida'&&E['1.o4'].estado=='aceptada','estados '+JSON.stringify(Object.fromEntries(Object.entries(E).map(([k,v])=>[k,v.estado]))));
+ t(E['1.o5'].estado=='abierta'&&E['1.o6'].estado=='cancelada'&&!E['0.o7']&&!E['0.o8'],'ilegítimas ignoradas');
+ t(d.trato[0]==-25&&d.trato[1]==25,'monedas de la venta '+d.trato);
+ t(d.inv[0][A]==2&&d.inv[0][B]==1&&d.inv[1][A]==2&&d.inv[1][B]==1,'inventarios tras tratos '+JSON.stringify([d.inv[0],d.inv[1]]));
+ {const U=Object.assign({},T);U['t.1.o9']=['venta',0,A,0,900];U['u.0.o9']=['ok',901,1];const d3=C.derivar(U,pool,8);t(d3.ofertas['1.o9'].estado=='aceptada'&&d3.trato[0]==-25&&d3.trato[1]==25,'venta a precio 0 válida y sin mover monedas')}
+ // el total de cartas se conserva
+ const tot=i=>Object.values(d.inv[i]).reduce((a,b)=>a+b,0);t(tot(0)+tot(1)==7,'conserva cartas');}
 console.log('ok',ok,'bad',bad);

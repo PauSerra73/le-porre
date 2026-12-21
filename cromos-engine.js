@@ -5,6 +5,8 @@
      "p.<x>.<uid>" = [sobre, [id cromo, ...], ts]   → x abre un sobre (paga el precio del sobre)
      "s.<x>.<uid>" = [id cromo, cantidad, ts]       → x vende repetidos (cobra cantidad × valor de su rareza)
      "d.<x>.<AAAA-MM-DD>" = [día de racha 1-7, monedas, [3 ids de cromo], ts]   → sobre diario gratis de x (una clave por día: no se puede cobrar dos veces)
+     "t.<x>.<uid>" = [tipo, y, id que da x, id que pide x | precio, ts]   → x ofrece a y (tipo: "dar" regala, "cambio" intercambia 1 por 1, "venta" cobra el precio que ponga x, incluso 0)
+     "u.<z>.<uid>" = [acción, ts, x]   → z responde a la oferta t.x.uid: "ok" (acepta y), "no" (rechaza y) o "x" (cancela x). Al aceptar se comprueba EN ESE MOMENTO que quien da tiene el cromo repetido (≥2); si no, la oferta queda "fallida".
    uid = identificador único del evento. Un evento que no cuadra (vender un cromo que no tiene repetido, sobre que no existe…) se ignora. */
 (function(root){
   var RAREZAS=['Rotación','Titular','Estrella','Crack','Leyenda'];
@@ -39,19 +41,32 @@
   function uid(){return Date.now().toString(36)+Math.floor(rnd()*46656).toString(36)}
   // cro: el objeto S.cro. pool: lista de cromos. nJug: nº de jugadores. Devuelve {inv[x]={id:n}, gasto[x], ventas[x], sobres[x]}.
   function derivar(cro,pool,nJug){var rar={};pool.forEach(function(c){rar[c.id]=c.r});
-    var ev=[];for(var k in (cro||{})){var p=k.split('.'),v=cro[k],x=+p[1];if(!(x>=0&&x<nJug)||!Array.isArray(v))continue;
+    var ev=[],ofe={};for(var k in (cro||{})){var p=k.split('.'),v=cro[k],x=+p[1];if(!(x>=0&&x<nJug)||!Array.isArray(v))continue;
       if(p[0]==='p'&&SOBRES[v[0]]&&Array.isArray(v[1])&&v[1].length===SOBRES[v[0]].n&&v[1].every(function(i){return rar[i]}))ev.push({t:'p',x:x,v:v,ts:+v[2]||0,k:k});
       else if(p[0]==='s'&&rar[v[0]]&&v[1]>0&&v[1]%1===0)ev.push({t:'s',x:x,v:v,ts:+v[2]||0,k:k});
+      else if(p[0]==='t'&&p[2]&&(v[0]==='dar'||v[0]==='cambio'||v[0]==='venta')&&v[1]>=0&&v[1]<nJug&&v[1]%1===0&&v[1]!==x&&rar[v[2]]&&(v[0]==='dar'||(v[0]==='cambio'?!!rar[v[3]]:v[3]>=0&&v[3]<=1000000&&v[3]%1===0)))ev.push({t:'t',x:x,v:v,ts:+v[4]||0,k:k,uid:p[2]});
+      else if(p[0]==='u'&&p[2]&&(v[0]==='ok'||v[0]==='no'||v[0]==='x')&&v[2]>=0&&v[2]<nJug)ev.push({t:'u',x:x,v:v,ts:+v[1]||0,k:k,uid:p[2]});
       else if(p[0]==='d'&&/^\d{4}-\d\d-\d\d$/.test(p[2])&&DIARIO[v[0]-1]&&v[1]>=DIARIO[v[0]-1].coins[0]&&v[1]<=DIARIO[v[0]-1].coins[1]&&Array.isArray(v[2])&&v[2].length===3&&v[2].every(function(i){return rar[i]}))ev.push({t:'d',x:x,v:v,ts:+v[3]||0,k:k})}
     ev.sort(function(a,b){return a.ts-b.ts||(a.k<b.k?-1:1)});
-    var inv=[],gasto=[],ventas=[],sobres=[],bonus=[];for(var i=0;i<nJug;i++){inv.push({});gasto.push(0);ventas.push(0);sobres.push(0);bonus.push(0)}
+    var inv=[],gasto=[],ventas=[],sobres=[],bonus=[],trato=[];for(var i=0;i<nJug;i++){inv.push({});gasto.push(0);ventas.push(0);sobres.push(0);bonus.push(0);trato.push(0)}
     ev.forEach(function(e){var I=inv[e.x];
+      if(e.t==='t'){ofe[e.x+'.'+e.uid]={uid:e.uid,from:e.x,to:e.v[1],tipo:e.v[0],give:e.v[2],extra:e.v[3],ts:e.ts,estado:'abierta'};return}
+      if(e.t==='u'){var o=ofe[e.v[2]+'.'+e.uid];if(!o||o.estado!=='abierta')return;
+        if(e.v[0]==='x'){if(e.x===o.from){o.estado='cancelada';o.fin=e.ts}return}
+        if(e.x!==o.to)return;
+        if(e.v[0]==='no'){o.estado='rechazada';o.fin=e.ts;return}
+        var A=inv[o.from],B=inv[o.to];o.fin=e.ts;
+        if((A[o.give]||0)<2||(o.tipo==='cambio'&&(B[o.extra]||0)<2)){o.estado='fallida';return}
+        A[o.give]--;B[o.give]=(B[o.give]||0)+1;
+        if(o.tipo==='cambio'){B[o.extra]--;A[o.extra]=(A[o.extra]||0)+1}
+        if(o.tipo==='venta'){trato[o.to]-=o.extra;trato[o.from]+=o.extra}
+        o.estado='aceptada';return}
       if(e.t==='d'){bonus[e.x]+=e.v[1];e.v[2].forEach(function(id){I[id]=(I[id]||0)+1});return}
       if(e.t==='p'){gasto[e.x]+=SOBRES[e.v[0]].precio;sobres[e.x]++;e.v[1].forEach(function(id){I[id]=(I[id]||0)+1})}
       else{var id=e.v[0],n=Math.min(e.v[1],(I[id]||0)-1);if(n<=0)return;I[id]-=n;ventas[e.x]+=n*VENTA[rar[id]]}});
-    return{inv:inv,gasto:gasto,ventas:ventas,sobres:sobres,bonus:bonus,neto:gasto.map(function(g,i){return g-ventas[i]})}}
+    return{inv:inv,gasto:gasto,ventas:ventas,sobres:sobres,bonus:bonus,trato:trato,ofertas:ofe,neto:gasto.map(function(g,i){return g-ventas[i]})}}
   root.Cromos={RAREZAS:RAREZAS,SOBRES:SOBRES,DIARIO:DIARIO,abrirDiario:abrirDiario,claveDiario:function(x,fecha){return'd.'+x+'.'+fecha},VENTA:VENTA,abrirSobre:abrirSobre,derivar:derivar,uid:uid,
-    claveSobre:function(x,id){return'p.'+x+'.'+id},claveVenta:function(x,id){return's.'+x+'.'+id},
+    claveSobre:function(x,id){return'p.'+x+'.'+id},claveVenta:function(x,id){return's.'+x+'.'+id},claveOferta:function(x,id){return't.'+x+'.'+id},claveResp:function(z,id){return'u.'+z+'.'+id},
     repetidos:function(inv){var o=[];for(var id in inv)if(inv[id]>1)o.push([id,inv[id]-1]);return o}};
   if(typeof module!=='undefined')module.exports=root.Cromos;
 })(typeof window!=='undefined'?window:globalThis);
