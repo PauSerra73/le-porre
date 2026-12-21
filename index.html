@@ -98,7 +98,7 @@ nav button[aria-current=page]{color:var(--accent);box-shadow:inset 0 3px var(--a
 nav button.mid{justify-self:center;width:62px;height:62px;min-height:0;margin-top:-22px;border-radius:50%;background:var(--accent);color:var(--on);border:4px solid var(--card);box-shadow:0 3px 10px rgba(0,0,0,.28)}
 nav button.mid[aria-current=page]{color:var(--on);box-shadow:0 3px 10px rgba(0,0,0,.28),0 0 0 3px color-mix(in srgb,var(--accent) 45%,transparent)}
 /* AVISOS DE SINCRONIZACIÓN con el servidor: gris = normal, rojo = hay cambios sin guardar. */
-.crf{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px}.crf select{margin:0;padding:0 4px;font-size:13px;min-width:0;text-overflow:ellipsis}
+.crf{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px}.crf2{grid-template-columns:1fr 1fr}.crf2 select{font-size:14px}.crf select{margin:0;padding:0 4px;font-size:13px;min-width:0;text-overflow:ellipsis}
 .pk .pkimg.d{background:linear-gradient(160deg,#5fd98a,#0f7a3d)}.dstreak{display:flex;gap:6px;margin:0 0 10px}.dstreak i{flex:1;text-align:center;font:700 13px var(--b);font-style:normal;padding:6px 0;border-radius:8px;background:var(--line);color:var(--muted)}.dstreak i.on{background:var(--accent);color:var(--on)}.dstreak i.now{outline:2px solid var(--accent);color:var(--fg)}
 nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20px);width:11px;height:11px;border-radius:50%;background:var(--shame);border:2px solid var(--card)}
 .apanel{position:relative;width:min(92vw,380px)}.apanel h3{margin:0 0 6px}.prow{display:flex;gap:10px;align-items:flex-start;margin:0 0 10px;font:600 15px var(--b)}.prow small{display:block;font-weight:400;color:var(--muted);font-size:13px}.prow input{flex:none;width:22px;height:22px;margin-top:2px;accent-color:var(--accent)}.apanel .act{display:flex;gap:8px;flex-wrap:wrap}.apanel .act button{flex:1}
@@ -983,6 +983,7 @@ function betCard(j,i,X){const m=J[j][i],k=j+'.'+i,r=S.res[k],closed=started(j,i)
   return h+'</div>'}
 /* CROMOS (sobres, colección y venta de repetidos). El motor está en cromos-engine.js y el dibujo en cromo.js.
    Se guardan solo eventos en S.cro (ver cromos-engine.js); el inventario y el gasto se calculan en econ(). */
+const CR_FTAGS=['Fichajazo','Promesa','Veterano','Canterano','Capitán'];
 let crSub='sobres',crWho=null,crQ={eq:'',r:'',t:'todos',o:'eq'},crOpen=null,crMore=60,lastPack=null,crMsg='',crArm=false;
 const crX=()=>crWho===null?(me===null?0:me):crWho;
 const rcls=r=>r.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -1027,18 +1028,19 @@ function crSobres(){
   return h}
 function crColeccion(){
   const x=crX(),inv=econ().C.inv[x],own=CR.filter(p=>inv[p.id]).length,tot=CR.length;
-  let h=`<label class="sub" for="crwho">Colección de</label><select id="crwho" aria-label="Colección de">${P.map((p,i)=>`<option value="${i}" ${i==x?'selected':''}>${p}${i===me?' (tú)':''}</option>`).join('')}</select>`;
+  let h=`<label class="sub" for="crwho">Álbum de</label><select id="crwho" aria-label="Álbum de">${P.map((p,i)=>`<option value="${i}" ${i==x?'selected':''}>${p}${i===me?' (tú)':''}</option>`).join('')}</select>`;
   h+=`<div class="card"><div class="meta"><span>Cromos distintos</span><b>${own} / ${tot}</b></div><div class="cprog"><i style="width:${tot?own/tot*100:0}%"></i></div><div class="rp">`
     +RCOL.map(r=>{const a=CR.filter(p=>p.r==r),o=a.filter(p=>inv[p.id]).length;return `<span class="o-${rcls(r)}" style="width:10px;height:10px;border-radius:50%;display:inline-block"></span><span>${r}</span><b>${o} / ${a.length}</b>`}).join('')+'</div></div>';
   const eqs=[...new Map(CR.map(p=>[p.c,p.eq]))].sort((a,b)=>a[1].localeCompare(b[1]));
   // Ordenar: si ya filtras por equipo o por rareza, esa opción de orden no tiene sentido y se quita.
-  const ords=[['eq','Por equipo'],['az','A–Z'],['r','Por rareza'],['pos','Por posición']].filter(([k])=>!(k=='eq'&&crQ.eq)&&!(k=='r'&&crQ.r));
+  const ords=[['eq','Por equipo'],['az','A–Z'],['r','Por rareza'],['pos','Por posición']].filter(([k])=>!(k=='eq'&&crQ.eq)&&!(k=='r'&&crQ.r&&!crQ.r.startsWith('t:')));
   if(!ords.some(([k])=>k==crQ.o))crQ.o=ords[0][0];
-  h+=`<div class="seg3" style="margin:0 0 8px">${[['todos','Todos'],['tengo','Tengo'],['faltan','Faltan']].map(([k,l])=>`<button data-crt="${k}" aria-pressed="${crQ.t==k}">${l}</button>`).join('')}</div>`
-   +`<div class="crf"><select id="creq" aria-label="Equipo"><option value="">Equipos</option>${eqs.map(([c,n])=>`<option value="${c}" ${crQ.eq==c?'selected':''}>${n}</option>`).join('')}</select>`
-   +`<select id="crr" aria-label="Rareza"><option value="">Rarezas</option>${RCOL.map(r=>`<option ${crQ.r==r?'selected':''}>${r}</option>`).join('')}</select>`
-   +`<select id="cro" aria-label="Ordenar">${ords.map(([k,l])=>`<option value="${k}" ${crQ.o==k?'selected':''}>${l}</option>`).join('')}</select></div>`;
-  const L=CR.filter(p=>(!crQ.eq||p.c==crQ.eq)&&(!crQ.r||p.r==crQ.r)&&(crQ.t=='todos'||(crQ.t=='tengo')==!!inv[p.id]));
+  // 4 desplegables en dos filas: arriba Todos/Tengo/Faltan + orden; abajo equipo + rareza o etiqueta (Promesa, Fichajazo…).
+  h+=`<div class="crf crf2"><select id="crt" aria-label="Mostrar">${[['todos','Todos'],['tengo','Tengo'],['faltan','Faltan']].map(([k,l])=>`<option value="${k}" ${crQ.t==k?'selected':''}>${l}</option>`).join('')}</select>`
+   +`<select id="cro" aria-label="Ordenar">${ords.map(([k,l])=>`<option value="${k}" ${crQ.o==k?'selected':''}>${l}</option>`).join('')}</select></div>`
+   +`<div class="crf crf2"><select id="creq" aria-label="Equipo"><option value="">Equipos</option>${eqs.map(([c,n])=>`<option value="${c}" ${crQ.eq==c?'selected':''}>${n}</option>`).join('')}</select>`
+   +`<select id="crr" aria-label="Rareza o etiqueta"><option value="">Rarezas</option><optgroup label="Rareza">${RCOL.map(r=>`<option value="${r}" ${crQ.r==r?'selected':''}>${r}</option>`).join('')}</optgroup><optgroup label="Etiqueta">${CR_FTAGS.map(t=>`<option value="t:${t}" ${crQ.r=='t:'+t?'selected':''}>${t}</option>`).join('')}</optgroup></select></div>`;
+  const L=CR.filter(p=>(!crQ.eq||p.c==crQ.eq)&&(!crQ.r||(crQ.r.startsWith('t:')?p.t.includes(crQ.r.slice(2)):p.r==crQ.r))&&(crQ.t=='todos'||(crQ.t=='tengo')==!!inv[p.id]));
   const POS=['POR','DEF','MED','DEL'],az=(a,b)=>a.n.localeCompare(b.n);
   if(crQ.o=='az')L.sort(az);else if(crQ.o=='r')L.sort((a,b)=>RCOL.indexOf(b.r)-RCOL.indexOf(a.r)||az(a,b));else if(crQ.o=='pos')L.sort((a,b)=>POS.indexOf(a.pos)-POS.indexOf(b.pos)||az(a,b));
   h+=`<p class="sub">${L.length} cromo${L.length==1?'':'s'}</p><div class="cgrid">`+L.slice(0,crMore).map(p=>`<button class="cc ${inv[p.id]?'':'falta'}" data-cropen="${p.id}" aria-label="${p.n}">${crCromo(p,inv[p.id])}${inv[p.id]>1?`<i class="cn">×${inv[p.id]}</i>`:''}</button>`).join('')+'</div>';
@@ -1125,8 +1127,8 @@ evolucion(){const d=evoData(),n=d.done.length;
 // Pestaña CROMOS: abrir sobres, ver la colección (la tuya o la de otro) y vender repetidos.
 cromos(){
  if(!CR.length)return head('Cromos','Colecciona a los jugadores de LaLiga.')+'<div class="card">Cargando cromos… Si no aparecen, revisa la conexión y vuelve a abrir la app.</div>';
- const subs=[['sobres','Sobres'],['coleccion','Colección'],['vender','Vender']];
- return head('Cromos','Abre sobres con tus monedas y completa la colección.')
+ const subs=[['sobres','Sobres'],['coleccion','Álbum'],['vender','Vender']];
+ return head('Cromos','Abre sobres con tus monedas y completa el álbum.')
   +`<div class="seg3">${subs.map(([k,l])=>`<button data-crsub="${k}" aria-pressed="${crSub==k}">${l}</button>`).join('')}</div>`
   +(crSub=='sobres'?crSobres():crSub=='coleccion'?crColeccion():crVender())+crModal()},
 // Pestaña APUESTAS: tu saldo, el ranking de monedas y los partidos de la jornada para apostar.
@@ -1207,7 +1209,7 @@ if(d.tsub){tsub=d.tsub;render();scrollTo(0,0);return}
  persist();render();const f=d.s&&document.querySelector(`[data-s="${d.s}"]`);if(f)f.focus({preventScroll:true})});
 document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.pref){pushPref(e.target.dataset.pref)}});
 // Desplegables (jugador en Admin y jornada): al cambiar, se actualiza y se repinta.
-document.addEventListener('change',e=>{if(e.target.id=='who'){who=+e.target.value;render()}if(e.target.id=='jsel'){jor=+e.target.value;render()}if(e.target.id=='creq'){crQ.eq=e.target.value;crMore=60;render()}if(e.target.id=='crr'){crQ.r=e.target.value;crMore=60;render()}if(e.target.id=='cro'){crQ.o=e.target.value;crMore=60;render()}if(e.target.id=='crwho'){crWho=+e.target.value;crMore=60;render()}});
+document.addEventListener('change',e=>{if(e.target.id=='who'){who=+e.target.value;render()}if(e.target.id=='jsel'){jor=+e.target.value;render()}if(e.target.id=='crt'){crQ.t=e.target.value;crMore=60;render()}if(e.target.id=='creq'){crQ.eq=e.target.value;crMore=60;render()}if(e.target.id=='crr'){crQ.r=e.target.value;crMore=60;render()}if(e.target.id=='cro'){crQ.o=e.target.value;crMore=60;render()}if(e.target.id=='crwho'){crWho=+e.target.value;crMore=60;render()}});
 // ARRANQUE: pinta la pantalla, envía lo que hubiera quedado pendiente y descarga lo último del servidor.
 // Los cromos (datos/cromos.json) se cargan antes del primer pintado (máximo 3 s) para que el saldo cuente bien los sobres ya abiertos.
 let crSyncMsg='';
