@@ -52,7 +52,7 @@ for id_, n, c, pos, dor, k, m, th in ESPECIALES:
 LEYENDAS = [
     ("messi", "Lionel Messi", "BAR", "DEL", "10"), ("xavi", "Xavi Hernández", "BAR", "MED", "6"), ("iniesta", "Andrés Iniesta", "BAR", "MED", "8"),
     ("puyol", "Carles Puyol", "BAR", "DEF", "5"), ("ronaldinho", "Ronaldinho", "BAR", "DEL", "10"), ("suarez", "Luis Suárez", "BAR", "DEL", "9"),
-    ("cristiano", "Cristiano Ronaldo", "RMA", "DEL", "7"), ("ramos", "Sergio Ramos", "RMA", "DEF", "4"), ("casillas", "Iker Casillas", "RMA", "POR", "1"),
+    ("cristiano", "Cristiano", "RMA", "DEL", "7"), ("ramos", "Sergio Ramos", "RMA", "DEF", "4"), ("casillas", "Iker Casillas", "RMA", "POR", "1"),
     ("benzema", "Karim Benzema", "RMA", "DEL", "9"), ("modric", "Luka Modric", "RMA", "MED", "10"), ("kroos", "Toni Kroos", "RMA", "MED", "8"),
     ("raul", "Raúl", "RMA", "DEL", "7"), ("zidane", "Zinedine Zidane", "RMA", "MED", "5"),
     ("torres", "Fernando Torres", "ATM", "DEL", "9"), ("forlan", "Diego Forlán", "ATM", "DEL", "7"),
