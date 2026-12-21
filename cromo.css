@@ -24,6 +24,11 @@
 .cromo .nom{font-size:8.4cqw;font-weight:800;text-transform:uppercase;letter-spacing:.2cqw;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;text-shadow:0 .6cqw 1cqw rgba(0,0,0,.5)}
 .cromo .sub{color:inherit;margin:0;font-size:5.8cqw;font-weight:600;letter-spacing:.5cqw;text-transform:uppercase;opacity:.9}
 .cromo .sub b{color:var(--acc)}
+/* Colecciones especiales: escudos (k-esc) y estadios (k-est). El año va donde iría el dorsal. */
+.cromo .dor.yr{font-size:12.5cqw;letter-spacing:.3cqw;top:6cqw}
+.cromo .ph.art{align-items:center;top:16%;bottom:21%}
+.cromo .ph.art img.big{width:64%;height:auto;max-height:100%;object-fit:contain;object-position:center;filter:drop-shadow(0 1.4cqw 2cqw rgba(0,0,0,.45))}
+.cromo .ph.art svg{width:92%;height:auto;opacity:1;filter:drop-shadow(0 1cqw 1.6cqw rgba(0,0,0,.4))}
 /* Rarezas */
 .r-rotacion{--bg:linear-gradient(160deg,#a8734a,#6b4226 70%,#4a2c17);--bd:#d49a6a;--glow:rgba(255,200,150,.35);--acc:#ffcf9f;--tagbg:#3b2312;--tagtx:#ffd9b8}
 .r-titular{--bg:linear-gradient(160deg,#dfe5ea,#8f9aa5 65%,#5d6873);--bd:#fff;--glow:rgba(255,255,255,.6);--acc:#e8f1f8;--tx:#10171d;--tagbg:#2c3640;--tagtx:#e8f1f8}

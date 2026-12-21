@@ -42,4 +42,13 @@ t(d.sobres[1]==0&&d.gasto[1]==0,'ignora venta sin cromo / sobre inválido / juga
  {const U=Object.assign({},T);U['t.1.o9']=['venta',0,A,0,900];U['u.0.o9']=['ok',901,1];const d3=C.derivar(U,pool,8);t(d3.ofertas['1.o9'].estado=='aceptada'&&d3.trato[0]==-25&&d3.trato[1]==25,'venta a precio 0 válida y sin mover monedas')}
  // el total de cartas se conserva
  const tot=i=>Object.values(d.inv[i]).reduce((a,b)=>a+b,0);t(tot(0)+tot(1)==7,'conserva cartas');}
+
+// 5) sobres temáticos (escudos y estadios): solo dan cartas de su colección; los sobres normales y el diario solo jugadores; EV de venta < precio
+{const D2=require('./datos/cromos.json'),pool2=D2.map(p=>({id:p.id,r:p.r,k:p.k||'jug'})),kOf=Object.fromEntries(pool2.map(c=>[c.id,c.k]));
+ t(pool2.filter(c=>c.k=='esc').length==20&&pool2.filter(c=>c.k=='est').length==20,'20 escudos y 20 estadios');
+ for(const tipo of ['escudos','estadios']){const col=C.SOBRES[tipo].col;let val=0,N=20000;for(let i=0;i<N;i++){const s=C.abrirSobre(pool2,tipo);if(s.length!=5||!s.every(id=>kOf[id]==col)){t(false,'pack '+tipo);break}s.forEach(id=>val+=C.VENTA[rar2(id)])}
+  console.log(tipo,'precio',C.SOBRES[tipo].precio,'valor venta medio/sobre',(val/N).toFixed(0));t(val/N<C.SOBRES[tipo].precio,'EV venta < precio '+tipo)}
+ function rar2(id){return pool2.find(c=>c.id==id).r}
+ let bad2=0;for(let i=0;i<3000;i++){if(!C.abrirSobre(pool2,'basico').every(id=>kOf[id]=='jug')||!C.abrirSobre(pool2,'elite').every(id=>kOf[id]=='jug')||!C.abrirDiario(pool2,7).ids.every(id=>kOf[id]=='jug'))bad2++}t(bad2==0,'sobres normales solo jugadores');
+ const cro3={'p.0.z':['escudos',['esc-rma','esc-bar','esc-rma','esc-ala','esc-vil'],1]};const d4=C.derivar(cro3,pool2,8);t(d4.inv[0]['esc-rma']==2&&d4.gasto[0]==350,'derivar sobre de escudos')}
 console.log('ok',ok,'bad',bad);

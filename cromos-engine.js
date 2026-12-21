@@ -13,7 +13,10 @@
   // Todo ajustable aquí. pesos = probabilidad relativa de cada rareza para cada cromo del sobre. min = rareza mínima garantizada en 1 cromo.
   var SOBRES={
     basico:{nombre:'Sobre básico',precio:300,n:5,pesos:{Rotación:20,Titular:60,Estrella:15,Crack:4.5,Leyenda:.5},min:null},
-    elite:{nombre:'Sobre élite',precio:1000,n:5,pesos:{Rotación:8,Titular:52,Estrella:28,Crack:10,Leyenda:2},min:'Estrella'}
+    elite:{nombre:'Sobre élite',precio:1000,n:5,pesos:{Rotación:8,Titular:52,Estrella:28,Crack:10,Leyenda:2},min:'Estrella'},
+    // Sobres temáticos: col = colección de la que salen (k en cromos.json). Los sobres normales y el diario solo dan jugadores (k vacío).
+    escudos:{nombre:'Sobre de escudos',precio:350,n:5,pesos:{Rotación:35,Titular:42,Estrella:16,Crack:6,Leyenda:1},min:null,col:'esc',desc:'5 escudos de equipos de LaLiga'},
+    estadios:{nombre:'Sobre de estadios',precio:350,n:5,pesos:{Rotación:35,Titular:42,Estrella:16,Crack:6,Leyenda:1},min:null,col:'est',desc:'5 estadios de LaLiga'}
   };
   // SOBRE DIARIO (gratis, una vez al día). dia = día de la racha (1-7; si faltas un día vuelve al 1). Da monedas (entre min y max) + 3 cromos; cuanto más larga la racha, mejores.
   // El día 7 garantiza 1 cromo Estrella o mejor.
@@ -30,11 +33,11 @@
   function rnd(){if(typeof crypto!=='undefined'&&crypto.getRandomValues){return crypto.getRandomValues(new Uint32Array(1))[0]/4294967296}return Math.random()}
   function pick(pesos,min){var rs=RAREZAS.slice(Math.max(0,RAREZAS.indexOf(min||'Rotación')));var t=0,i;for(i=0;i<rs.length;i++)t+=pesos[rs[i]]||0;var u=rnd()*t;for(i=0;i<rs.length;i++){u-=pesos[rs[i]]||0;if(u<0)return rs[i]}return rs[rs.length-1]}
   // pool: lista de cromos {id,r}. Devuelve los ids de un sobre nuevo.
-  function abrirSobre(pool,tipo){var s=SOBRES[tipo];if(!s)return null;var por={};pool.forEach(function(c){(por[c.r]=por[c.r]||[]).push(c.id)});
+  function abrirSobre(pool,tipo){var s=SOBRES[tipo];if(!s)return null;var col=s.col||'jug';pool=pool.filter(function(c){return (c.k||'jug')===col});var por={};pool.forEach(function(c){(por[c.r]=por[c.r]||[]).push(c.id)});
     var out=[],g=s.min?Math.floor(rnd()*s.n):-1;
     for(var i=0;i<s.n;i++){var r=pick(s.pesos,i===g?s.min:null);var l=por[r];if(!l||!l.length){l=pool.map(function(c){return c.id})}out.push(l[Math.floor(rnd()*l.length)])}
     return out}
-  function abrirDiario(pool,dia){var d=DIARIO[dia-1];if(!d)return null;var por={};pool.forEach(function(c){(por[c.r]=por[c.r]||[]).push(c.id)});
+  function abrirDiario(pool,dia){var d=DIARIO[dia-1];if(!d)return null;pool=pool.filter(function(c){return (c.k||'jug')==='jug'});var por={};pool.forEach(function(c){(por[c.r]=por[c.r]||[]).push(c.id)});
     var out=[],g=d.min?Math.floor(rnd()*3):-1;
     for(var i=0;i<3;i++){var r=pick(d.pesos,i===g?d.min:null);var l=por[r];if(!l||!l.length){l=pool.map(function(c){return c.id})}out.push(l[Math.floor(rnd()*l.length)])}
     return{coins:d.coins[0]+Math.floor(rnd()*(d.coins[1]-d.coins[0]+1)),ids:out}}
