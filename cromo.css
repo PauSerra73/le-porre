@@ -68,3 +68,13 @@
 .k-mvp .dor,.k-esp .dor,.k-ido .dor{text-shadow:0 .5cqw 1.4cqw rgba(0,0,0,.75),0 0 1cqw rgba(0,0,0,.6)}
 
 .cromo.k-mvp .bar{background:linear-gradient(to top,var(--barc),transparent)}
+
+/* Reverso de la carta (ficha de datos). Se gira desde el modal del álbum. */
+.cromo.rv .rvh{position:absolute;z-index:3;left:6cqw;right:27cqw;top:5cqw}
+.cromo.rv .rvh .nom{font-size:9.6cqw;white-space:normal;max-width:none;line-height:1}
+.cromo.rv .rvh .sub{margin-top:1.4cqw}
+.cromo.rv .esc{right:5cqw;top:5cqw;width:19cqw;height:19cqw}
+.cromo.rv .rvl{position:absolute;z-index:3;left:5cqw;right:5cqw;top:35cqw;bottom:5cqw;margin:0;display:flex;flex-direction:column;justify-content:flex-start;gap:1.8cqw}
+.cromo.rv .rvl>div{flex:0 0 17.5cqw;margin:0;display:flex;flex-direction:column;justify-content:center;padding:0 3.2cqw;border-radius:2cqw;background:rgba(0,0,0,.34);min-height:0}
+.cromo.rv dt{font-size:5cqw;font-weight:600;letter-spacing:.4cqw;text-transform:uppercase;opacity:.75;white-space:nowrap;line-height:1.1}
+.cromo.rv dd{margin:0;font-size:8cqw;font-weight:800;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

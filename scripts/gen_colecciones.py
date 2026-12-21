@@ -73,5 +73,46 @@ for id_, n, c, pos, dor in LEYENDAS:
     e = {"id": "leg-" + id_, "n": n, "eq": T[c], "c": c.lower(), "pos": pos, "r": "Ídolo", "t": [], "k": "leg", "m": "Leyenda", "th": "plata", "f": "cromos/leg-" + id_ + ".webp"}
     if dor: e["d"] = dor
     d.append(e)
+
+# ---- Reverso de la carta: b = año de nacimiento, pa = país, v = valor de mercado (M€), can = cantera (club donde se formó), pe = posición exacta ----
+# Jugadores actuales: nacimiento, país y valor salen de datos/cromos_jugadores.csv; cantera = el club solo si lleva la etiqueta "Canterano".
+fila = {r["id"]: r for r in csv.DictReader(open(os.path.join(RAIZ, "datos", "cromos_jugadores.csv"), encoding="utf-8-sig"), delimiter=";")}
+for c in d:
+    if c.get("k") in (None, "jug"):
+        r = fila.get(c["id"])
+        if r:
+            c["b"] = int(r["nacimiento"]); c["pa"] = r["pais"]
+            if r["valor_meur"]: c["v"] = float(r["valor_meur"])
+            if "Canterano" in c.get("t", []): c["can"] = c["eq"]
+# Especiales (MVP, Balón de Oro, Ídolo) de jugadores actuales: copian los datos de su ficha normal.
+BASE = {"mvp-raphinha": "bar-raphinha", "mvp-mbappe": "rma-kylian-mbappe", "mvp-zabiri": "rac-yassir-zabiri", "esp-rodri": "bar-rodri", "esp-vinicius": "rma-vinicius-junior", "ido-sadiq": "val-umar-sadiq"}
+PE = {"mvp-raphinha": "Extremo derecho", "mvp-mbappe": "Delantero centro", "esp-rodri": "Pivote", "esp-vinicius": "Extremo izquierdo", "ido-sadiq": "Delantero centro"}
+CAN = {"esp-rodri": "Villarreal CF", "esp-vinicius": "Flamengo"}
+# Leyendas y Balones de Oro de históricos (datos propios): id -> (nacimiento, país, posición exacta, cantera o "")
+HIST = {"messi": (1987, "Argentina", "Extremo derecho", "FC Barcelona"), "xavi": (1980, "España", "Mediocentro", "FC Barcelona"),
+        "iniesta": (1984, "España", "Interior", "FC Barcelona"), "puyol": (1978, "España", "Defensa central", "FC Barcelona"),
+        "ronaldinho": (1980, "Brasil", "Mediapunta", "Grêmio"), "suarez": (1987, "Uruguay", "Delantero centro", "Nacional"),
+        "cristiano": (1985, "Portugal", "Delantero centro", "Sporting CP"), "ramos": (1986, "España", "Defensa central", "Sevilla FC"),
+        "casillas": (1981, "España", "Portero", "Real Madrid"), "benzema": (1987, "Francia", "Delantero centro", "Olympique de Lyon"),
+        "modric": (1985, "Croacia", "Mediocentro", "Dinamo Zagreb"), "kroos": (1990, "Alemania", "Mediocentro", "Hansa Rostock"),
+        "raul": (1977, "España", "Delantero centro", "Atlético de Madrid"), "zidane": (1972, "Francia", "Mediapunta", "AS Cannes"),
+        "torres": (1984, "España", "Delantero centro", "Atlético de Madrid"), "forlan": (1979, "Uruguay", "Delantero centro", "Independiente"),
+        "toquero": (1983, "España", "Delantero centro", ""), "aduriz": (1981, "España", "Delantero centro", ""), "villa": (1981, "España", "Delantero centro", ""),
+        "riquelme": (1978, "Argentina", "Mediapunta", "Argentinos Juniors"), "tamudo": (1977, "España", "Delantero centro", "RCD Espanyol"),
+        "valeron": (1975, "España", "Mediapunta", "UD Las Palmas"), "navas": (1985, "España", "Extremo derecho", "Sevilla FC"),
+        "joaquin": (1981, "España", "Extremo derecho", "Real Betis"), "griezmann": (1991, "Francia", "Segundo delantero", "Real Sociedad"),
+        "dembele": (1997, "Francia", "Extremo derecho", "Stade Rennais")}
+for c in d:
+    i = c["id"]
+    if i in BASE and BASE[i] in fila:
+        r = fila[BASE[i]]; c["b"] = int(r["nacimiento"]); c["pa"] = r["pais"]
+        if r["valor_meur"]: c["v"] = float(r["valor_meur"])
+        if i in PE: c["pe"] = PE[i]
+        if i in CAN: c["can"] = CAN[i]
+    else:
+        h = HIST.get(i.split("-")[-1]) if i.startswith(("leg-", "esp-bdo-")) else None
+        if h:
+            c["b"], c["pa"], c["pe"] = h[0], h[1], h[2]
+            if h[3]: c["can"] = h[3]
 json.dump(d, open(p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 print(sum(1 for c in d if c.get("k")=="leg"), "leyendas;", sum(1 for c in d if c.get("k")=="ent"), "entrenadores,", sum(1 for c in d if c.get("k")=="ent" and c.get("f")), "con foto;", sum(1 for c in d if c.get("k")=="est" and c.get("f")), "estadios con dibujo;", sum(1 for c in d if c.get("k") == "esc"), "escudos;", sum(1 for c in d if c.get("k") == "est"), "estadios")

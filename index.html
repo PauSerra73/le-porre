@@ -168,7 +168,12 @@ nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20
 .cn{position:absolute;z-index:8;right:4px;top:4px;background:var(--fg);color:var(--bg);font:800 12px var(--d);border-radius:10px;padding:1px 7px}
 .cmodal{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
 .cmodal .cbk{position:absolute;inset:0;width:100%;border:0;border-radius:0;background:rgba(0,0,0,.75);min-height:0}
-.cmodal .big{position:relative;width:min(72vw,300px)}
+.cmodal>.big{position:relative;width:min(72vw,300px);perspective:1100px}
+.flip{position:relative;width:100%;aspect-ratio:3/4;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.4,.1,.2,1)}
+.flip.back{transform:rotateY(180deg)}
+.flip>.fc,.flip>.bk{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flip>.bk{transform:rotateY(180deg)}
+.flip[data-crflip]{cursor:pointer}
 .cmodal .act{position:relative;display:flex;gap:8px;width:min(86vw,340px)}
 .cmodal .act button{flex:1}
 .cmodal .info{position:relative;color:#fff;text-align:center;font-size:13px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
@@ -921,7 +926,7 @@ function ceHTML(){const eqs=[...new Set(CRBASE.map(p=>p.eq))].sort((a,b)=>a.loca
  +(CRBASE.length?'':'<p class="sub">Cargando cartas…</p>')+`<p class="sub">${l.length} cartas${l.length>sh.length?' · se ven '+sh.length:''}. Los cambios se guardan solos y los ve todo el grupo.</p>`
  +sh.map(p=>`<div class="cerow"><div class="cehd"><b>${p.n}</b><span class="sub">${p.eq} · ${p.pos||({esc:'Escudo',est:'Estadio',ent:'Entrenador'}[p.k])}${p.ov?' · <em>editada</em>':''}</span></div><select data-cer="${p.id}" aria-label="Rareza de ${p.n}">${RCOL.map(r=>`<option ${r==p.r?'selected':''}>${r}</option>`).join('')}</select><div class="cetags">${CE_TAGS.map(t=>`<button data-cet="${p.id}|${t}" aria-pressed="${p.t.includes(t)}">${t}</button>`).join('')}</div>${p.ov?`<button class="cereset" data-cereset="${p.id}">Restablecer a la original</button>`:''}</div>`).join('')
  +(l.length>sh.length?'<button data-cemore="1">Ver más</button>':'')}
-const COIN={start:1000,perPt:10,mvp:200,exactMult:10,min:1};
+const COIN={start:1000,perPt:50,mvp:400,exactMult:10,min:1};
 // CUOTAS FIJAS del 1X2. Cada equipo tiene un NIVEL (tipo Elo, 1500 = equipo medio; ajustado a la clasificación de diciembre de 2026). La cuota de un partido sale solo de los dos niveles
 // (+ ventaja de jugar en casa) y de un margen de la casa; no depende de lo que apueste nadie. Para cambiar el nivel de un equipo basta con tocar esta tabla.
 // Los niveles se van moviendo con los resultados: la tabla NIVEL vale para la jornada NIV0 (17) y cada partido jugado desde entonces sube/baja el nivel de sus dos equipos (como el Elo), así que las cuotas de una jornada ya tienen en cuenta los resultados de las anteriores.
@@ -1023,7 +1028,7 @@ const CR_FTAGS=['Fichajazo','Promesa','Veterano','Canterano','Capitán'];
 const CR_SECS=[['jug','Jugadores'],['club','Club'],['esp','Especiales']];
 // Sección del álbum de cada carta: Club junta escudo+estadio+entrenador (una fila por club). Una carta con h:1 es un easter egg: no se ve ni cuenta en el álbum hasta que la consigues.
 const crSec=p=>({esc:'club',est:'club',ent:'club',mvp:'esp',esp:'esp',leg:'esp'}[p.k]||'jug')  // los ídolos (k ido) viven dentro de Jugadores;
-let crSub='sobres',crWho=null,crQ={eq:'',r:'',t:'todos',o:'eq',s:'jug'},crOpen=null,crMore=60,lastPack=null,crMsg='',crArm=false;
+let crSub='sobres',crWho=null,crQ={eq:'',r:'',t:'todos',o:'eq',s:'jug'},crOpen=null,crBack=false,crMore=60,lastPack=null,crMsg='',crArm=false;
 const crX=()=>crWho===null?(me===null?0:me):crWho;
 const rcls=r=>r.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const RCOL=['Rotación','Titular','Estrella','Crack','Ídolo'];
@@ -1140,11 +1145,14 @@ function crTienda(){
   h+=`<button class="openb ${crArm?'danger':''}" data-crsellall="1">${crArm?'Toca otra vez para confirmar':'Vender todos los repetidos'} · ${cnt} cromo${cnt==1?'':'s'} · +${num(total)}</button><div style="margin-top:8px">`
    +rep.map(([id,n])=>{const p=CRB[id];return `<div class="srow"><div>${cromoHTML(p,'',true)}</div><div><strong>${p.n}</strong><div class="sub">${p.r} · ${p.eq} · ${n} repetido${n==1?'':'s'}</div><div class="sb"><button data-crsell="${id}|1">Vender 1 · +${num(crVal(id))}</button>${n>1?`<button data-crsell="${id}|${n}">Vender ${n} · +${num(n*crVal(id))}</button>`:''}</div></div></div>`}).join('')+'</div>';
   return h}
+// Solo los jugadores normales tienen dorso (con sus datos). Clubes (escudo, estadio, entrenador) y especiales (MVP, Balón de Oro, Leyendas, Ídolo) no.
+// DORSO_ON = false: la función está CONGELADA (no se puede girar nada) hasta tener cantera y posición exacta de todos los jugadores. Para activarla basta con ponerlo en true.
+const DORSO_ON=false,conDorso=p=>DORSO_ON&&(!p.k||p.k==='jug');
 function crModal(){
   if(!crOpen||!CRB[crOpen])return '';
   const p=CRB[crOpen],x=crX(),n=econ().C.inv[x][p.id]||0,mine=x===me&&me!==null;
-  return `<div class="cmodal" role="dialog" aria-label="${p.n}"><button class="cbk" data-crclose="1" aria-label="Cerrar"></button><div class="big">${crCromo(p,n)}</div>
-   <div class="info">${n?`Tienes ${n}`:'No lo tienes'} · ${p.r}${n>1&&mine?` · repetido vale ${num(crVal(p.id))}`:''}</div>
+  return `<div class="cmodal" role="dialog" aria-label="${p.n}"><button class="cbk" data-crclose="1" aria-label="Cerrar"></button><div class="big">${n&&conDorso(p)?`<div class="flip ${crBack?'back':''}" data-crflip="1" role="button" aria-label="Girar la carta"><div class="fc">${crCromo(p,n)}</div><div class="bk">${cromoBack(p,'')}</div></div>`:crCromo(p,n)}</div>
+   <div class="info">${n?`Tienes ${n}`:'No lo tienes'} · ${p.r}${n&&conDorso(p)?' · toca la carta para girarla':''}${n>1&&mine?` · repetido vale ${num(crVal(p.id))}`:''}</div>
    <div class="act">${n>1&&mine?`<button data-crsell="${p.id}|1">Vender 1 · +${num(crVal(p.id))}</button>`:''}<button data-crclose="1">Cerrar</button></div></div>`}
 // AVISOS (notificaciones push). El móvil se apunta en Supabase (porra_push) y una función programada (push-avisos, cada 10 min) manda los avisos:
 // sobre diario sin abrir (desde las 12:00) y porra pendiente (la víspera a las 19:00 y 1 hora antes del primer partido). Cada jugador elige cuáles quiere.
@@ -1241,7 +1249,7 @@ function render(){try{localStorage.setItem(TAB_KEY,tab);localStorage.setItem(TSU
 // Los dos huecos del HTML que rellenamos.
 const app=document.getElementById('app'),nav=document.getElementById('nav');
 // CLICS. Un único oyente para todos los botones: según el botón (su id o sus data-…) hace una cosa u otra. Al final guarda y repinta.
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+document.addEventListener('click',e=>{const b=e.target.closest('button,[data-crflip]');if(!b)return;const d=b.dataset;
  // Exportar: WhatsApp abre wa.me con el texto ya escrito; Copiar lo deja en el portapapeles.
  if(b.id==='ex-wa'){window.open('https://wa.me/?text='+encodeURIComponent(exportFor(b.dataset.ex)),'_blank');return}
  if(b.id==='ex-copy'){const txt=exportFor(b.dataset.ex),ok=()=>{b.textContent='Copiado ✓';setTimeout(()=>{if(b.isConnected)b.textContent='Copiar'},1800)};
@@ -1271,7 +1279,8 @@ if(d.tsub){tsub=d.tsub;render();scrollTo(0,0);return}
  if(d.crpack){crOpenPack(d.crpack);persist();render();if(lastPack&&!crMsg)scrollTo(0,0);return}
  if(d.crt){crQ.t=d.crt;crMore=60;render();return}
  if(d.crsec){crQ.s=d.crsec;crQ.eq='';crQ.r='';crMore=60;render();return}
- if(d.cropen){crOpen=d.cropen;render();return}
+ if(d.cropen){crOpen=d.cropen;crBack=false;render();return}
+ if(d.crflip){crBack=!crBack;const f=document.querySelector('.cmodal .flip');if(f)f.classList.toggle('back',crBack);return}
  if(d.crclose){crOpen=null;render();return}
  if(d.crmore){crMore+=60;render();return}
  if(d.crsell){const[id,n]=d.crsell.split('|');crSellOne(id,+n);persist();crOpen=null;render();return}
