@@ -37,6 +37,12 @@ ESPECIALES = [
     ("mvp-mbappe", "Kylian Mbappé", "RMA", "DEL", "10", "mvp", "MVP Octubre", "mvp"),
     ("mvp-zabiri", "Yassir Zabiri", "RAC", "DEL", "21", "mvp", "MVP Noviembre", "mvp"),
     ("esp-rodri", "Rodri", "BAR", "MED", "16", "esp", "Balón de Oro", "oro"),
+    ("esp-bdo-messi", "Lionel Messi", "BAR", "DEL", "10", "esp", "Balón de Oro", "oro"),
+    ("esp-bdo-cristiano", "Cristiano", "RMA", "DEL", "7", "esp", "Balón de Oro", "oro"),
+    ("esp-bdo-ronaldinho", "Ronaldinho", "BAR", "DEL", "10", "esp", "Balón de Oro", "oro"),
+    ("esp-bdo-benzema", "Karim Benzema", "RMA", "DEL", "9", "esp", "Balón de Oro", "oro"),
+    ("esp-bdo-modric", "Luka Modric", "RMA", "MED", "10", "esp", "Balón de Oro", "oro"),
+    ("esp-bdo-dembele", "Ousmane Dembélé", "BAR", "DEL", "7", "esp", "Balón de Oro", "oro"),
     ("ido-sadiq", "Umar Sadiq", "VAL", "DEL", "", "ido", "Ídolo", "rosa"),
     ("esp-vinicius", "Vinícius Jr", "RMA", "DEL", "7", "esp", "Balón de Playa", "rosa"),
 ]
@@ -59,6 +65,7 @@ LEYENDAS = [
     ("toquero", "Toquero", "ATH", "DEL", "2"), ("aduriz", "Aritz Aduriz", "ATH", "DEL", "20"),
     ("villa", "David Villa", "VAL", "DEL", "7"), ("riquelme", "Riquelme", "VIL", "MED", "8"), ("tamudo", "Raúl Tamudo", "ESP", "DEL", "9"),
     ("valeron", "Valerón", "DEP", "MED", "21"), ("munitis", "Munitis", "RAC", "DEL", ""), ("navas", "Jesús Navas", "SEV", "DEL", "16"), ("joaquin", "Joaquín", "BET", "DEL", "17"),
+    ("griezmann", "Griezmann", "ATM", "DEL", "7"),
 ]
 for id_, n, c, pos, dor in LEYENDAS:
     f = os.path.join(RAIZ, "cromos", "leg-" + id_ + ".webp")
