@@ -41,6 +41,23 @@
       +'<div class="bar"><div class="nom">'+esc_(p.n)+'</div><div class="sub"><b>'+(esc?'Escudo':'Estadio')+'</b>'+(esc?'':' · '+esc_(p.ciu||p.eq))+'</div></div>'
       +'</div></div>'}
   var esc_=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+  // Reverso de la carta: ficha con los datos. Mismo color y marco que el frente (misma clase de rareza/tema).
+  var POSF={POR:'Portero',DEF:'Defensa',MED:'Centrocampista',DEL:'Delantero'};
+  var fmtV=function(v){return v==null?'—':v>=1?String(v).replace('.',',')+' M€':Math.round(v*1000)+' mil €'};
+  w.cromoBack=function(p,base){
+    base=base||'';
+    var rc='r-'+p.r.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),th=p.th?' r-'+p.th:'',st='',rows,k=p.k||'jug',hoy=new Date().getFullYear();
+    if(p.col&&(k==='esc'||k==='est'||k==='ent'))st=' style="'+tema(p.col)+'"';
+    if(k==='esc')rows=[['Fundado',p.y],['Club',p.eq]];
+    else if(k==='est')rows=[['Inaugurado',p.y],['Ciudad',p.ciu],['Club',p.eq]];
+    else if(k==='ent')rows=[['Club',p.eq]];
+    else rows=[['Nacimiento (edad)',p.b?p.b+' ('+(hoy-p.b)+' años)':null],['País',p.pa],['Posición',p.pe||POSF[p.pos]||p.pos],['Cantera',p.can],['Valor de mercado',p.v!=null?fmtV(p.v):null]];
+    var sub=k==='esc'?'Escudo':k==='est'?'Estadio':k==='ent'?'Entrenador':(p.m||p.r);
+    return '<div class="cromo rv '+rc+th+(k==='jug'?'':' k-'+k)+'"'+st+'><div class="ci">'
+      +'<img class="esc" src="'+base+'escudos/'+esc_(p.c)+'.png" alt="">'
+      +'<div class="rvh"><div class="nom">'+esc_(p.n)+'</div><div class="sub"><b>'+esc_(sub)+'</b></div></div>'
+      +'<dl class="rvl">'+rows.map(function(r){return '<div><dt>'+r[0]+'</dt><dd>'+(r[1]==null||r[1]===''?'—':esc_(r[1]))+'</dd></div>'}).join('')+'</dl>'
+      +'</div></div>'};
   w.cromoHTML=function(p,base,lazy){
     base=base||'';
     if(p.k==='mvp'||p.k==='esp'||p.k==='ido'||p.k==='leg')return especialJug(p,base);
