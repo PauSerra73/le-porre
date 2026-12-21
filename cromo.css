@@ -18,7 +18,7 @@
 .cromo .cap{position:absolute;z-index:3;left:5.5cqw;top:36cqw;width:15cqw;height:9cqw;border-radius:1.4cqw;background:#c2540a;box-shadow:0 .6cqw 1cqw rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center}
 .cromo .cap span{font-size:7.6cqw;font-weight:800;color:#fff;line-height:1}
 .cromo .tags{position:absolute;z-index:3;right:2cqw;top:27cqw;bottom:23%;display:flex;flex-direction:row-reverse;gap:1cqw;align-items:flex-end;justify-content:flex-start}
-.cromo .tag{writing-mode:vertical-rl;font-size:6.6cqw;font-weight:800;text-transform:uppercase;letter-spacing:1cqw;color:var(--tagtx2,#fff);text-shadow:0 .5cqw 1cqw rgba(0,0,0,.55),0 0 .6cqw rgba(0,0,0,.4);white-space:nowrap;line-height:1.1}
+.cromo .tag{writing-mode:vertical-rl;font-size:6.6cqw;font-weight:800;text-transform:uppercase;letter-spacing:1cqw;color:var(--tagtx2,#fff);text-shadow:0 0 1cqw rgba(0,0,0,.95),0 0 2cqw rgba(0,0,0,.8),0 .5cqw 1cqw rgba(0,0,0,.9),.3cqw .3cqw 0 rgba(0,0,0,.6);white-space:nowrap;line-height:1.1}
 .cromo .bar{position:absolute;z-index:3;left:0;right:0;bottom:0;height:20%;display:flex;flex-direction:column;justify-content:center;align-items:center;
   background:linear-gradient(180deg,rgba(0,0,0,.0),rgba(0,0,0,.55) 35%,rgba(0,0,0,.7))}
 .cromo .nom{font-size:8.4cqw;font-weight:800;text-transform:uppercase;letter-spacing:.2cqw;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;text-shadow:0 .6cqw 1cqw rgba(0,0,0,.5)}
