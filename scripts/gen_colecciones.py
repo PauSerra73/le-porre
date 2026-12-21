@@ -16,7 +16,7 @@ html = open(os.path.join(RAIZ, "index.html"), encoding="utf-8").read()
 K = dict((c, (a, b)) for c, a, b in re.findall(r"(\w{3}):\['(#\w+)','(#\w+)'", html[html.index("const K={"):html.index("const K={")+1500]))
 T = dict(re.findall(r"(\w{3}):'([^']+)'", html[html.index("const T={"):html.index("const T={")+500]))
 col = lambda c: {"VAL":"#e9801c"}.get(c) or (K[c][1] if K[c][0].lower() in ("#fff", "#ffffff") else K[c][0])
-p = os.path.join(RAIZ, "datos", "cromos.json"); d = [c for c in json.load(open(p, encoding="utf-8")) if c.get("k") not in ("esc", "est", "ent", "mvp", "esp", "ido")]
+p = os.path.join(RAIZ, "datos", "cromos.json"); d = [c for c in json.load(open(p, encoding="utf-8")) if c.get("k") not in ("esc", "est", "ent", "mvp", "esp", "ido", "leg")]
 for c in sorted(RAR, key=lambda c: T[c]):
     d.append({"id": f"esc-{c.lower()}", "n": T[c], "eq": T[c], "c": c.lower(), "k": "esc", "r": "Especial", "t": [], "y": FUND[c], "col": col(c)})
 for c in sorted(RAR, key=lambda c: T[c]):
@@ -47,5 +47,24 @@ for id_, n, c, pos, dor, k, m, th in ESPECIALES:
     if dor: e["d"] = dor
     if os.path.exists(os.path.join(RAIZ, "cromos", id_ + ".webp")): e["f"] = "cromos/" + id_ + ".webp"
     d.append(e)
+# Leyendas (históricos de LaLiga, k leg): jugadores recortados sobre negro y plata. SOLO se añade la carta si existe su foto cromos/leg-<id>.webp.
+# (id, nombre en la carta, club, posición, dorsal)
+LEYENDAS = [
+    ("messi", "Lionel Messi", "BAR", "DEL", "10"), ("xavi", "Xavi Hernández", "BAR", "MED", "6"), ("iniesta", "Andrés Iniesta", "BAR", "MED", "8"),
+    ("puyol", "Carles Puyol", "BAR", "DEF", "5"), ("ronaldinho", "Ronaldinho", "BAR", "DEL", "10"), ("suarez", "Luis Suárez", "BAR", "DEL", "9"),
+    ("cristiano", "Cristiano Ronaldo", "RMA", "DEL", "7"), ("ramos", "Sergio Ramos", "RMA", "DEF", "4"), ("casillas", "Iker Casillas", "RMA", "POR", "1"),
+    ("benzema", "Karim Benzema", "RMA", "DEL", "9"), ("modric", "Luka Modric", "RMA", "MED", "10"), ("kroos", "Toni Kroos", "RMA", "MED", "8"),
+    ("raul", "Raúl", "RMA", "DEL", "7"), ("zidane", "Zinedine Zidane", "RMA", "MED", "5"),
+    ("torres", "Fernando Torres", "ATM", "DEL", "9"), ("forlan", "Diego Forlán", "ATM", "DEL", "7"),
+    ("toquero", "Toquero", "ATH", "DEL", "2"), ("aduriz", "Aritz Aduriz", "ATH", "DEL", "20"),
+    ("villa", "David Villa", "VAL", "DEL", "7"), ("riquelme", "Riquelme", "VIL", "MED", "8"), ("tamudo", "Raúl Tamudo", "ESP", "DEL", "9"),
+    ("valeron", "Valerón", "DEP", "MED", "21"), ("munitis", "Munitis", "RAC", "DEL", ""), ("navas", "Jesús Navas", "SEV", "DEL", "16"), ("joaquin", "Joaquín", "BET", "DEL", "17"),
+]
+for id_, n, c, pos, dor in LEYENDAS:
+    f = os.path.join(RAIZ, "cromos", "leg-" + id_ + ".webp")
+    if not os.path.exists(f): continue
+    e = {"id": "leg-" + id_, "n": n, "eq": T[c], "c": c.lower(), "pos": pos, "r": "Ídolo", "t": [], "k": "leg", "m": "Leyenda", "th": "plata", "f": "cromos/leg-" + id_ + ".webp"}
+    if dor: e["d"] = dor
+    d.append(e)
 json.dump(d, open(p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-print(sum(1 for c in d if c.get("k")=="ent"), "entrenadores,", sum(1 for c in d if c.get("k")=="ent" and c.get("f")), "con foto;", sum(1 for c in d if c.get("k")=="est" and c.get("f")), "estadios con dibujo;", sum(1 for c in d if c.get("k") == "esc"), "escudos;", sum(1 for c in d if c.get("k") == "est"), "estadios")
+print(sum(1 for c in d if c.get("k")=="leg"), "leyendas;", sum(1 for c in d if c.get("k")=="ent"), "entrenadores,", sum(1 for c in d if c.get("k")=="ent" and c.get("f")), "con foto;", sum(1 for c in d if c.get("k")=="est" and c.get("f")), "estadios con dibujo;", sum(1 for c in d if c.get("k") == "esc"), "escudos;", sum(1 for c in d if c.get("k") == "est"), "estadios")

@@ -1010,7 +1010,7 @@ function betCard(j,i,X){const m=J[j][i],k=j+'.'+i,r=S.res[k],closed=started(j,i)
 const CR_FTAGS=['Fichajazo','Promesa','Veterano','Canterano','Capitán'];
 const CR_SECS=[['jug','Jugadores'],['club','Club'],['esp','Especiales']];
 // Sección del álbum de cada carta: Club junta escudo+estadio+entrenador (una fila por club). Una carta con h:1 es un easter egg: no se ve ni cuenta en el álbum hasta que la consigues.
-const crSec=p=>({esc:'club',est:'club',ent:'club',mvp:'esp',esp:'esp'}[p.k]||'jug')  // los ídolos (k ido) viven dentro de Jugadores;
+const crSec=p=>({esc:'club',est:'club',ent:'club',mvp:'esp',esp:'esp',leg:'esp'}[p.k]||'jug')  // los ídolos (k ido) viven dentro de Jugadores;
 let crSub='sobres',crWho=null,crQ={eq:'',r:'',t:'todos',o:'eq',s:'jug'},crOpen=null,crMore=60,lastPack=null,crMsg='',crArm=false;
 const crX=()=>crWho===null?(me===null?0:me):crWho;
 const rcls=r=>r.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');

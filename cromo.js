@@ -43,7 +43,7 @@
   var esc_=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
   w.cromoHTML=function(p,base,lazy){
     base=base||'';
-    if(p.k==='mvp'||p.k==='esp'||p.k==='ido')return especialJug(p,base);
+    if(p.k==='mvp'||p.k==='esp'||p.k==='ido'||p.k==='leg')return especialJug(p,base);
     if(p.k==='esc'||p.k==='est'||p.k==='ent')return especial(p,base,'r-'+p.r.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''));
     var rc='r-'+p.r.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
     var foto=p.f?'<img src="'+base+esc(p.f)+'" alt="" decoding="async"'+(lazy?' loading="lazy"':'')+'>':SIL;
