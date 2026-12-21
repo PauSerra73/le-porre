@@ -1047,7 +1047,7 @@ function crSobres(){
     <div class="dstreak">${Cromos.DIARIO.map((_,i)=>`<i class="${i+1<di.dia||(!di.listo&&i+1==di.dia)?'on':i+1==di.dia?'now':''}">${i+1}</i>`).join('')}</div>
     <button class="openb" data-crdaily="1" ${di.listo?'':'disabled'}>${di.listo?'Abrir sobre diario':'Vuelve mañana'}</button></div>`}
   h+=Object.entries(Cromos.SOBRES).map(([k,s])=>{const t=Object.values(s.pesos).reduce((a,b)=>a+b,0);
-    return `<div class="card"><div class="pk"><div class="pkimg ${k=='elite'?'e':k=='especial'?'s':'b'}">${s.n}</div><div><h3>${s.nombre}</h3><p>${s.n} cartas: ${s.n-1-(s.esp?1:0)} jugadores + 1 escudo, estadio o entrenador${s.esp?' + 1 carta especial garantizada':''}${s.min?' · al menos 1 '+s.min+' o mejor':''}</p></div></div>
+    return `<div class="card"><div class="pk"><div class="pkimg ${k=='elite'?'e':k=='especial'?'s':'b'}">${s.n}</div><div><h3>${s.nombre}</h3><p>${s.n} cartas: ${s.n-1-(s.esp?1:0)} jugadores + 1 escudo, estadio o entrenador${s.esp?' + 1 carta especial o Ídolo garantizada':''}${s.min?' · al menos 1 '+s.min+' o mejor':''}</p></div></div>
     <div class="odds">${RCOL.map(r=>`<span class="o-${rcls(r)}">${(s.pesos[r]/t*100).toFixed(s.pesos[r]/t<.05?1:0).replace('.',',')}%<small>${r}</small></span>`).join('')}</div>
     <button class="openb" data-crpack="${k}" ${me===null||saldo<s.precio?'disabled':''}>Abrir · ${coinIcon}${num(s.precio)}</button></div>`}).join('');
   if(me===null)h+='<p class="sub">Entra con tu nombre (arriba) para abrir sobres.</p>';

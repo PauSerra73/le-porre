@@ -16,14 +16,14 @@
     // Las colecciones de jugadores especiales (k mvp/esp/ido…) no tienen sobre propio: ver ESPJ.
     basico:{nombre:'Sobre básico',precio:400,n:10,pesos:{Rotación:26,Titular:58,Estrella:12,Crack:3.5,Ídolo:.25},min:null},
     elite:{nombre:'Sobre élite',precio:1500,n:10,pesos:{Rotación:8,Titular:52,Estrella:28,Crack:10,Ídolo:2},min:'Crack',leg:.005},   // leg = probabilidad por cada carta de jugador de que sea un Histórico (k leg); solo en este sobre
-    // Sobre especial: 10 cartas = 8 jugadores (1 Crack o mejor) + 1 carta de club + 1 carta especial garantizada (mvp, esp o leg, al azar).
+    // Sobre especial: 10 cartas = 8 jugadores (1 Crack o mejor) + 1 carta de club + 1 carta garantizada al azar entre mvp, esp, leg y los jugadores de rareza Ídolo.
     especial:{nombre:'Sobre especial',precio:2500,n:10,pesos:{Rotación:8,Titular:52,Estrella:28,Crack:10,Ídolo:2},min:'Crack',esp:1}
   };
   // Los sobres de 5 cartas que ya se abrieron antes del cambio siguen valiendo (con su precio de entonces).
   var ANTIGUO={basico:300,elite:1000},COMBO=['esc','est','ent'];
   // Cartas de jugador de colecciones especiales (MVP del mes, especiales…): no tienen sobre propio, entran en la ranura de rareza Ídolo de cualquier sobre y pesan igual que cada Ídolo.
   // 'ido' (Umar Sadiq) está congelado: la rareza máxima se llama ahora Ídolo y esa carta se queda sin categoría; no sale en ningún sobre.
-  // ESPECIALES: de donde sale la carta garantizada del sobre especial (mvp, esp o leg).
+  // ESPECIALES: de donde sale la carta garantizada del sobre especial (mvp, esp o leg) y, además, cualquier jugador de rareza Ídolo. Todas pesan igual.
   var ESPJ=['mvp','esp'],ESPECIALES=['mvp','esp','leg'];function esJug(c){return !c.k||c.k==='jug'||ESPJ.indexOf(c.k)>=0}
   // SOBRE DIARIO (gratis, una vez al día). dia = día de la racha (1-7; si faltas un día vuelve al 1). Da monedas (entre min y max) + 3 cromos; cuanto más larga la racha, mejores.
   // El día 7 garantiza 1 cromo Estrella o mejor.
@@ -41,7 +41,7 @@
   function pick(pesos,min){var rs=RAREZAS.slice(Math.max(0,RAREZAS.indexOf(min||'Rotación')));var t=0,i;for(i=0;i<rs.length;i++)t+=pesos[rs[i]]||0;var u=rnd()*t;for(i=0;i<rs.length;i++){u-=pesos[rs[i]]||0;if(u<0)return rs[i]}return rs[rs.length-1]}
   // pool: lista de cromos {id,r}. Devuelve los ids de un sobre nuevo.
   function abrirSobre(pool,tipo){var s=SOBRES[tipo];if(!s)return null;var poolAll=pool,ext=pool.filter(function(c){return COMBO.indexOf(c.k)>=0});pool=pool.filter(esJug);var por={};pool.forEach(function(c){(por[c.r]=por[c.r]||[]).push(c.id)});
-    var esp=s.esp?poolAll.filter(function(c){return ESPECIALES.indexOf(c.k)>=0}):[],legs=s.leg?poolAll.filter(function(c){return c.k==='leg'}):[];
+    var esp=s.esp?poolAll.filter(function(c){return ESPECIALES.indexOf(c.k)>=0||((!c.k||c.k==='jug')&&c.r==='Ídolo')}):[],legs=s.leg?poolAll.filter(function(c){return c.k==='leg'}):[];
     var nj=s.n-(ext.length?1:0)-(esp.length?1:0),out=[],g=s.min?Math.floor(rnd()*nj):-1;
     for(var i=0;i<nj;i++){if(legs.length&&rnd()<s.leg){out.push(legs[Math.floor(rnd()*legs.length)].id);continue}
       var r=pick(s.pesos,i===g?s.min:null);var l=por[r];if(!l||!l.length){l=pool.map(function(c){return c.id})}out.push(l[Math.floor(rnd()*l.length)])}
