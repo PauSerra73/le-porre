@@ -58,12 +58,12 @@ atm-pablo-barrios;Atlético;ATM;Pablo Barrios;Centrocampista;8;2003;España;Crac
 atm-alex-baena;Atlético;ATM;Álex Baena;Delantero;10;2001;España;Crack;;55.0;cromos/atm-alex-baena.webp;laliga;cromos/atm-alex-baena.jpg
 atm-marc-pubill;Atlético;ATM;Marc Pubill;Defensa;18;2003;España;Crack;;50.0;cromos/atm-marc-pubill.webp;laliga;cromos/atm-marc-pubill.jpg
 atm-giuliano-simeone;Atlético;ATM;Giuliano Simeone;Delantero;20;2002;Argentina;Estrella;;40.0;cromos/atm-giuliano-simeone.webp;laliga;cromos/atm-giuliano-simeone.jpg
-atm-morten-hjulmand;Atlético;ATM;Morten Hjulmand;Centrocampista;23;1999;Dinamarca;Crack;;40.0;cromos/atm-morten-hjulmand.webp;laliga;cromos/atm-morten-hjulmand.jpg
+atm-morten-hjulmand;Atlético;ATM;Morten Hjulmand;Centrocampista;23;1999;Dinamarca;Crack;Fichajazo;40.0;cromos/atm-morten-hjulmand.webp;laliga;cromos/atm-morten-hjulmand.jpg
 atm-david-hancko;Atlético;ATM;Dávid Hancko;Defensa;17;1997;Eslovaquia;Crack;;35.0;cromos/atm-david-hancko.webp;laliga;cromos/atm-david-hancko.jpg
-atm-kang-in-lee;Atlético;ATM;Kang-in Lee;Centrocampista;7;2001;Corea del Sur;Crack;;35.0;cromos/atm-kang-in-lee.webp;laliga;cromos/atm-kang-in-lee.jpg
-atm-cristian-romero;Atlético;ATM;Cristian Romero;Defensa;21;1998;Argentina;Estrella;;30.0;cromos/atm-cristian-romero.webp;futbolfantasy;cromos/atm-cristian-romero.jpg
+atm-kang-in-lee;Atlético;ATM;Kang-in Lee;Centrocampista;7;2001;Corea del Sur;Crack;Fichajazo;35.0;cromos/atm-kang-in-lee.webp;laliga;cromos/atm-kang-in-lee.jpg
+atm-cristian-romero;Atlético;ATM;Cristian Romero;Defensa;21;1998;Argentina;Estrella;Fichajazo;30.0;cromos/atm-cristian-romero.webp;futbolfantasy;cromos/atm-cristian-romero.jpg
 atm-jonathan-david;Atlético;ATM;Jonathan David;Delantero;15;2000;Canadá;Estrella;;25.0;cromos/atm-jonathan-david.webp;futbolfantasy;cromos/atm-jonathan-david.jpg
-atm-alejandro-grimaldo;Atlético;ATM;Alejandro Grimaldo;Defensa;22;1995;España;Estrella;Goleador;20.0;cromos/atm-alejandro-grimaldo.webp;laliga;cromos/atm-alejandro-grimaldo.jpg
+atm-alejandro-grimaldo;Atlético;ATM;Alejandro Grimaldo;Defensa;22;1995;España;Estrella;Fichajazo,Goleador;20.0;cromos/atm-alejandro-grimaldo.webp;laliga;cromos/atm-alejandro-grimaldo.jpg
 atm-johnny-cardoso;Atlético;ATM;Johnny Cardoso;Centrocampista;5;2001;Estados Unidos;Estrella;;20.0;cromos/atm-johnny-cardoso.webp;laliga;cromos/atm-johnny-cardoso.jpg
 atm-rodrigo-mendoza;Atlético;ATM;Rodrigo Mendoza;Centrocampista;4;2005;España;Estrella;Promesa;20.0;cromos/atm-rodrigo-mendoza.webp;laliga;cromos/atm-rodrigo-mendoza.jpg
 atm-marcos-llorente;Atlético;ATM;Marcos Llorente;Defensa;14;1995;España;Crack;;18.0;cromos/atm-marcos-llorente.webp;laliga;cromos/atm-marcos-llorente.jpg
@@ -79,19 +79,19 @@ atm-dani-martinez;Atlético;ATM;Dani Martínez;Defensa;30;2004;España;Rotación
 bar-lamine-yamal;Barcelona;BAR;Lamine Yamal;Delantero;10;2007;España;Leyenda;Canterano,Promesa;250.0;cromos/bar-lamine-yamal.webp;club;cromos/bar-lamine-yamal.jpg
 bar-pedri;Barcelona;BAR;Pedri;Centrocampista;8;2002;España;Leyenda;;150.0;cromos/bar-pedri.webp;club;cromos/bar-pedri.jpg
 bar-raphinha;Barcelona;BAR;Raphinha;Delantero;11;1996;Brasil;Leyenda;Capitán,Goleador;70.0;cromos/bar-raphinha.webp;club;cromos/bar-raphinha.jpg
-bar-rodri;Barcelona;BAR;Rodri;Centrocampista;16;1996;España;Leyenda;;60.0;cromos/bar-rodri.webp;club;cromos/bar-rodri.jpg
+bar-rodri;Barcelona;BAR;Rodri;Centrocampista;16;1996;España;Leyenda;Fichajazo;60.0;cromos/bar-rodri.webp;club;cromos/bar-rodri.jpg
 bar-jules-kounde;Barcelona;BAR;Jules Koundé;Defensa;23;1998;Francia;Crack;;50.0;cromos/bar-jules-kounde.webp;club;cromos/bar-jules-kounde.jpg
 bar-frenkie-de-jong;Barcelona;BAR;Frenkie de Jong;Centrocampista;21;1997;Países Bajos;Crack;;20.0;cromos/bar-frenkie-de-jong.webp;club;cromos/bar-frenkie-de-jong.jpg
 bar-fermin-lopez;Barcelona;BAR;Fermín López;Centrocampista;7;2003;España;Crack;Canterano;120.0;cromos/bar-fermin-lopez.webp;club;cromos/bar-fermin-lopez.jpg
 bar-pau-cubarsi;Barcelona;BAR;Pau Cubarsí;Defensa;5;2007;España;Crack;Canterano,Promesa;100.0;cromos/bar-pau-cubarsi.webp;club;cromos/bar-pau-cubarsi.jpg
-bar-anthony-gordon;Barcelona;BAR;Anthony Gordon;Delantero;17;2001;Inglaterra;Crack;;80.0;cromos/bar-anthony-gordon.webp;club;cromos/bar-anthony-gordon.jpg
+bar-anthony-gordon;Barcelona;BAR;Anthony Gordon;Delantero;17;2001;Inglaterra;Crack;Fichajazo;80.0;cromos/bar-anthony-gordon.webp;club;cromos/bar-anthony-gordon.jpg
 bar-dani-olmo;Barcelona;BAR;Dani Olmo;Centrocampista;20;1998;España;Crack;;60.0;cromos/bar-dani-olmo.webp;club;cromos/bar-dani-olmo.jpg
 bar-marc-bernal;Barcelona;BAR;Marc Bernal;Centrocampista;22;2007;España;Estrella;Canterano,Promesa;50.0;cromos/bar-marc-bernal.webp;club;cromos/bar-marc-bernal.jpg
 bar-eric-garcia;Barcelona;BAR;Eric García;Defensa;24;2001;España;Estrella;;45.0;cromos/bar-eric-garcia.webp;club;
 bar-joan-garcia;Barcelona;BAR;Joan García;Portero;1;2001;España;Crack;;45.0;cromos/bar-joan-garcia.webp;club;cromos/bar-joan-garcia.jpg
 bar-xavi-espart;Barcelona;BAR;Xavi Espart;Defensa;12;2007;España;Titular;Canterano,Promesa;45.0;cromos/bar-xavi-espart.webp;club;
 bar-gerard-martin;Barcelona;BAR;Gerard Martín;Defensa;18;2002;España;Titular;Canterano;40.0;cromos/bar-gerard-martin.webp;club;cromos/bar-gerard-martin.jpg
-bar-karim-adeyemi;Barcelona;BAR;Karim Adeyemi;Delantero;14;2002;Alemania;Estrella;;40.0;cromos/bar-karim-adeyemi.webp;club;cromos/bar-karim-adeyemi.jpg
+bar-karim-adeyemi;Barcelona;BAR;Karim Adeyemi;Delantero;14;2002;Alemania;Estrella;Fichajazo;40.0;cromos/bar-karim-adeyemi.webp;club;cromos/bar-karim-adeyemi.jpg
 bar-alejandro-balde;Barcelona;BAR;Alejandro Balde;Defensa;3;2003;España;Estrella;Canterano;35.0;cromos/bar-alejandro-balde.webp;club;cromos/bar-alejandro-balde.jpg
 bar-gavi;Barcelona;BAR;Gavi;Centrocampista;6;2004;España;Estrella;Canterano;20.0;cromos/bar-gavi.webp;club;cromos/bar-gavi.jpg
 bar-gabriel-jesus;Barcelona;BAR;Gabriel Jesus;Delantero;9;1997;Brasil;Estrella;;15.0;cromos/bar-gabriel-jesus.webp;club;cromos/bar-gabriel-jesus.jpg
@@ -107,8 +107,8 @@ bet-abde-ezzalzouli;Betis;BET;Abde Ezzalzouli;Delantero;10;2001;Marruecos;Crack;
 bet-antony;Betis;BET;Antony;Delantero;7;2000;Brasil;Crack;;40.0;cromos/bet-antony.webp;futbolfantasy;
 bet-natan;Betis;BET;Natan;Defensa;4;2001;Brasil;Crack;;35.0;cromos/bet-natan.webp;futbolfantasy;
 bet-cucho-hernandez;Betis;BET;Cucho Hernández;Delantero;9;1999;Colombia;Estrella;;18.0;cromos/bet-cucho-hernandez.webp;futbolfantasy;cromos/bet-cucho-hernandez.jpg
-bet-troy-parrott;Betis;BET;Troy Parrott;Delantero;19;2002;Irlanda;Estrella;;16.0;cromos/bet-troy-parrott.webp;futbolfantasy;cromos/bet-troy-parrott.jpg
-bet-fran-garcia;Betis;BET;Fran García;Defensa;11;1999;España;Estrella;;12.0;cromos/bet-fran-garcia.webp;futbolfantasy;
+bet-troy-parrott;Betis;BET;Troy Parrott;Delantero;19;2002;Irlanda;Estrella;Fichajazo;16.0;cromos/bet-troy-parrott.webp;futbolfantasy;cromos/bet-troy-parrott.jpg
+bet-fran-garcia;Betis;BET;Fran García;Defensa;11;1999;España;Estrella;Fichajazo;12.0;cromos/bet-fran-garcia.webp;futbolfantasy;
 bet-valentin-gomez;Betis;BET;Valentín Gómez;Defensa;16;2003;Argentina;Estrella;;12.0;cromos/bet-valentin-gomez.webp;futbolfantasy;cromos/bet-valentin-gomez.jpg
 bet-alvaro-valles;Betis;BET;Álvaro Valles;Portero;1;1997;España;Estrella;;12.0;cromos/bet-alvaro-valles.webp;futbolfantasy;cromos/bet-alvaro-valles.jpg
 bet-isco;Betis;BET;Isco;Centrocampista;22;1992;España;Leyenda;Capitán,Veterano;3.0;cromos/bet-isco.webp;futbolfantasy;cromos/bet-isco.jpg
@@ -146,20 +146,20 @@ cel-hugo-gonzalez;Celta;CEL;Hugo González;Delantero;16;2003;España;Rotación;C
 cel-pablo-duran;Celta;CEL;Pablo Durán;Delantero;11;2001;España;Titular;Canterano;5.0;cromos/cel-pablo-duran.webp;futbolfantasy;cromos/cel-pablo-duran.jpg
 cel-sebastian-caceres;Celta;CEL;Sebastián Cáceres;Defensa;21;1999;Uruguay;Titular;;5.0;cromos/cel-sebastian-caceres.webp;futbolfantasy;cromos/cel-sebastian-caceres.jpg
 cel-abdoulaye-faye;Celta;CEL;Abdoulaye Faye;Defensa;4;2004;Senegal;Rotación;;4.0;cromos/cel-abdoulaye-faye.webp;futbolfantasy;
-cel-aleix-febas;Celta;CEL;Aleix Febas;Centrocampista;14;1996;España;Titular;;4.0;cromos/cel-aleix-febas.webp;futbolfantasy;
+cel-aleix-febas;Celta;CEL;Aleix Febas;Centrocampista;14;1996;España;Titular;Fichajazo;4.0;cromos/cel-aleix-febas.webp;futbolfantasy;
 cel-alvaro-nunez;Celta;CEL;Álvaro Núñez;Defensa;15;2000;España;Titular;;4.0;cromos/cel-alvaro-nunez.webp;futbolfantasy;
 cel-altay-bayndr;Celta;CEL;Altay Bayındır;Portero;1;1998;Turquía;Rotación;;3.0;cromos/cel-altay-bayndr.webp;transfermarkt;cromos/cel-altay-bayndr.jpg
 cel-carl-starfelt;Celta;CEL;Carl Starfelt;Defensa;2;1995;Suecia;Rotación;;3.0;cromos/cel-carl-starfelt.webp;futbolfantasy;cromos/cel-carl-starfelt.jpg
 cel-jones-el-abdellaoui;Celta;CEL;Jones El-Abdellaoui;Delantero;39;2006;Marruecos;Rotación;Promesa;8.0;cromos/cel-jones-el-abdellaoui.webp;futbolfantasy;
 cel-hugo-burcio;Celta;CEL;Hugo Burcio;Centrocampista;30;2006;España;Rotación;Canterano,Promesa;6.0;cromos/cel-hugo-burcio.webp;transfermarkt;
 cel-borja-iglesias;Celta;CEL;Borja Iglesias;Delantero;7;1993;España;Estrella;;2.0;cromos/cel-borja-iglesias.webp;futbolfantasy;cromos/cel-borja-iglesias.jpg
-cel-javi-galan;Celta;CEL;Javi Galán;Defensa;22;1994;España;Titular;;1.6;cromos/cel-javi-galan.webp;futbolfantasy;
+cel-javi-galan;Celta;CEL;Javi Galán;Defensa;22;1994;España;Titular;Fichajazo;1.6;cromos/cel-javi-galan.webp;futbolfantasy;
 cel-ivan-villar;Celta;CEL;Iván Villar;Portero;25;1997;España;Rotación;Canterano;0.9;cromos/cel-ivan-villar.webp;futbolfantasy;cromos/cel-ivan-villar.jpg
 dep-yeremay-hernandez;Deportivo;DEP;Yeremay Hernández;Delantero;10;2002;España;Estrella;Canterano;30.0;cromos/dep-yeremay-hernandez.webp;club;cromos/dep-yeremay-hernandez.jpg
-dep-lorenzo-amatucci;Deportivo;DEP;Lorenzo Amatucci;Centrocampista;16;2004;Italia;Estrella;;15.0;cromos/dep-lorenzo-amatucci.webp;club;
+dep-lorenzo-amatucci;Deportivo;DEP;Lorenzo Amatucci;Centrocampista;16;2004;Italia;Estrella;Fichajazo;15.0;cromos/dep-lorenzo-amatucci.webp;club;
 dep-marc-casado;Deportivo;DEP;Marc Casadó;Centrocampista;6;2003;España;Estrella;;12.0;cromos/dep-marc-casado.webp;club;cromos/dep-marc-casado.jpg
-dep-adama-traore;Deportivo;DEP;Adama Traoré;Delantero;24;1996;España;Estrella;;2.5;cromos/dep-adama-traore.webp;club;
-dep-pierre-emerick-aubameyang;Deportivo;DEP;Pierre-Emerick Aubameyang;Delantero;7;1989;Gabón;Crack;Goleador,Veterano;2.4;cromos/dep-pierre-emerick-aubameyang.webp;club;cromos/dep-pierre-emerick-aubameyang.jpg
+dep-adama-traore;Deportivo;DEP;Adama Traoré;Delantero;24;1996;España;Estrella;Fichajazo;2.5;cromos/dep-adama-traore.webp;club;
+dep-pierre-emerick-aubameyang;Deportivo;DEP;Pierre-Emerick Aubameyang;Delantero;7;1989;Gabón;Crack;Fichajazo,Goleador,Veterano;2.4;cromos/dep-pierre-emerick-aubameyang.webp;club;cromos/dep-pierre-emerick-aubameyang.jpg
 dep-leo-roman;Deportivo;DEP;Leo Román;Portero;13;2000;España;Titular;;9.0;cromos/dep-leo-roman.webp;club;
 dep-mario-soriano;Deportivo;DEP;Mario Soriano;Centrocampista;21;2002;España;Titular;;8.0;cromos/dep-mario-soriano.webp;club;
 dep-bright-ede;Deportivo;DEP;Bright Ede;Defensa;22;2007;Polonia;Titular;Promesa;6.0;cromos/dep-bright-ede.webp;club;
@@ -217,7 +217,7 @@ esp-quilindschy-hartman;Espanyol;ESP;Quilindschy Hartman;Defensa;3;2001;Países 
 esp-tyrhys-dolan;Espanyol;ESP;Tyrhys Dolan;Delantero;24;2001;Inglaterra;Titular;;10.0;cromos/esp-tyrhys-dolan.webp;club;
 esp-urko-gonzalez-de-zarate;Espanyol;ESP;Urko González de Zárate;Centrocampista;4;2001;España;Titular;;7.5;cromos/esp-urko-gonzalez-de-zarate.webp;club;cromos/esp-urko-gonzalez-de-zarate.jpg
 esp-gabriel-moscardo;Espanyol;ESP;Gabriel Moscardo;Centrocampista;20;2005;Brasil;Rotación;Promesa;7.0;cromos/esp-gabriel-moscardo.webp;club;cromos/esp-gabriel-moscardo.jpg
-esp-bryan-zaragoza;Espanyol;ESP;Bryan Zaragoza;Delantero;15;2001;España;Titular;;6.0;cromos/esp-bryan-zaragoza.webp;club;
+esp-bryan-zaragoza;Espanyol;ESP;Bryan Zaragoza;Delantero;15;2001;España;Estrella;;6.0;cromos/esp-bryan-zaragoza.webp;club;
 esp-javi-puado;Espanyol;ESP;Javi Puado;Delantero;7;1998;España;Rotación;Capitán,Canterano;6.0;cromos/esp-javi-puado.webp;club;
 esp-pol-lozano;Espanyol;ESP;Pol Lozano;Centrocampista;10;1999;España;Titular;Canterano;6.0;cromos/esp-pol-lozano.webp;club;
 esp-clemens-riedel;Espanyol;ESP;Clemens Riedel;Defensa;5;2003;Alemania;Titular;;5.0;cromos/esp-clemens-riedel.webp;club;cromos/esp-clemens-riedel.jpg
@@ -236,13 +236,13 @@ esp-leandro-cabrera;Espanyol;ESP;Leandro Cabrera;Defensa;6;1991;Uruguay;Titular;
 esp-pere-milla;Espanyol;ESP;Pere Milla;Delantero;11;1992;España;Titular;Veterano;0.9;cromos/esp-pere-milla.webp;club;
 esp-marko-dmitrovic;Espanyol;ESP;Marko Dmitrović;Portero;13;1992;Serbia;Titular;Veterano;0.6;cromos/esp-marko-dmitrovic.webp;club;cromos/esp-marko-dmitrovic.jpg
 esp-kike-garcia;Espanyol;ESP;Kike García;Delantero;19;1989;España;Rotación;Veterano;0.4;cromos/esp-kike-garcia.webp;club;
-get-martin-satriano;Getafe;GET;Martín Satriano;Delantero;10;2001;Uruguay;Estrella;;12.0;cromos/get-martin-satriano.webp;club;
+get-martin-satriano;Getafe;GET;Martín Satriano;Delantero;10;2001;Uruguay;Estrella;Fichajazo;12.0;cromos/get-martin-satriano.webp;club;
 get-mario-martin;Getafe;GET;Mario Martín;Centrocampista;6;2004;España;Estrella;;8.0;cromos/get-mario-martin.webp;club;
 get-andres-garcia;Getafe;GET;Andrés García;Defensa;21;2003;España;Estrella;;7.0;cromos/get-andres-garcia.webp;club;
 get-orel-mangala;Getafe;GET;Orel Mangala;Centrocampista;23;1998;Bélgica;Titular;;7.0;cromos/get-orel-mangala.webp;club;cromos/get-orel-mangala.jpg
 get-christantus-uche;Getafe;GET;Christantus Uche;Delantero;18;2003;Nigeria;Rotación;;6.0;cromos/get-christantus-uche.webp;club;
 get-ivan-azon;Getafe;GET;Iván Azón;Delantero;20;2002;España;Titular;;6.0;cromos/get-ivan-azon.webp;club;
-get-enes-unal;Getafe;GET;Enes Ünal;Delantero;19;1997;Turquía;Titular;Goleador;5.0;cromos/get-enes-unal.webp;club;cromos/get-enes-unal.jpg
+get-enes-unal;Getafe;GET;Enes Ünal;Delantero;19;1997;Turquía;Titular;Fichajazo,Goleador;5.0;cromos/get-enes-unal.webp;club;cromos/get-enes-unal.jpg
 get-zaid-romero;Getafe;GET;Zaid Romero;Defensa;24;1999;Argentina;Titular;;4.5;cromos/get-zaid-romero.webp;club;
 get-ramon-terrats;Getafe;GET;Ramón Terrats;Centrocampista;11;2000;España;Titular;;4.0;cromos/get-ramon-terrats.webp;club;
 get-borja-mayoral;Getafe;GET;Borja Mayoral;Delantero;9;1997;España;Rotación;;3.5;cromos/get-borja-mayoral.webp;club;cromos/get-borja-mayoral.jpg
@@ -254,8 +254,8 @@ get-david-soria;Getafe;GET;David Soria;Portero;13;1993;España;Titular;;2.5;crom
 get-jean-ives-valou;Getafe;GET;Jean Ives Valou;Defensa;26;2005;Costa de Marfil;Rotación;Promesa;3.0;cromos/get-jean-ives-valou.webp;club;
 get-davinchi;Getafe;GET;Davinchi;Defensa;3;2007;España;Rotación;Promesa;2.0;cromos/get-davinchi.webp;club;
 get-jiri-letacek;Getafe;GET;Jiri Letacek;Portero;1;1999;República Checa;Rotación;;1.8;cromos/get-jiri-letacek.webp;club;
-get-nemanja-gudelj;Getafe;GET;Nemanja Gudelj;Centrocampista;8;1991;Serbia;Titular;Veterano;1.5;cromos/get-nemanja-gudelj.webp;club;cromos/get-nemanja-gudelj.jpg
-get-johan-mojica;Getafe;GET;Johan Mojica;Defensa;22;1992;Colombia;Titular;Veterano;1.4;cromos/get-johan-mojica.webp;club;cromos/get-johan-mojica.jpg
+get-nemanja-gudelj;Getafe;GET;Nemanja Gudelj;Centrocampista;8;1991;Serbia;Titular;Fichajazo,Veterano;1.5;cromos/get-nemanja-gudelj.webp;club;cromos/get-nemanja-gudelj.jpg
+get-johan-mojica;Getafe;GET;Johan Mojica;Defensa;22;1992;Colombia;Titular;Fichajazo,Veterano;1.4;cromos/get-johan-mojica.webp;club;cromos/get-johan-mojica.jpg
 get-dakonam-djene;Getafe;GET;Dakonam Djené;Defensa;2;1991;Togo;Estrella;Capitán,Veterano;1.2;cromos/get-dakonam-djene.webp;club;
 get-juanmi;Getafe;GET;Juanmi;Delantero;7;1993;España;Titular;;0.9;cromos/get-juanmi.webp;club;
 get-alberto-risco;Getafe;GET;Alberto Risco;Centrocampista;28;2005;España;Rotación;Canterano,Promesa;0.8;cromos/get-alberto-risco.webp;futbolfantasy;
@@ -322,7 +322,7 @@ osa-raul-moro;Osasuna;OSA;Raúl Moro;Delantero;18;2002;España;Titular;;3.5;crom
 osa-jorge-herrando;Osasuna;OSA;Jorge Herrando;Defensa;5;2001;España;Titular;Canterano;3.0;cromos/osa-jorge-herrando.webp;club;
 osa-raul-garcia;Osasuna;OSA;Raúl García;Delantero;9;2000;España;Titular;;3.0;cromos/osa-raul-garcia.webp;club;
 osa-romain-del-castillo;Osasuna;OSA;Romain Del Castillo;Delantero;20;1996;Francia;Rotación;;3.0;cromos/osa-romain-del-castillo.webp;club;cromos/osa-romain-del-castillo.jpg
-osa-ante-budimir;Osasuna;OSA;Ante Budimir;Delantero;17;1991;Croacia;Titular;Goleador,Veterano;2.8;cromos/osa-ante-budimir.webp;club;cromos/osa-ante-budimir.jpg
+osa-ante-budimir;Osasuna;OSA;Ante Budimir;Delantero;17;1991;Croacia;Estrella;Goleador,Veterano;2.8;cromos/osa-ante-budimir.webp;club;cromos/osa-ante-budimir.jpg
 osa-valentin-rosier;Osasuna;OSA;Valentin Rosier;Defensa;19;1996;Francia;Titular;;2.8;cromos/osa-valentin-rosier.webp;club;cromos/osa-valentin-rosier.jpg
 osa-sergio-herrera;Osasuna;OSA;Sergio Herrera;Portero;1;1993;España;Titular;;2.6;cromos/osa-sergio-herrera.webp;club;
 osa-alejandro-catena;Osasuna;OSA;Alejandro Catena;Defensa;24;1994;España;Titular;;2.5;cromos/osa-alejandro-catena.webp;club;
@@ -341,7 +341,7 @@ osa-aitor-fernandez;Osasuna;OSA;Aitor Fernández;Portero;13;1991;España;Titular
 rac-yassir-zabiri;Racing;RAC;Yassir Zabiri;Delantero;21;2005;Marruecos;Crack;Goleador,Promesa;40.0;cromos/rac-yassir-zabiri.webp;futbolfantasy;cromos/rac-yassir-zabiri.jpg
 rac-jeanuel-belocian;Racing;RAC;Jeanuël Belocian;Defensa;24;2005;Francia;Estrella;Promesa;14.0;cromos/rac-jeanuel-belocian.webp;futbolfantasy;cromos/rac-jeanuel-belocian.jpg
 rac-jorge-salinas;Racing;RAC;Jorge Salinas;Defensa;17;2007;España;Estrella;Promesa;14.0;cromos/rac-jorge-salinas.webp;futbolfantasy;
-rac-sergio-canales;Racing;RAC;Sergio Canales;Centrocampista;20;1991;España;Estrella;Veterano;2.8;cromos/rac-sergio-canales.webp;futbolfantasy;cromos/rac-sergio-canales.jpg
+rac-sergio-canales;Racing;RAC;Sergio Canales;Centrocampista;20;1991;España;Estrella;Fichajazo,Veterano;2.8;cromos/rac-sergio-canales.webp;futbolfantasy;cromos/rac-sergio-canales.jpg
 rac-pablo-garcia;Racing;RAC;Pablo García;Delantero;15;2006;España;Rotación;Promesa;10.0;cromos/rac-pablo-garcia.webp;futbolfantasy;
 rac-andres-martin;Racing;RAC;Andrés Martín;Delantero;11;1999;España;Rotación;;6.0;cromos/rac-andres-martin.webp;futbolfantasy;
 rac-inigo-vicente;Racing;RAC;Iñigo Vicente;Delantero;10;1998;España;Titular;;6.0;cromos/rac-inigo-vicente.webp;futbolfantasy;cromos/rac-inigo-vicente.jpg
@@ -351,7 +351,7 @@ rac-iker-luque;Racing;RAC;Iker Luque;Delantero;19;2005;España;Titular;Promesa;5
 rac-andre-almeida;Racing;RAC;André Almeida;Centrocampista;8;2000;Portugal;Titular;;4.0;cromos/rac-andre-almeida.webp;futbolfantasy;
 rac-aaron-martin;Racing;RAC;Aarón Martín;Defensa;3;1997;España;Rotación;;3.0;cromos/rac-aaron-martin.webp;futbolfantasy;
 rac-facundo-gonzalez;Racing;RAC;Facundo González;Defensa;16;2003;Uruguay;Rotación;;3.0;cromos/rac-facundo-gonzalez.webp;futbolfantasy;cromos/rac-facundo-gonzalez.jpg
-rac-ivan-martin;Racing;RAC;Iván Martín;Centrocampista;23;1999;España;Titular;;3.0;cromos/rac-ivan-martin.webp;futbolfantasy;
+rac-ivan-martin;Racing;RAC;Iván Martín;Centrocampista;23;1999;España;Titular;Fichajazo;3.0;cromos/rac-ivan-martin.webp;futbolfantasy;
 rac-pedro-felipe;Racing;RAC;Pedro Felipe;Defensa;22;2004;Brasil;Titular;;3.0;cromos/rac-pedro-felipe.webp;futbolfantasy;
 rac-giorgi-guliashvili;Racing;RAC;Giorgi Guliashvili;Delantero;7;2001;Georgia;Rotación;;2.5;cromos/rac-giorgi-guliashvili.webp;futbolfantasy;
 rac-pablo-ramon;Racing;RAC;Pablo Ramón;Defensa;5;2001;España;Titular;;2.5;cromos/rac-pablo-ramon.webp;futbolfantasy;
@@ -393,27 +393,27 @@ rma-jude-bellingham;Real Madrid;RMA;Jude Bellingham;Centrocampista;5;2003;Inglat
 rma-kylian-mbappe;Real Madrid;RMA;Kylian Mbappé;Delantero;10;1998;Francia;Leyenda;Goleador;200.0;cromos/rma-kylian-mbappe.webp;club;cromos/rma-kylian-mbappe.jpg
 rma-vinicius-junior;Real Madrid;RMA;Vinicius Junior;Delantero;7;2000;Brasil;Leyenda;;110.0;cromos/rma-vinicius-junior.webp;club;cromos/rma-vinicius-junior.jpg
 rma-federico-valverde;Real Madrid;RMA;Federico Valverde;Centrocampista;8;1998;Uruguay;Leyenda;Capitán,Canterano;80.0;cromos/rma-federico-valverde.webp;club;cromos/rma-federico-valverde.jpg
-rma-bernardo-silva;Real Madrid;RMA;Bernardo Silva;Centrocampista;20;1994;Portugal;Crack;;18.0;cromos/rma-bernardo-silva.webp;club;cromos/rma-bernardo-silva.jpg
+rma-bernardo-silva;Real Madrid;RMA;Bernardo Silva;Centrocampista;20;1994;Portugal;Crack;Fichajazo;18.0;cromos/rma-bernardo-silva.webp;club;cromos/rma-bernardo-silva.jpg
 rma-thibaut-courtois;Real Madrid;RMA;Thibaut Courtois;Portero;1;1992;Bélgica;Leyenda;Veterano;14.0;cromos/rma-thibaut-courtois.webp;club;cromos/rma-thibaut-courtois.jpg
 rma-arda-guler;Real Madrid;RMA;Arda Güler;Centrocampista;15;2005;Turquía;Crack;Promesa;120.0;cromos/rma-arda-guler.webp;club;cromos/rma-arda-guler.jpg
 rma-yan-diomande;Real Madrid;RMA;Yan Diomande;Delantero;25;2006;Costa de Marfil;Estrella;Promesa;120.0;cromos/rma-yan-diomande.webp;club;cromos/rma-yan-diomande.jpg
 rma-aurelien-tchouameni;Real Madrid;RMA;Aurélien Tchouaméni;Centrocampista;14;2000;Francia;Crack;;65.0;cromos/rma-aurelien-tchouameni.webp;club;cromos/rma-aurelien-tchouameni.jpg
 rma-dean-huijsen;Real Madrid;RMA;Dean Huijsen;Defensa;4;2005;España;Crack;Promesa;60.0;cromos/rma-dean-huijsen.webp;club;cromos/rma-dean-huijsen.jpg
-rma-marc-cucurella;Real Madrid;RMA;Marc Cucurella;Defensa;17;1998;España;Estrella;;60.0;cromos/rma-marc-cucurella.webp;club;cromos/rma-marc-cucurella.jpg
+rma-marc-cucurella;Real Madrid;RMA;Marc Cucurella;Defensa;17;1998;España;Estrella;Fichajazo;60.0;cromos/rma-marc-cucurella.webp;club;cromos/rma-marc-cucurella.jpg
 rma-trent-alexander-arnold;Real Madrid;RMA;Trent Alexander-Arnold;Defensa;12;1998;Inglaterra;Crack;;50.0;cromos/rma-trent-alexander-arnold.webp;club;cromos/rma-trent-alexander-arnold.jpg
 rma-carlos-espi;Real Madrid;RMA;Carlos Espí;Delantero;19;2005;España;Estrella;Promesa;45.0;cromos/rma-carlos-espi.webp;club;
 rma-eduardo-camavinga;Real Madrid;RMA;Eduardo Camavinga;Centrocampista;6;2002;Francia;Titular;;45.0;cromos/rma-eduardo-camavinga.webp;club;cromos/rma-eduardo-camavinga.jpg
-rma-ibrahima-konate;Real Madrid;RMA;Ibrahima Konaté;Defensa;16;1999;Francia;Estrella;;45.0;cromos/rma-ibrahima-konate.webp;club;cromos/rma-ibrahima-konate.jpg
+rma-ibrahima-konate;Real Madrid;RMA;Ibrahima Konaté;Defensa;16;1999;Francia;Estrella;Fichajazo;45.0;cromos/rma-ibrahima-konate.webp;club;cromos/rma-ibrahima-konate.jpg
 rma-endrick;Real Madrid;RMA;Endrick;Delantero;9;2006;Brasil;Estrella;Promesa;40.0;cromos/rma-endrick.webp;club;cromos/rma-endrick.jpg
 rma-rodrygo;Real Madrid;RMA;Rodrygo;Delantero;11;2001;Brasil;Crack;;40.0;cromos/rma-rodrygo.webp;club;cromos/rma-rodrygo.jpg
 rma-alvaro-carreras;Real Madrid;RMA;Álvaro Carreras;Defensa;18;2003;España;Estrella;;40.0;cromos/rma-alvaro-carreras.webp;club;cromos/rma-alvaro-carreras.jpg
-rma-brahim-diaz;Real Madrid;RMA;Brahim Díaz;Delantero;21;1999;Marruecos;Estrella;;35.0;cromos/rma-brahim-diaz.webp;club;cromos/rma-brahim-diaz.jpg
-rma-denzel-dumfries;Real Madrid;RMA;Denzel Dumfries;Defensa;24;1996;Países Bajos;Estrella;;20.0;cromos/rma-denzel-dumfries.webp;club;cromos/rma-denzel-dumfries.jpg
-rma-thiago-pitarch;Real Madrid;RMA;Thiago Pitarch;Centrocampista;27;2007;España;Estrella;Canterano,Promesa;18.0;cromos/rma-thiago-pitarch.webp;club;
+rma-brahim-diaz;Real Madrid;RMA;Brahim Díaz;Delantero;21;1999;Marruecos;Titular;;35.0;cromos/rma-brahim-diaz.webp;club;cromos/rma-brahim-diaz.jpg
+rma-denzel-dumfries;Real Madrid;RMA;Denzel Dumfries;Defensa;24;1996;Países Bajos;Estrella;Fichajazo;20.0;cromos/rma-denzel-dumfries.webp;club;cromos/rma-denzel-dumfries.jpg
+rma-thiago-pitarch;Real Madrid;RMA;Thiago Pitarch;Centrocampista;27;2007;España;Rotación;Canterano,Promesa;18.0;cromos/rma-thiago-pitarch.webp;club;
 rma-eder-militao;Real Madrid;RMA;Éder Militão;Defensa;3;1998;Brasil;Estrella;;14.0;cromos/rma-eder-militao.webp;club;cromos/rma-eder-militao.jpg
 rma-andriy-lunin;Real Madrid;RMA;Andriy Lunin;Portero;13;1999;Ucrania;Rotación;;10.0;cromos/rma-andriy-lunin.webp;club;cromos/rma-andriy-lunin.jpg
 rma-raul-asencio;Real Madrid;RMA;Raúl Asencio;Defensa;2;2003;España;Rotación;Canterano;10.0;cromos/rma-raul-asencio.webp;club;
-rma-antonio-rudiger;Real Madrid;RMA;Antonio Rüdiger;Defensa;22;1993;Alemania;Titular;;5.0;cromos/rma-antonio-rudiger.webp;club;cromos/rma-antonio-rudiger.jpg
+rma-antonio-rudiger;Real Madrid;RMA;Antonio Rüdiger;Defensa;22;1993;Alemania;Estrella;;5.0;cromos/rma-antonio-rudiger.webp;club;cromos/rma-antonio-rudiger.jpg
 rma-ferland-mendy;Real Madrid;RMA;Ferland Mendy;Defensa;23;1995;Francia;Rotación;;3.5;cromos/rma-ferland-mendy.webp;club;cromos/rma-ferland-mendy.jpg
 rso-jon-martin;Real Sociedad;RSO;Jon Martín;Defensa;6;2006;España;Crack;Canterano,Promesa;35.0;cromos/rso-jon-martin.webp;club;cromos/rso-jon-martin.jpg
 rso-luka-sucic;Real Sociedad;RSO;Luka Sučić;Centrocampista;24;2002;Croacia;Crack;Goleador;35.0;cromos/rso-luka-sucic.webp;club;cromos/rso-luka-sucic.jpg
@@ -448,13 +448,13 @@ sev-lucas-stassin;Sevilla;SEV;Lucas Stassin;Delantero;19;2004;Bélgica;Estrella;
 sev-ruben-vargas;Sevilla;SEV;Rubén Vargas;Delantero;11;1998;Suiza;Estrella;;15.0;cromos/sev-ruben-vargas.webp;club;cromos/sev-ruben-vargas.jpg
 sev-youssouf-fofana;Sevilla;SEV;Youssouf Fofana;Centrocampista;24;1999;Francia;Estrella;;15.0;cromos/sev-youssouf-fofana.webp;club;
 sev-andres-castrin;Sevilla;SEV;Andrés Castrín;Defensa;5;2003;España;Titular;Canterano;10.0;cromos/sev-andres-castrin.webp;club;
-sev-juan-iglesias;Sevilla;SEV;Juan Iglesias;Defensa;2;1998;España;Titular;;8.0;cromos/sev-juan-iglesias.webp;club;
+sev-juan-iglesias;Sevilla;SEV;Juan Iglesias;Defensa;2;1998;España;Titular;Fichajazo;8.0;cromos/sev-juan-iglesias.webp;club;
 sev-isaac-romero;Sevilla;SEV;Isaac Romero;Delantero;16;2000;España;Titular;Goleador,Canterano;7.5;cromos/sev-isaac-romero.webp;club;
-sev-arouna-sangante;Sevilla;SEV;Arouna Sangante;Defensa;12;2002;Senegal;Rotación;;7.0;cromos/sev-arouna-sangante.webp;club;
+sev-arouna-sangante;Sevilla;SEV;Arouna Sangante;Defensa;12;2002;Senegal;Rotación;Fichajazo;7.0;cromos/sev-arouna-sangante.webp;club;
 sev-gabriel-suazo;Sevilla;SEV;Gabriel Suazo;Defensa;17;1997;Chile;Titular;Capitán;7.0;cromos/sev-gabriel-suazo.webp;club;cromos/sev-gabriel-suazo.jpg
 sev-robbie-ure;Sevilla;SEV;Robbie Ure;Delantero;9;2004;Escocia;Titular;;7.0;cromos/sev-robbie-ure.webp;club;
 sev-jose-angel-carmona;Sevilla;SEV;José Ángel Carmona;Defensa;22;2002;España;Rotación;Canterano;6.0;cromos/sev-jose-angel-carmona.webp;club;
-sev-giorgi-kochorashvili;Sevilla;SEV;Giorgi Kochorashvili;Centrocampista;8;1999;Georgia;Titular;;4.0;cromos/sev-giorgi-kochorashvili.webp;club;
+sev-giorgi-kochorashvili;Sevilla;SEV;Giorgi Kochorashvili;Centrocampista;8;1999;Georgia;Titular;Fichajazo;4.0;cromos/sev-giorgi-kochorashvili.webp;club;
 sev-chidera-ejuke;Sevilla;SEV;Chidera Ejuke;Delantero;21;1998;Nigeria;Titular;;3.5;cromos/sev-chidera-ejuke.webp;club;cromos/sev-chidera-ejuke.jpg
 sev-alfon-gonzalez;Sevilla;SEV;Alfon González;Delantero;7;1999;España;Rotación;;3.0;cromos/sev-alfon-gonzalez.webp;club;
 sev-fran-gonzalez;Sevilla;SEV;Fran González;Portero;13;2005;España;Rotación;Promesa;3.0;cromos/sev-fran-gonzalez.webp;club;
@@ -465,7 +465,7 @@ sev-julio-diaz;Sevilla;SEV;Julio Díaz;Defensa;3;2005;España;Rotación;Promesa;
 sev-manu-bueno;Sevilla;SEV;Manu Bueno;Centrocampista;14;2004;España;Rotación;Canterano;2.0;cromos/sev-manu-bueno.webp;club;
 sev-nico-guillen;Sevilla;SEV;Nico Guillén;Centrocampista;27;2008;España;Rotación;Promesa;2.0;cromos/sev-nico-guillen.webp;laliga;
 sev-marcao;Sevilla;SEV;Marcão;Defensa;23;1996;Brasil;Rotación;;1.8;cromos/sev-marcao.webp;club;
-sev-jon-guridi;Sevilla;SEV;Jon Guridi;Centrocampista;18;1995;España;Titular;;1.6;cromos/sev-jon-guridi.webp;club;cromos/sev-jon-guridi.jpg
+sev-jon-guridi;Sevilla;SEV;Jon Guridi;Centrocampista;18;1995;España;Titular;Fichajazo;1.6;cromos/sev-jon-guridi.webp;club;cromos/sev-jon-guridi.jpg
 sev-fabio-cardoso;Sevilla;SEV;Fábio Cardoso;Defensa;15;1994;Portugal;Rotación;;1.2;cromos/sev-fabio-cardoso.webp;club;
 val-javi-guerra;Valencia;VAL;Javi Guerra;Centrocampista;8;2003;España;Estrella;Canterano;25.0;cromos/val-javi-guerra.webp;club;
 val-harvey-elliott;Valencia;VAL;Harvey Elliott;Centrocampista;10;2003;Inglaterra;Estrella;;15.0;cromos/val-harvey-elliott.webp;club;cromos/val-harvey-elliott.jpg
@@ -519,6 +519,6 @@ vil-tani-oluwaseyi;Villarreal;VIL;Tani Oluwaseyi;Delantero;21;2000;Canadá;Titul
 vil-juan-foyth;Villarreal;VIL;Juan Foyth;Defensa;8;1998;Argentina;Titular;;6.0;cromos/vil-juan-foyth.webp;futbolfantasy;cromos/vil-juan-foyth.jpg
 vil-nicolas-pepe;Villarreal;VIL;Nicolas Pépé;Delantero;19;1995;Costa de Marfil;Titular;;5.0;cromos/vil-nicolas-pepe.webp;futbolfantasy;cromos/vil-nicolas-pepe.jpg
 vil-ayoze-perez;Villarreal;VIL;Ayoze Pérez;Delantero;22;1993;España;Titular;;4.0;cromos/vil-ayoze-perez.webp;futbolfantasy;cromos/vil-ayoze-perez.jpg
-vil-peter-gulacsi;Villarreal;VIL;Péter Gulácsi;Portero;25;1990;Hungría;Titular;Veterano;0.9;cromos/vil-peter-gulacsi.webp;futbolfantasy;cromos/vil-peter-gulacsi.jpg
+vil-peter-gulacsi;Villarreal;VIL;Péter Gulácsi;Portero;25;1990;Hungría;Titular;Fichajazo,Veterano;0.9;cromos/vil-peter-gulacsi.webp;futbolfantasy;cromos/vil-peter-gulacsi.jpg
 vil-ruben-gomez;Villarreal;VIL;Rubén Gómez;Portero;13;2002;España;Rotación;Canterano;0.4;cromos/vil-ruben-gomez.webp;futbolfantasy;
 vil-nizar-el-jmili;Villarreal;VIL;Nízar El Jmili;Delantero;27;2004;España;Rotación;;0.15;cromos/vil-nizar-el-jmili.webp;laliga;
