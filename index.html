@@ -55,6 +55,8 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outlin
 .rank .pos{font:800 24px var(--d);width:24px;color:var(--muted)}
 .rank .total{font:800 30px var(--d);font-variant-numeric:tabular-nums}
 /* BOTONES DE ELEGIR ENTRE DOS OPCIONES (Porras/Resultados, Posición/Puntos). */
+.cef{display:grid;gap:8px;margin:12px 0}.cef input{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);font:600 15px var(--b)}.cef select{margin:0}
+.cerow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0}.cerow select{margin:8px 0}.cehd{display:flex;flex-direction:column;gap:2px}.cetags{display:flex;flex-wrap:wrap;gap:6px}.cetags button{min-height:36px;padding:0 10px;font-size:13px}.cetags button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}.cereset{margin-top:8px;width:100%;min-height:36px;font-size:13px}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
 .seg button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
 select{width:100%;padding:0 10px;margin-bottom:12px}
@@ -814,7 +816,7 @@ async function pullRemote(){
     /* solo se acepta lo del servidor si no hay nada pendiente de enviar ni se ha tocado nada mientras tanto */
     if(remote&&remote.res&&!outbox.length&&!flushing&&lastLocal<=t0){
       const n={res:remote.res,pred:remote.pred||{},ed:remote.ed||{},bet:remote.bet||{},cro:remote.cro||{}};
-      if(canon(n)!==canon(S)){S=n;persist();if(!editing())render()}}
+      if(canon(n)!==canon(S)){S=n;crRebuild();persist();if(!editing())render()}}
     pullErr='';lastPull=Date.now();
   }catch(e){pullErr=errTxt(e)}
   finally{pulling=false;paintSync()}}
@@ -896,7 +898,20 @@ const exportFor=k=>k=='tabla'?tablaText():k=='jornada'?jornadaText(jor):exportTe
 // COIN: las reglas en un solo sitio, para cambiarlas fácil.
 //  start = monedas iniciales · perPt = monedas por cada punto de la porra · mvp = premio al MVP de cada jornada
 //  exactMult = lo que paga el marcador exacto (cantidad × 10) · min = apuesta mínima
-let CR=[],CRP=[],CRB={},booted=false;
+let CR=[],CRP=[],CRB={},CRBASE=[],booted=false;
+// EDITOR DE CARTAS (Admin → Cartas). Los cambios de rareza/etiquetas se guardan en S.cro como "c.<id cromo>" = [rareza, [etiquetas]] y se aplican encima de datos/cromos.json.
+// (derivar() ignora estas claves, así que no afectan a sobres ni ventas; solo cambian la rareza/etiquetas de esa carta para todos.)
+const CE_TAGS=['Fichajazo','Promesa','Veterano','Canterano','Capitán','Goleador'];
+let ceQ={eq:'',q:'',r:''},ceMore=40;
+function crRebuild(){CR=CRBASE.map(p=>{const o=S.cro['c.'+p.id];return Array.isArray(o)&&RCOL.includes(o[0])&&Array.isArray(o[1])?{...p,r:o[0],t:o[1],ov:1}:p});CRP=CR.map(p=>({id:p.id,r:p.r}));CRB=Object.fromEntries(CR.map(p=>[p.id,p]))}
+function ceSave(id,r,t){const b=CRBASE.find(p=>p.id==id);if(!b)return;t=CE_TAGS.filter(x=>t.includes(x)).concat(t.filter(x=>!CE_TAGS.includes(x)));const key='c.'+id,same=r==b.r&&t.length==b.t.length&&t.every(x=>b.t.includes(x));
+ if(same){delete S.cro[key];touch('del','cro',key)}else{S.cro[key]=[r,t];touch('set','cro',key,[r,t])}crRebuild();persist();render()}
+function ceHTML(){const eqs=[...new Set(CRBASE.map(p=>p.eq))].sort((a,b)=>a.localeCompare(b,'es')),q=ceQ.q.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ const l=CR.filter(p=>(!ceQ.eq||p.eq==ceQ.eq)&&(!ceQ.r||p.r==ceQ.r)&&(!q||p.n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(q))),sh=l.slice(0,ceMore);
+ return `<div class="cef"><input id="ceq" type="search" placeholder="Buscar jugador" value="${ceQ.q.replace(/"/g,'&quot;')}" aria-label="Buscar jugador"><select id="ceeq" aria-label="Equipo"><option value="">Todos los equipos</option>${eqs.map(e=>`<option ${e==ceQ.eq?'selected':''}>${e}</option>`).join('')}</select><select id="cerf" aria-label="Rareza"><option value="">Todas las rarezas</option>${RCOL.map(r=>`<option ${r==ceQ.r?'selected':''}>${r}</option>`).join('')}</select></div>`
+ +(CRBASE.length?'':'<p class="sub">Cargando cartas…</p>')+`<p class="sub">${l.length} cartas${l.length>sh.length?' · se ven '+sh.length:''}. Los cambios se guardan solos y los ve todo el grupo.</p>`
+ +sh.map(p=>`<div class="cerow"><div class="cehd"><b>${p.n}</b><span class="sub">${p.eq} · ${p.pos}${p.ov?' · <em>editada</em>':''}</span></div><select data-cer="${p.id}" aria-label="Rareza de ${p.n}">${RCOL.map(r=>`<option ${r==p.r?'selected':''}>${r}</option>`).join('')}</select><div class="cetags">${CE_TAGS.map(t=>`<button data-cet="${p.id}|${t}" aria-pressed="${p.t.includes(t)}">${t}</button>`).join('')}</div>${p.ov?`<button class="cereset" data-cereset="${p.id}">Restablecer a la original</button>`:''}</div>`).join('')
+ +(l.length>sh.length?'<button data-cemore="1">Ver más</button>':'')}
 const COIN={start:1000,perPt:10,mvp:200,exactMult:10,min:10};
 // SOBRE DIARIO: una vez al día (hora de Madrid) puedes abrir un sobre gratis con monedas + 3 cromos. Racha de 7 días: cada día seguido es mejor; si faltas un día vuelve al día 1.
 // Se guarda en S.cro como "d.<jugador>.<fecha>" (una clave por día, así dos móviles nunca lo abren dos veces). El reparto está en cromos-engine.js (DIARIO).
@@ -1147,7 +1162,7 @@ apuestas(){const X=econ(),me_=me;
 
  return h},
 // Pestaña ADMIN (solo Pautist): poner resultados y editar la porra de cualquiera.
-admin(){return head('Admin',mode=='pred'?'Añade o cambia la porra de cualquiera. Queda marcada a la vista del grupo.':'Pon los resultados. Los puntos se recalculan solos.')+`<div class="seg"><button data-m="pred" aria-pressed="${mode=='pred'}">Porras</button><button data-m="res" aria-pressed="${mode=='res'}">Resultados</button></div>`+(mode=='pred'?`<select id="who" aria-label="Jugador">${P.map((p,x)=>`<option value="${x}" ${x==who?'selected':''}>Porra de ${p}</option>`).join('')}</select>`:'')+rounds()+J[jor].map((_,i)=>matchCard(jor,i,mode,who)).join('')+`<button id="crsync">${crSyncMsg||'Sincronizar cartas'}</button><button id="reset">${resetArm?'Toca otra vez: sustituye las porras y resultados de TODOS por los del Excel':'Restaurar datos del Excel'}</button><button id="wipe">${wipeArm?'Toca otra vez para borrar todas las porras':'Vaciar todas las porras'}</button><p class="sub">Resultados y porras de las jornadas 1 a 16 vienen del Excel. Una porra 0-0 es la que el Excel daba por defecto a quien no la puso.</p>`}};
+admin(){return head('Admin',mode=='cards'?'Cambia la rareza o las etiquetas de cualquier carta.':mode=='pred'?'Añade o cambia la porra de cualquiera. Queda marcada a la vista del grupo.':'Pon los resultados. Los puntos se recalculan solos.')+`<div class="seg" style="grid-template-columns:repeat(3,1fr)"><button data-m="pred" aria-pressed="${mode=='pred'}">Porras</button><button data-m="res" aria-pressed="${mode=='res'}">Resultados</button><button data-m="cards" aria-pressed="${mode=='cards'}">Cartas</button></div>`+(mode=='cards'?ceHTML()+`<button id="crsync">${crSyncMsg||'Sincronizar cartas'}</button>`:(mode=='pred'?`<select id="who" aria-label="Jugador">${P.map((p,x)=>`<option value="${x}" ${x==who?'selected':''}>Porra de ${p}</option>`).join('')}</select>`:'')+rounds()+J[jor].map((_,i)=>matchCard(jor,i,mode,who)).join('')+`<button id="crsync">${crSyncMsg||'Sincronizar cartas'}</button><button id="reset">${resetArm?'Toca otra vez: sustituye las porras y resultados de TODOS por los del Excel':'Restaurar datos del Excel'}</button><button id="wipe">${wipeArm?'Toca otra vez para borrar todas las porras':'Vaciar todas las porras'}</button><p class="sub">Resultados y porras de las jornadas 1 a 16 vienen del Excel. Una porra 0-0 es la que el Excel daba por defecto a quien no la puso.</p>`)}};
 // render: pinta la pestaña activa y la barra de pestañas de abajo. Se llama cada vez que algo cambia.
 // ICONOS de la barra de pestañas (trazos simples; el nombre va en aria-label para lectores de pantalla).
 const NAVIC={jornada:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',tabla:'<path d="M3 20V11h5.5v9M8.5 20V4h7v16M15.5 20v-6H21v6"/>',porra:'<circle cx="12" cy="12" r="9"/><path d="m12 8 3.4 2.5-1.3 4H9.9l-1.3-4z"/><path d="M12 3v5M20.5 9.5l-5.1 1M17.4 19.6l-3.3-5.1M6.6 19.6l3.3-5.1M3.5 9.5l5.1 1"/>',apuestas:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/>',cromos:'<rect x="8" y="3" width="12" height="16" rx="2"/><path d="M5 7v12a2 2 0 0 0 2 2h10"/>'};
@@ -1190,6 +1205,10 @@ if(d.tsub){tsub=d.tsub;render();scrollTo(0,0);return}
  if(d.crsell){const[id,n]=d.crsell.split('|');crSellOne(id,+n);persist();crOpen=null;render();return}
  if(d.crsellall){if(!crArm){crArm=true;render();return}crArm=false;crSellAll();persist();render();return}
  if(crArm){crArm=false}
+ // EDITOR DE CARTAS (Admin → Cartas): data-cet = alternar etiqueta, data-cereset = volver a la original, data-cemore = ver más.
+ if(d.cet){const[id,t]=d.cet.split('|'),c=CRB[id];if(c)ceSave(id,c.r,c.t.includes(t)?c.t.filter(x=>x!=t):[...c.t,t]);return}
+ if(d.cereset){const k='c.'+d.cereset;delete S.cro[k];touch('del','cro',k);crRebuild();persist();render();return}
+ if(d.cemore){ceMore+=40;render();return}
  // APUESTAS: data-bp (elegir 1/X/2), data-bs (cantidad), data-bg (goles del exacto), data-bsave (guardar) y data-bdel (quitar). Ver betAction.
  if(d.bp||d.bs||d.bg||d.bsave||d.bdel){betAction(d);persist();render();const f=document.querySelector('[data-bs="'+d.bs+'"],[data-bg="'+d.bg+'"]');if(f&&(d.bs||d.bg))f.focus({preventScroll:true});return}
  // Cambios de pantalla: jornada (data-j), modo de Admin (data-m), tabla de Miembros (data-mem) y gráfica (data-evo).
@@ -1209,13 +1228,13 @@ if(d.tsub){tsub=d.tsub;render();scrollTo(0,0);return}
  persist();render();const f=d.s&&document.querySelector(`[data-s="${d.s}"]`);if(f)f.focus({preventScroll:true})});
 document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.pref){pushPref(e.target.dataset.pref)}});
 // Desplegables (jugador en Admin y jornada): al cambiar, se actualiza y se repinta.
-document.addEventListener('change',e=>{if(e.target.id=='who'){who=+e.target.value;render()}if(e.target.id=='jsel'){jor=+e.target.value;render()}if(e.target.id=='crt'){crQ.t=e.target.value;crMore=60;render()}if(e.target.id=='creq'){crQ.eq=e.target.value;crMore=60;render()}if(e.target.id=='crr'){crQ.r=e.target.value;crMore=60;render()}if(e.target.id=='cro'){crQ.o=e.target.value;crMore=60;render()}if(e.target.id=='crwho'){crWho=+e.target.value;crMore=60;render()}});
-// ARRANQUE: pinta la pantalla, envía lo que hubiera quedado pendiente y descarga lo último del servidor.
+if(e.target.id=='who'){who=+e.target.value;render()}if(e.target.id=='jsel'){jor=+e.target.value;render()}if(e.target.id=='creq'){crQ.eq=e.target.value;crMore=60;render()}if(e.target.id=='crr'){crQ.r=e.target.value;crMore=60;render()}if(e.target.id=='cro'){crQ.o=e.target.value;crMore=60;render()}if(e.target.id=='crwho'){crWho=+e.target.value;crMore=60;render()}});
+>>>>>>> origin/main
 // Los cromos (datos/cromos.json) se cargan antes del primer pintado (máximo 3 s) para que el saldo cuente bien los sobres ya abiertos.
 let crSyncMsg='';
 // Admin → "Sincronizar cartas": vuelve a descargar datos/cromos.json saltándose la copia guardada y repinta (rarezas, nombres, fotos).
-async function crSync(){crSyncMsg='Sincronizando…';render();try{const r=await fetch('datos/cromos.json?v='+Date.now(),{cache:'reload'});if(!r.ok)throw 0;const d=await r.json();CR=d;CRP=d.map(p=>({id:p.id,r:p.r}));CRB=Object.fromEntries(d.map(p=>[p.id,p]));crSyncMsg='✓ Cartas sincronizadas ('+d.length+' cromos)'}catch(e){crSyncMsg='No se pudo sincronizar. Prueba otra vez'}render();setTimeout(()=>{crSyncMsg='';if(tab=='admin')render()},4000)}
-const crLoad=fetch('datos/cromos.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{CR=d;CRP=d.map(p=>({id:p.id,r:p.r}));CRB=Object.fromEntries(d.map(p=>[p.id,p]));if(booted)render()});
+async function crSync(){crSyncMsg='Sincronizando…';render();try{const r=await fetch('datos/cromos.json?v='+Date.now(),{cache:'reload'});if(!r.ok)throw 0;const d=await r.json();CRBASE=d;crRebuild();crSyncMsg='✓ Cartas sincronizadas ('+d.length+' cromos)'}catch(e){crSyncMsg='No se pudo sincronizar. Prueba otra vez'}render();setTimeout(()=>{crSyncMsg='';if(tab=='admin')render()},4000)}
+const crLoad=fetch('datos/cromos.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{CRBASE=d;crRebuild();if(booted)render()});
 pushInit();
 Promise.race([crLoad,new Promise(r=>setTimeout(r,3000))]).catch(()=>{}).then(()=>{booted=true;render();paintSync();flush();pullRemote()});
 // Refresco automático cada 30 segundos mientras la app está a la vista.
