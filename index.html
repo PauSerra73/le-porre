@@ -1132,13 +1132,17 @@ cromos(){
 // Pestaña APUESTAS: tu saldo, el ranking de monedas y los partidos de la jornada para apostar.
 apuestas(){const X=econ(),me_=me;
  let h=head('Apuestas','Monedas virtuales: solo valen aquí.');
+ if(me_===null)h+='<p class="sub">Entra con tu nombre (arriba) para ver tu saldo y apostar.</p>';
+ // Primero los partidos: los que aún no han empezado arriba (igual que en la porra), luego los ya empezados. Saldo, ranking y reglas, más abajo.
+ const ord=J[jor].map((_,i)=>i),open=ord.filter(i=>!started(jor,i)),order=[...open,...ord.filter(i=>started(jor,i))];
+ h+='<h2>Apostar</h2>'+rounds()+order.map(i=>betCard(jor,i,X)).join('');
  if(me_!==null){const e=X.E[me_];
   h+=`<div class="wallet"><small>Tu saldo</small><strong>${coinIcon}${num(e.saldo)}</strong><div class="wl"><span>Inicial</span><b>${num(e.ini)}</b><span>Puntos de la porra (×${COIN.perPt})</span><b>+${num(e.pts)}</b><span>Premios de MVP</span><b>+${num(e.mvp)}</b><span>Apuestas ya resueltas</span><b>${sgn(e.bet)}</b><span>Sobre diario (monedas)</span><b>+${num(e.dia)}</b><span>Cromos (sobres y ventas)</span><b>${sgn(-e.cro)}</b><span>En juego (ya descontado)</span><b>−${num(e.lock)}</b></div></div>`}
- else h+='<p class="sub">Entra con tu nombre (arriba) para ver tu saldo y apostar.</p>';
- const order=P.map((_,x)=>x).sort((a,b)=>X.E[b].saldo-X.E[a].saldo||a-b);let pos=0;
- h+='<h2>Ranking de monedas</h2><div>'+order.map((x,n)=>{if(n==0||X.E[x].saldo!=X.E[order[n-1]].saldo)pos=n+1;const e=X.E[x];return `<div class="rank"><span class="pos">${pos}</span><span class="name">${P[x]}${x===me_?' (tú)':''}<br><small class="sub">En juego ${num(e.lock)}</small></span><span class="total">${num(e.saldo)}</span></div>`}).join('')+'</div>';
- h+='<h2>Apostar</h2>'+rounds()+J[jor].map((_,i)=>betCard(jor,i,X)).join('');
+ 
+ const orden=P.map((_,x)=>x).sort((a,b)=>X.E[b].saldo-X.E[a].saldo||a-b);let pos=0;
+ h+='<h2>Ranking de monedas</h2><div>'+orden.map((x,n)=>{if(n==0||X.E[x].saldo!=X.E[orden[n-1]].saldo)pos=n+1;const e=X.E[x];return `<div class="rank"><span class="pos">${pos}</span><span class="name">${P[x]}${x===me_?' (tú)':''}<br><small class="sub">En juego ${num(e.lock)}</small></span><span class="total">${num(e.saldo)}</span></div>`}).join('')+'</div>';
  h+=`<p class="sub">Cómo funciona: ganas ${COIN.perPt} monedas por cada punto de la porra y ${COIN.mvp} por ser MVP de la jornada. En el 1X2 todo lo apostado forma un bote que se reparte entre quienes aciertan (si nadie acierta, se devuelve). El marcador exacto paga ×${COIN.exactMult}. Puedes cambiar o quitar tu apuesta hasta que empiece el partido; después se ven las de todos.</p>`;
+
  return h},
 // Pestaña ADMIN (solo Pautist): poner resultados y editar la porra de cualquiera.
 admin(){return head('Admin',mode=='pred'?'Añade o cambia la porra de cualquiera. Queda marcada a la vista del grupo.':'Pon los resultados. Los puntos se recalculan solos.')+`<div class="seg"><button data-m="pred" aria-pressed="${mode=='pred'}">Porras</button><button data-m="res" aria-pressed="${mode=='res'}">Resultados</button></div>`+(mode=='pred'?`<select id="who" aria-label="Jugador">${P.map((p,x)=>`<option value="${x}" ${x==who?'selected':''}>Porra de ${p}</option>`).join('')}</select>`:'')+rounds()+J[jor].map((_,i)=>matchCard(jor,i,mode,who)).join('')+`<button id="crsync">${crSyncMsg||'Sincronizar cartas'}</button><button id="reset">${resetArm?'Toca otra vez: sustituye las porras y resultados de TODOS por los del Excel':'Restaurar datos del Excel'}</button><button id="wipe">${wipeArm?'Toca otra vez para borrar todas las porras':'Vaciar todas las porras'}</button><p class="sub">Resultados y porras de las jornadas 1 a 16 vienen del Excel. Una porra 0-0 es la que el Excel daba por defecto a quien no la puso.</p>`}};
