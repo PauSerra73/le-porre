@@ -138,6 +138,7 @@ nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20
 .bmsg{font-weight:600}
 .picks.one{grid-template-columns:1fr}
 /* CROMOS: pestaña de sobres y colección. El dibujo del cromo está en cromo.css. */
+.trd{display:flex;gap:8px;align-items:center;margin-bottom:8px}.trd>div{width:84px}.tform select,.tform input{width:100%;margin:6px 0}.tform input{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);font:600 15px var(--b)}.tform button[disabled],.sb button[disabled]{opacity:.45}
 .seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
 .seg3 button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
 .pk{display:flex;gap:12px;align-items:center}
@@ -950,7 +951,7 @@ function econ(){const pl={},bets=allBets(),res={};
   J.forEach((_,j)=>{stats(j).forEach(o=>{E[o.x].pts+=o.t*COIN.perPt});const a=awards(j);if(a&&a.done)a.m.forEach(o=>{E[o.x].mvp+=COIN.mvp})});
   bets.forEach(b=>{const r=res[b.k]=betResult(b,pl);if(r.st=='pend')E[b.x].lock+=r.stake;else E[b.x].bet+=r.pay-r.stake});
   const C=Cromos.derivar(S.cro,CRP,P.length);
-  E.forEach((e,x)=>{e.cro=C.neto[x];e.dia=C.bonus[x];e.saldo=e.ini+e.pts+e.mvp+e.bet-e.lock-e.cro+e.dia});
+  E.forEach((e,x)=>{e.cro=C.neto[x];e.dia=C.bonus[x];e.trato=C.trato[x];e.saldo=e.ini+e.pts+e.mvp+e.bet-e.lock-e.cro+e.dia+e.trato});
   return{E,pl,bets,res,C}}
 // Borradores de apuesta (lo que estás eligiendo antes de pulsar Apostar). No se guardan: solo viven mientras la app está abierta.
 const drafts={};let betMsg={};
@@ -1062,8 +1063,49 @@ function crColeccion(){
   h+=`<p class="sub">${L.length} cromo${L.length==1?'':'s'}</p><div class="cgrid">`+L.slice(0,crMore).map(p=>`<button class="cc ${inv[p.id]?'':'falta'}" data-cropen="${p.id}" aria-label="${p.n}">${crCromo(p,inv[p.id])}${inv[p.id]>1?`<i class="cn">×${inv[p.id]}</i>`:''}</button>`).join('')+'</div>';
   if(L.length>crMore)h+=`<button data-crmore="1" style="width:100%;margin-top:12px">Ver más (${L.length-crMore})</button>`;
   return h}
+// VENDER: dos modos. "A la tienda" (precio fijo por rareza, ver abajo) y "A otros jugadores" (dar, intercambiar o vender a un precio que pone el vendedor, incluso 0).
+let crVs='tienda',tx={tipo:'venta',to:null,give:'',want:'',price:''},txMsg='';
 function crVender(){
-  if(me===null)return '<p class="sub">Entra con tu nombre (arriba) para vender repetidos.</p>';
+  if(me===null)return '<p class="sub">Entra con tu nombre (arriba) para vender o intercambiar repetidos.</p>';
+  return `<div class="seg"><button data-crvs="tienda" aria-pressed="${crVs=='tienda'}">A la tienda</button><button data-crvs="trato" aria-pressed="${crVs=='trato'}">A otros jugadores</button></div>`+(crVs=='trato'?crTratos():crTienda())}
+// TRATOS entre jugadores. Solo se pueden mover repetidos (siempre queda uno). Oferta → el otro acepta o rechaza; quien ofrece puede cancelar. Los eventos están en cromos-engine.js (claves t. y u.).
+function txDesc(o,mine){const g=CRB[o.give],w=CRB[o.extra],pr=o.extra>0?num(o.extra)+' monedas':'gratis',a=P[o.from],b=P[o.to];
+  if(o.tipo=='dar')return mine?`Regalas ${g.n} a ${b}`:`${a} te regala ${g.n}`;
+  if(o.tipo=='cambio')return mine?`Ofreces ${g.n} a ${b} por su ${w.n}`:`${a} te propone ${g.n} por tu ${w.n}`;
+  return mine?`Vendes ${g.n} a ${b} · ${pr}`:`${a} te vende ${g.n} · ${pr}`}
+function txCards(o){const ids=o.tipo=='cambio'?[o.give,o.extra]:[o.give];return `<div class="trd">${ids.map(id=>`<div>${cromoHTML(CRB[id],'',true)}</div>`).join(o.tipo=='cambio'?'<span aria-hidden="true">⇄</span>':'')}</div>`}
+function crTratos(){
+  const X=econ(),C=X.C,inv=C.inv,saldo=X.E[me].saldo,others=P.map((_,i)=>i).filter(i=>i!==me);
+  if(tx.to===null||tx.to===me)tx.to=others[0];
+  const srt=(a,b)=>RCOL.indexOf(CRB[b[0]].r)-RCOL.indexOf(CRB[a[0]].r)||CRB[a[0]].n.localeCompare(CRB[b[0]].n);
+  const mine=Cromos.repetidos(inv[me]).filter(([id])=>CRB[id]).sort(srt),theirs=Cromos.repetidos(inv[tx.to]).filter(([id])=>CRB[id]).sort(srt);
+  if(!mine.some(([id])=>id==tx.give))tx.give=mine.length?mine[0][0]:'';
+  if(!theirs.some(([id])=>id==tx.want))tx.want=theirs.length?theirs[0][0]:'';
+  const opt=(l,v)=>l.map(([id,n])=>`<option value="${id}" ${id==v?'selected':''}>${CRB[id].n} · ${CRB[id].r} (${n} repetido${n==1?'':'s'})</option>`).join('');
+  const ok=tx.give&&(tx.tipo=='cambio'?!!tx.want:true);
+  let h=`<p class="sub">Solo se pueden dar, intercambiar o vender repetidos: siempre te queda uno de cada. Al venderle a otro jugador pones tú el precio (0 = gratis).</p><div class="card tform">`
+   +`<select id="txt" aria-label="Tipo de oferta">${[['venta','Vender'],['cambio','Intercambiar'],['dar','Regalar']].map(([k,l])=>`<option value="${k}" ${tx.tipo==k?'selected':''}>${l}</option>`).join('')}</select>`
+   +`<select id="txo" aria-label="Jugador">${others.map(i=>`<option value="${i}" ${i==tx.to?'selected':''}>${tx.tipo=='cambio'?'Con ':'A '}${P[i]}</option>`).join('')}</select>`
+   +(mine.length?`<label class="sub" for="txg">Tu carta</label><select id="txg">${opt(mine,tx.give)}</select>`:'<p class="sub">No tienes repetidos para ofrecer.</p>')
+   +(tx.tipo=='cambio'?(theirs.length?`<label class="sub" for="txw">Su carta (repetidas de ${P[tx.to]})</label><select id="txw">${opt(theirs,tx.want)}</select>`:`<p class="sub">${P[tx.to]} no tiene repetidos que pedirle.</p>`):'')
+   +(tx.tipo=='venta'?`<label class="sub" for="txp">Precio (monedas)</label><input id="txp" type="number" inputmode="numeric" min="0" step="1" placeholder="0 = gratis" value="${tx.price}">`:'')
+   +`<button class="openb" data-txsend="1" ${ok?'':'disabled'}>Enviar oferta</button>${txMsg?`<p class="sub" role="status">${txMsg}</p>`:''}</div>`;
+  const O=Object.values(C.ofertas).sort((a,b)=>b.ts-a.ts),rec=O.filter(o=>o.estado=='abierta'&&o.to==me),env=O.filter(o=>o.estado=='abierta'&&o.from==me),his=O.filter(o=>o.estado!='abierta'&&(o.from==me||o.to==me)).slice(0,8);
+  if(rec.length)h+='<h3 class="sub" style="margin:14px 0 6px">Te han ofrecido</h3>'+rec.map(o=>{const faltaDin=o.tipo=='venta'&&o.extra>saldo,no=(inv[o.from][o.give]||0)<2||(o.tipo=='cambio'&&(inv[me][o.extra]||0)<2);
+    return `<div class="card">${txCards(o)}<p><strong>${txDesc(o,false)}</strong></p>${no?'<p class="sub">Ya no está disponible (cambió el inventario).</p>':faltaDin?`<p class="sub">Te faltan ${num(o.extra-saldo)} monedas.</p>`:''}<div class="sb"><button data-txok="${o.uid}|${o.from}" ${no||faltaDin?'disabled':''}>Aceptar</button><button data-txno="${o.uid}|${o.from}">Rechazar</button></div></div>`}).join('');
+  if(env.length)h+='<h3 class="sub" style="margin:14px 0 6px">Tus ofertas pendientes</h3>'+env.map(o=>`<div class="card">${txCards(o)}<p><strong>${txDesc(o,true)}</strong></p><div class="sb"><button data-txx="${o.uid}|${me}">Cancelar</button></div></div>`).join('');
+  if(his.length)h+='<h3 class="sub" style="margin:14px 0 6px">Últimos tratos</h3>'+his.map(o=>`<p class="sub">${{aceptada:'✓ Aceptada',rechazada:'✗ Rechazada',cancelada:'Cancelada',fallida:'No se pudo completar'}[o.estado]} · ${txDesc(o,o.from==me)}</p>`).join('');
+  return h}
+function txSend(){if(me===null)return;const inv=econ().C.inv;let v;
+  if(!tx.give||(inv[me][tx.give]||0)<2){txMsg='Elige una carta repetida.';return}
+  if(tx.tipo=='cambio'){if(!tx.want||(inv[tx.to][tx.want]||0)<2){txMsg='Elige una carta repetida suya.';return}v=['cambio',tx.to,tx.give,tx.want,Date.now()]}
+  else if(tx.tipo=='venta'){const pr=Math.floor(+tx.price);if(tx.price===''||!(pr>=0&&pr<=1e6)){txMsg='Pon un precio (0 si es gratis).';return}v=['venta',tx.to,tx.give,pr,Date.now()]}
+  else v=['dar',tx.to,tx.give,0,Date.now()];
+  const key=Cromos.claveOferta(me,Cromos.uid());S.cro[key]=v;touch('set','cro',key,v);txMsg='Oferta enviada a '+P[tx.to]+'.';tx.price=''}
+function txResp(acc,val){if(me===null)return;const[uid,from]=val.split('|'),o=econ().C.ofertas[from+'.'+uid];if(!o||o.estado!='abierta')return;
+  if(acc=='ok'&&o.tipo=='venta'&&o.extra>econ().E[me].saldo){txMsg='No tienes monedas suficientes.';return}
+  const key=Cromos.claveResp(me,uid),v=[acc,Date.now(),+from];S.cro[key]=v;touch('set','cro',key,v);txMsg=''}
+function crTienda(){
   const rep=Cromos.repetidos(econ().C.inv[me]).filter(([id])=>CRB[id]).sort((a,b)=>RCOL.indexOf(CRB[b[0]].r)-RCOL.indexOf(CRB[a[0]].r));
   const total=rep.reduce((a,[id,n])=>a+n*crVal(id),0),cnt=rep.reduce((a,[,n])=>a+n,0);
   let h=`<p class="sub">Te quedas siempre con uno de cada. Valen: ${RCOL.map(r=>`${r} ${num(Cromos.VENTA[r])}`).join(' · ')}.</p>`;
@@ -1206,6 +1248,10 @@ if(d.tsub){tsub=d.tsub;render();scrollTo(0,0);return}
  if(d.crsell){const[id,n]=d.crsell.split('|');crSellOne(id,+n);persist();crOpen=null;render();return}
  if(d.crsellall){if(!crArm){crArm=true;render();return}crArm=false;crSellAll();persist();render();return}
  if(crArm){crArm=false}
+ // VENDER / TRATOS: data-crvs (tienda u otros jugadores), data-txsend, data-txok, data-txno y data-txx (aceptar, rechazar, cancelar: uid|jugador).
+ if(d.crvs){crVs=d.crvs;txMsg='';render();return}
+ if(d.txsend){txSend();persist();render();return}
+ if(d.txok||d.txno||d.txx){txResp(d.txok?'ok':d.txno?'no':'x',d.txok||d.txno||d.txx);persist();render();return}
  // EDITOR DE CARTAS (Admin → Cartas): data-cet = alternar etiqueta, data-cereset = volver a la original, data-cemore = ver más.
  if(d.cet){const[id,t]=d.cet.split('|'),c=CRB[id];if(c)ceSave(id,c.r,c.t.includes(t)?c.t.filter(x=>x!=t):[...c.t,t]);return}
  if(d.cereset){const k='c.'+d.cereset;delete S.cro[k];touch('del','cro',k);crRebuild();persist();render();return}
@@ -1229,7 +1275,8 @@ if(d.tsub){tsub=d.tsub;render();scrollTo(0,0);return}
  persist();render();const f=d.s&&document.querySelector(`[data-s="${d.s}"]`);if(f)f.focus({preventScroll:true})});
 document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.pref){pushPref(e.target.dataset.pref)}});
 // Desplegables (jugador en Admin y jornada): al cambiar, se actualiza y se repinta.
-document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.cer){const c=CRB[t.dataset.cer];if(c)ceSave(c.id,t.value,c.t);return}if(t.id=='ceq'){ceQ.q=t.value;ceMore=40;render();return}if(t.id=='ceeq'){ceQ.eq=t.value;ceMore=40;render();return}if(t.id=='cerf'){ceQ.r=t.value;ceMore=40;render();return}
+document.addEventListener('input',e=>{if(e.target.id=='txp')tx.price=e.target.value});
+document.addEventListener('change',e=>{const t=e.target;if(t.id=='txt'){tx.tipo=t.value;txMsg='';render();return}if(t.id=='txo'){tx.to=+t.value;txMsg='';render();return}if(t.id=='txg'){tx.give=t.value;render();return}if(t.id=='txw'){tx.want=t.value;render();return}if(t.id=='txp'){tx.price=t.value;return}if(t.dataset&&t.dataset.cer){const c=CRB[t.dataset.cer];if(c)ceSave(c.id,t.value,c.t);return}if(t.id=='ceq'){ceQ.q=t.value;ceMore=40;render();return}if(t.id=='ceeq'){ceQ.eq=t.value;ceMore=40;render();return}if(t.id=='cerf'){ceQ.r=t.value;ceMore=40;render();return}
 if(e.target.id=='who'){who=+e.target.value;render()}if(e.target.id=='jsel'){jor=+e.target.value;render()}if(e.target.id=='crt'){crQ.t=e.target.value;crMore=60;render()}if(e.target.id=='creq'){crQ.eq=e.target.value;crMore=60;render()}if(e.target.id=='crr'){crQ.r=e.target.value;crMore=60;render()}if(e.target.id=='cro'){crQ.o=e.target.value;crMore=60;render()}if(e.target.id=='crwho'){crWho=+e.target.value;crMore=60;render()}});
 // ARRANQUE: pinta la pantalla, envía lo que hubiera quedado pendiente y descarga lo último del servidor.
 // Los cromos (datos/cromos.json) se cargan antes del primer pintado (máximo 3 s) para que el saldo cuente bien los sobres ya abiertos.
