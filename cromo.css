@@ -50,3 +50,19 @@
 .r-leyenda .ci{box-shadow:0 0 0 .8cqw var(--bd) inset,0 0 4cqw rgba(79,213,255,.7)}
 .r-leyenda .nom{text-shadow:0 0 2cqw rgba(120,225,255,.9),0 .6cqw 1cqw rgba(0,0,0,.5)}
 @media (prefers-reduced-motion:reduce){.r-leyenda .ci::after{animation:none}}
+
+/* MVP del mes (granate y negro), Balón de Oro (oro) y especiales rosa: foto a sangre */
+.cromo .ph.full{inset:2.6cqw;top:2.6cqw;bottom:2.6cqw;align-items:stretch;border-radius:5cqw;overflow:hidden}
+.cromo .ph.full img{width:100%;height:100%;object-fit:cover;object-position:center top;filter:none}
+.cromo .ph.full svg{height:70%;align-self:flex-end;margin:0 auto}
+.r-mvp{--bg:linear-gradient(160deg,#8a1636,#3a0a18 55%,#000);--bd:#c42a55;--glow:rgba(196,42,85,.4);--acc:#ff9db6;--tx:#fff}
+.r-oro{--bg:linear-gradient(160deg,#e9bd49,#6b4a07 38%,#14100a 72%,#000);--bd:#ffe08a;--glow:rgba(255,224,138,.5);--acc:#ffe9a8;--tx:#fff}
+.r-rosa{--bg:linear-gradient(160deg,#ff6fb0,#b02266 55%,#3d0b25);--bd:#ffb3d6;--glow:rgba(255,179,214,.5);--acc:#ffe0ee;--tx:#fff}
+.r-mvp{--barc:rgba(26,3,9,.92)}.r-oro{--barc:rgba(0,0,0,.92)}.r-rosa{--barc:rgba(74,13,44,.92)}
+.cromo.fb .bar{left:2.6cqw;right:2.6cqw;bottom:2.6cqw;height:19%;border-radius:0 0 5cqw 5cqw;background:linear-gradient(to top,var(--barc),transparent)}
+.k-mvp .sub,.k-esp .sub,.k-ido .sub{font-size:5.8cqw;white-space:nowrap;letter-spacing:0;max-width:100%}
+.cromo.fb .dor{left:7cqw;top:6cqw}
+.r-oro .ci,.r-mvp .ci,.r-rosa .ci{box-shadow:0 0 0 1cqw var(--bd) inset,0 0 3.5cqw var(--glow),0 1.4cqw 3cqw rgba(0,0,0,.35)}
+.k-mvp .dor,.k-esp .dor,.k-ido .dor{text-shadow:0 .5cqw 1.4cqw rgba(0,0,0,.75),0 0 1cqw rgba(0,0,0,.6)}
+
+.cromo.k-mvp .bar{background:linear-gradient(to top,var(--barc),transparent)}

@@ -144,7 +144,7 @@ nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20
 .pk{display:flex;gap:12px;align-items:center}
 .pk .pkimg{flex:none;width:64px;aspect-ratio:3/4;border-radius:10px;display:flex;align-items:center;justify-content:center;font:800 26px var(--d);color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.45),0 2px 6px rgba(0,0,0,.25)}
 .pk .pkimg.b{background:linear-gradient(160deg,#8f9aa5,#4b5560)}
-.pk .pkimg.e{background:linear-gradient(160deg,#4fd5ff,#1250b8)}.pk .pkimg.t{background:linear-gradient(160deg,#ffcf5a,#b8741a)}.secs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:12px 0}.secs button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 1px;line-height:1.15;font-size:12.5px;min-width:0}.secs button small{font:600 12px var(--b);opacity:.8}.secs button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.pk .pkimg.e{background:linear-gradient(160deg,#4fd5ff,#1250b8)}.pk .pkimg.s{background:linear-gradient(160deg,#c42a55,#2a0a12)}.pk .pkimg.t{background:linear-gradient(160deg,#ffcf5a,#b8741a)}.secs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:12px 0}.secs button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 1px;line-height:1.15;font-size:12.5px;min-width:0}.secs button small{font:600 12px var(--b);opacity:.8}.secs button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
 .pk h3{margin:0;font:800 22px/1.1 var(--d);text-transform:uppercase}
 .pk p{margin:2px 0 0;font-size:12px;color:var(--muted)}
 .odds{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:10px 0 2px;font-size:11px;text-align:center}
@@ -1007,7 +1007,9 @@ function betCard(j,i,X){const m=J[j][i],k=j+'.'+i,r=S.res[k],closed=started(j,i)
 /* CROMOS (sobres, colección y venta de repetidos). El motor está en cromos-engine.js y el dibujo en cromo.js.
    Se guardan solo eventos en S.cro (ver cromos-engine.js); el inventario y el gasto se calculan en econ(). */
 const CR_FTAGS=['Fichajazo','Promesa','Veterano','Canterano','Capitán'];
-const CR_SECS=[['jug','Jugadores'],['esc','Escudos'],['est','Estadios'],['ent','Entrenadores']];
+const CR_SECS=[['jug','Jugadores'],['club','Club'],['esp','Especiales']];
+// Sección del álbum de cada carta: Club junta escudo+estadio+entrenador (una fila por club). Una carta con h:1 es un easter egg: no se ve ni cuenta en el álbum hasta que la consigues.
+const crSec=p=>({esc:'club',est:'club',ent:'club',mvp:'esp',esp:'esp'}[p.k]||'jug')  // los ídolos (k ido) viven dentro de Jugadores;
 let crSub='sobres',crWho=null,crQ={eq:'',r:'',t:'todos',o:'eq',s:'jug'},crOpen=null,crMore=60,lastPack=null,crMsg='',crArm=false;
 const crX=()=>crWho===null?(me===null?0:me):crWho;
 const rcls=r=>r.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -1016,7 +1018,7 @@ function crOpenPack(tipo){
   if(me===null){crMsg='Entra con tu nombre para abrir sobres.';return}
   const s=Cromos.SOBRES[tipo];if(!s||!CR.length){crMsg='Los cromos aún no han cargado.';return}
   const X=econ();if(X.E[me].saldo<s.precio){crMsg='No te llegan las monedas: este sobre cuesta '+num(s.precio)+'.';return}
-  const seen={...X.C.inv[me]},ids=Cromos.abrirSobre(CRP,tipo),key=Cromos.claveSobre(me,Cromos.uid()),v=[tipo,ids,Date.now()];
+  const seen={...X.C.inv[me]},ids=Cromos.abrirSobre(CRP,tipo);if(!ids){crMsg='Este sobre aún no tiene cartas.';return}const key=Cromos.claveSobre(me,Cromos.uid()),v=[tipo,ids,Date.now()];
   S.cro[key]=v;touch('set','cro',key,v);
   lastPack={tipo,cards:ids.map(id=>{const nuevo=!seen[id];seen[id]=(seen[id]||0)+1;return{id,nuevo}})};crMsg=''}
 function crOpenDaily(){
@@ -1051,9 +1053,9 @@ function crSobres(){
   else h+=`<p class="sub">Tu saldo: ${coinIcon}${num(saldo)}. Las monedas son las mismas que las de las apuestas. Puedes vender los repetidos en la pestaña Vender.</p>`;
   return h}
 function crColeccion(){
-  const x=crX(),inv=econ().C.inv[x],secs=CR_SECS.filter(([k])=>CR.some(p=>(p.k||'jug')==k)),sk=secs.some(([k])=>k==crQ.s)?crQ.s:'jug',jug=sk=='jug',CS=CR.filter(p=>(p.k||'jug')==sk),own=CS.filter(p=>inv[p.id]).length,tot=CS.length;
+  const x=crX(),inv=econ().C.inv[x],vis=p=>!p.h||inv[p.id],secs=CR_SECS.filter(([k])=>CR.some(p=>crSec(p)==k&&vis(p))),sk=secs.some(([k])=>k==crQ.s)?crQ.s:'jug',jug=sk=='jug',club=sk=='club',CS=CR.filter(p=>crSec(p)==sk&&vis(p)),own=CS.filter(p=>inv[p.id]).length,tot=CS.length;
   let h=`<label class="sub" for="crwho">Álbum de</label><select id="crwho" aria-label="Álbum de">${P.map((p,i)=>`<option value="${i}" ${i==x?'selected':''}>${p}${i===me?' (tú)':''}</option>`).join('')}</select>`;
-  if(secs.length>1)h+=`<div class="secs">${secs.map(([k,l])=>{const a=CR.filter(p=>(p.k||'jug')==k);return `<button data-crsec="${k}" aria-pressed="${sk==k}">${l}<small>${a.filter(p=>inv[p.id]).length} / ${a.length}</small></button>`}).join('')}</div>`;
+  if(secs.length>1)h+=`<div class="secs">${secs.map(([k,l])=>{const a=CR.filter(p=>crSec(p)==k&&vis(p));return `<button data-crsec="${k}" aria-pressed="${sk==k}">${l}<small>${a.filter(p=>inv[p.id]).length} / ${a.length}</small></button>`}).join('')}</div>`;
   h+=`<div class="card"><div class="meta"><span>Cromos distintos</span><b>${own} / ${tot}</b></div><div class="cprog"><i style="width:${tot?own/tot*100:0}%"></i></div><div class="rp">`
     +(jug?RCOL.map(r=>{const a=CS.filter(p=>p.r==r),o=a.filter(p=>inv[p.id]).length;return `<span class="o-${rcls(r)}" style="width:10px;height:10px;border-radius:50%;display:inline-block"></span><span>${r}</span><b>${o} / ${a.length}</b>`}).join(''):'')+'</div></div>';
   const eqs=[...new Map(CS.map(p=>[p.c,p.eq]))].sort((a,b)=>a[1].localeCompare(b[1]));
@@ -1061,14 +1063,18 @@ function crColeccion(){
   const ords=[['eq','Por equipo'],['az','A–Z'],['r','Por rareza'],['pos','Por posición']].filter(([k])=>!(k=='eq'&&crQ.eq)&&!(k=='pos'&&!jug)&&!(k=='r'&&!jug)&&!(k=='r'&&crQ.r&&!crQ.r.startsWith('t:')));
   if(!ords.some(([k])=>k==crQ.o))crQ.o=ords[0][0];
   // 4 desplegables en dos filas: arriba Todos/Tengo/Faltan + orden; abajo equipo + rareza o etiqueta (Promesa, Fichajazo…).
-  h+=`<div class="crf crf2"><select id="crt" aria-label="Mostrar">${[['todos','Todos'],['tengo','Tengo'],['faltan','Faltan']].map(([k,l])=>`<option value="${k}" ${crQ.t==k?'selected':''}>${l}</option>`).join('')}</select>`
+  if(club)h+=`<div class="crf crf1"><select id="crt" aria-label="Mostrar">${[['todos','Todos'],['tengo','Tengo'],['faltan','Faltan']].map(([k,l])=>`<option value="${k}" ${crQ.t==k?'selected':''}>${l}</option>`).join('')}</select></div>`;else h+=`<div class="crf crf2"><select id="crt" aria-label="Mostrar">${[['todos','Todos'],['tengo','Tengo'],['faltan','Faltan']].map(([k,l])=>`<option value="${k}" ${crQ.t==k?'selected':''}>${l}</option>`).join('')}</select>`
    +`<select id="cro" aria-label="Ordenar">${ords.map(([k,l])=>`<option value="${k}" ${crQ.o==k?'selected':''}>${l}</option>`).join('')}</select></div>`
    +`<div class="crf ${jug?'crf2':'crf1'}"><select id="creq" aria-label="Equipo"><option value="">Equipos</option>${eqs.map(([c,n])=>`<option value="${c}" ${crQ.eq==c?'selected':''}>${n}</option>`).join('')}</select>`
    +`${jug?`<select id="crr" aria-label="Rareza o etiqueta"><option value="">Rarezas</option><optgroup label="Rareza">${RCOL.map(r=>`<option value="${r}" ${crQ.r==r?'selected':''}>${r}</option>`).join('')}</optgroup>${jug?`<optgroup label="Etiqueta">${CR_FTAGS.map(t=>`<option value="t:${t}" ${crQ.r=='t:'+t?'selected':''}>${t}</option>`).join('')}</optgroup>`:''}</select>`:''}</div>`;
   const L=CS.filter(p=>(!crQ.eq||p.c==crQ.eq)&&(!crQ.r||(crQ.r.startsWith('t:')?p.t.includes(crQ.r.slice(2)):p.r==crQ.r))&&(crQ.t=='todos'||(crQ.t=='tengo')==!!inv[p.id]));
   const POS=['POR','DEF','MED','DEL'],az=(a,b)=>a.n.localeCompare(b.n);
-  if(crQ.o=='az')L.sort(az);else if(crQ.o=='r')L.sort((a,b)=>RCOL.indexOf(b.r)-RCOL.indexOf(a.r)||az(a,b));else if(crQ.o=='pos')L.sort((a,b)=>POS.indexOf(a.pos)-POS.indexOf(b.pos)||az(a,b));
-  h+=`<p class="sub">${L.length} cromo${L.length==1?'':'s'}</p><div class="cgrid">`+L.slice(0,crMore).map(p=>`<button class="cc ${inv[p.id]?'':'falta'}" data-cropen="${p.id}" aria-label="${p.n}">${crCromo(p,inv[p.id])}${inv[p.id]>1?`<i class="cn">×${inv[p.id]}</i>`:''}</button>`).join('')+'</div>';
+  if(club){ // una fila por club: escudo, estadio, entrenador. Todos/Tengo/Faltan miran la fila entera.
+    const KO={esc:0,est:1,ent:2},rows=eqs.map(([c,n])=>({n,l:CS.filter(p=>p.c==c).sort((a,b)=>KO[a.k]-KO[b.k])}))
+      .filter(r=>crQ.t=='todos'||(crQ.t=='tengo'?r.l.some(p=>inv[p.id]):r.l.some(p=>!inv[p.id])));
+    L.length=0;rows.forEach(r=>L.push(...r.l));
+  }else if(crQ.o=='az')L.sort(az);else if(crQ.o=='r')L.sort((a,b)=>RCOL.indexOf(b.r)-RCOL.indexOf(a.r)||az(a,b));else if(crQ.o=='pos')L.sort((a,b)=>POS.indexOf(a.pos)-POS.indexOf(b.pos)||az(a,b));
+  h+=`<p class="sub">${club?L.length/3+' club'+(L.length==3?'':'es'):L.length+' cromo'+(L.length==1?'':'s')}</p><div class="cgrid">`+L.slice(0,crMore).map(p=>`<button class="cc ${inv[p.id]?'':'falta'}" data-cropen="${p.id}" aria-label="${p.n}">${crCromo(p,inv[p.id])}${inv[p.id]>1?`<i class="cn">×${inv[p.id]}</i>`:''}</button>`).join('')+'</div>';
   if(L.length>crMore)h+=`<button data-crmore="1" style="width:100%;margin-top:12px">Ver más (${L.length-crMore})</button>`;
   return h}
 // VENDER: dos modos. "A la tienda" (precio fijo por rareza, ver abajo) y "A otros jugadores" (dar, intercambiar o vender a un precio que pone el vendedor, incluso 0).
