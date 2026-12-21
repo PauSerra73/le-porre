@@ -14,13 +14,13 @@
   var SOBRES={
     // n = cartas por sobre: n-1 jugadores (k vacío, con rareza) + 1 carta del combo Entrenador/Estadio/Escudo (COMBO; sin rareza, todas valen lo mismo).
     // Las colecciones de jugadores especiales (k mvp/esp/ido…) no tienen sobre propio: ver ESPJ.
-    basico:{nombre:'Sobre básico',precio:400,n:10,pesos:{Rotación:26,Titular:58,Estrella:12,Crack:3.5,Ídolo:.25},min:null},
-    elite:{nombre:'Sobre élite',precio:1500,n:10,pesos:{Rotación:8,Titular:52,Estrella:28,Crack:10,Ídolo:2},min:'Crack',leg:.005},   // leg = probabilidad por cada carta de jugador de que sea un Histórico (k leg); solo en este sobre
+    basico:{nombre:'Sobre básico',precio:120,n:10,pesos:{Rotación:26,Titular:58,Estrella:12,Crack:3.5,Ídolo:.25},min:null},
+    elite:{nombre:'Sobre élite',precio:450,n:10,pesos:{Rotación:8,Titular:52,Estrella:28,Crack:10,Ídolo:2},min:'Crack',leg:.005},   // leg = probabilidad por cada carta de jugador de que sea un Histórico (k leg); solo en este sobre
     // Sobre especial: 10 cartas = 8 jugadores (1 Crack o mejor) + 1 carta de club + 1 carta garantizada al azar entre mvp, esp, leg y los jugadores de rareza Ídolo.
-    especial:{nombre:'Sobre especial',precio:2500,n:10,pesos:{Rotación:8,Titular:52,Estrella:28,Crack:10,Ídolo:2},min:'Crack',esp:1}
+    especial:{nombre:'Sobre especial',precio:750,n:10,pesos:{Rotación:8,Titular:52,Estrella:28,Crack:10,Ídolo:2},min:'Crack',esp:1}
   };
   // Los sobres de 5 cartas que ya se abrieron antes del cambio siguen valiendo (con su precio de entonces).
-  var ANTIGUO={basico:300,elite:1000},COMBO=['esc','est','ent'];
+  var ANTIGUO={basico:90,elite:300},COMBO=['esc','est','ent'];
   // Cartas de jugador de colecciones especiales (MVP del mes, especiales…): no tienen sobre propio, entran en la ranura de rareza Ídolo de cualquier sobre y pesan igual que cada Ídolo.
   // 'ido' (Umar Sadiq) está congelado: la rareza máxima se llama ahora Ídolo y esa carta se queda sin categoría; no sale en ningún sobre.
   // ESPECIALES: de donde sale la carta garantizada del sobre especial (mvp, esp o leg) y, además, cualquier jugador de rareza Ídolo. Todas pesan igual.
@@ -36,7 +36,7 @@
     {coins:[75,150],pesos:{Rotación:12,Titular:45,Estrella:33,Crack:9,Ídolo:1}},
     {coins:[100,250],pesos:{Rotación:5,Titular:40,Estrella:40,Crack:13,Ídolo:2},min:'Estrella'}];
   // Lo que se cobra por vender un repetido (siempre queda al menos 1 de cada cromo). Más bajo que el coste esperado del sobre: no se puede "fabricar" monedas.
-  var VENTA={Rotación:10,Titular:25,Estrella:80,Crack:250,Ídolo:1000,Especial:25};
+  var VENTA={Rotación:3,Titular:7,Estrella:24,Crack:75,Ídolo:300,Especial:7};
   function rnd(){if(typeof crypto!=='undefined'&&crypto.getRandomValues){return crypto.getRandomValues(new Uint32Array(1))[0]/4294967296}return Math.random()}
   function pick(pesos,min){var rs=RAREZAS.slice(Math.max(0,RAREZAS.indexOf(min||'Rotación')));var t=0,i;for(i=0;i<rs.length;i++)t+=pesos[rs[i]]||0;var u=rnd()*t;for(i=0;i<rs.length;i++){u-=pesos[rs[i]]||0;if(u<0)return rs[i]}return rs[rs.length-1]}
   // pool: lista de cromos {id,r}. Devuelve los ids de un sobre nuevo.
