@@ -52,7 +52,7 @@ ath-yeray-alvarez;Athletic;ATH;Yeray Álvarez;Defensa;5;1995;España;Titular;Can
 ath-unai-egiluz;Athletic;ATH;Unai Egiluz;Defensa;;2002;España;Rotación;Canterano;0.4;cromos/ath-unai-egiluz.jpg;wikimedia;
 ath-txus-vizcay;Athletic;ATH;Txus Vizcay;Delantero;34;2005;España;Rotación;Promesa;0.2;cromos/ath-txus-vizcay.webp;laliga;
 atm-julian-alvarez;Atlético;ATM;Julián Alvarez;Delantero;19;2000;Argentina;Leyenda;;110.0;cromos/atm-julian-alvarez.webp;laliga;cromos/atm-julian-alvarez.jpg
-atm-ademola-lookman;Atlético;ATM;Ademola Lookman;Delantero;11;1997;Nigeria;Leyenda;;30.0;cromos/atm-ademola-lookman.webp;laliga;cromos/atm-ademola-lookman.jpg
+atm-ademola-lookman;Atlético;ATM;Ademola Lookman;Delantero;11;1997;Nigeria;Crack;;30.0;cromos/atm-ademola-lookman.webp;laliga;cromos/atm-ademola-lookman.jpg
 atm-jan-oblak;Atlético;ATM;Jan Oblak;Portero;13;1993;Eslovenia;Leyenda;;14.0;cromos/atm-jan-oblak.webp;laliga;cromos/atm-jan-oblak.jpg
 atm-pablo-barrios;Atlético;ATM;Pablo Barrios;Centrocampista;8;2003;España;Crack;;70.0;cromos/atm-pablo-barrios.webp;laliga;
 atm-alex-baena;Atlético;ATM;Álex Baena;Delantero;10;2001;España;Crack;;55.0;cromos/atm-alex-baena.webp;laliga;cromos/atm-alex-baena.jpg
@@ -393,7 +393,7 @@ rma-jude-bellingham;Real Madrid;RMA;Jude Bellingham;Centrocampista;5;2003;Inglat
 rma-kylian-mbappe;Real Madrid;RMA;Kylian Mbappé;Delantero;10;1998;Francia;Leyenda;Goleador;200.0;cromos/rma-kylian-mbappe.webp;club;cromos/rma-kylian-mbappe.jpg
 rma-vinicius-junior;Real Madrid;RMA;Vinicius Junior;Delantero;7;2000;Brasil;Leyenda;;110.0;cromos/rma-vinicius-junior.webp;club;cromos/rma-vinicius-junior.jpg
 rma-federico-valverde;Real Madrid;RMA;Federico Valverde;Centrocampista;8;1998;Uruguay;Leyenda;Capitán,Canterano;80.0;cromos/rma-federico-valverde.webp;club;cromos/rma-federico-valverde.jpg
-rma-bernardo-silva;Real Madrid;RMA;Bernardo Silva;Centrocampista;20;1994;Portugal;Leyenda;;18.0;cromos/rma-bernardo-silva.webp;club;cromos/rma-bernardo-silva.jpg
+rma-bernardo-silva;Real Madrid;RMA;Bernardo Silva;Centrocampista;20;1994;Portugal;Crack;;18.0;cromos/rma-bernardo-silva.webp;club;cromos/rma-bernardo-silva.jpg
 rma-thibaut-courtois;Real Madrid;RMA;Thibaut Courtois;Portero;1;1992;Bélgica;Leyenda;Veterano;14.0;cromos/rma-thibaut-courtois.webp;club;cromos/rma-thibaut-courtois.jpg
 rma-arda-guler;Real Madrid;RMA;Arda Güler;Centrocampista;15;2005;Turquía;Crack;Promesa;120.0;cromos/rma-arda-guler.webp;club;cromos/rma-arda-guler.jpg
 rma-yan-diomande;Real Madrid;RMA;Yan Diomande;Delantero;25;2006;Costa de Marfil;Estrella;Promesa;120.0;cromos/rma-yan-diomande.webp;club;cromos/rma-yan-diomande.jpg
@@ -402,7 +402,7 @@ rma-dean-huijsen;Real Madrid;RMA;Dean Huijsen;Defensa;4;2005;España;Crack;Prome
 rma-marc-cucurella;Real Madrid;RMA;Marc Cucurella;Defensa;17;1998;España;Estrella;;60.0;cromos/rma-marc-cucurella.webp;club;cromos/rma-marc-cucurella.jpg
 rma-trent-alexander-arnold;Real Madrid;RMA;Trent Alexander-Arnold;Defensa;12;1998;Inglaterra;Crack;;50.0;cromos/rma-trent-alexander-arnold.webp;club;cromos/rma-trent-alexander-arnold.jpg
 rma-carlos-espi;Real Madrid;RMA;Carlos Espí;Delantero;19;2005;España;Estrella;Promesa;45.0;cromos/rma-carlos-espi.webp;club;
-rma-eduardo-camavinga;Real Madrid;RMA;Eduardo Camavinga;Centrocampista;6;2002;Francia;Crack;;45.0;cromos/rma-eduardo-camavinga.webp;club;cromos/rma-eduardo-camavinga.jpg
+rma-eduardo-camavinga;Real Madrid;RMA;Eduardo Camavinga;Centrocampista;6;2002;Francia;Titular;;45.0;cromos/rma-eduardo-camavinga.webp;club;cromos/rma-eduardo-camavinga.jpg
 rma-ibrahima-konate;Real Madrid;RMA;Ibrahima Konaté;Defensa;16;1999;Francia;Estrella;;45.0;cromos/rma-ibrahima-konate.webp;club;cromos/rma-ibrahima-konate.jpg
 rma-endrick;Real Madrid;RMA;Endrick;Delantero;9;2006;Brasil;Estrella;Promesa;40.0;cromos/rma-endrick.webp;club;cromos/rma-endrick.jpg
 rma-rodrygo;Real Madrid;RMA;Rodrygo;Delantero;11;2001;Brasil;Crack;;40.0;cromos/rma-rodrygo.webp;club;cromos/rma-rodrygo.jpg
