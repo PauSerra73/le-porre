@@ -9,8 +9,8 @@
   var RAREZAS=['Cantera','Titular','Estrella','Crack','Leyenda'];
   // Todo ajustable aquí. pesos = probabilidad relativa de cada rareza para cada cromo del sobre. min = rareza mínima garantizada en 1 cromo.
   var SOBRES={
-    basico:{nombre:'Sobre básico',precio:300,n:5,pesos:{Cantera:50,Titular:30,Estrella:15,Crack:4.5,Leyenda:.5},min:null},
-    elite:{nombre:'Sobre élite',precio:1000,n:5,pesos:{Cantera:20,Titular:40,Estrella:28,Crack:10,Leyenda:2},min:'Estrella'}
+    basico:{nombre:'Sobre básico',precio:300,n:5,pesos:{Cantera:20,Titular:60,Estrella:15,Crack:4.5,Leyenda:.5},min:null},
+    elite:{nombre:'Sobre élite',precio:1000,n:5,pesos:{Cantera:8,Titular:52,Estrella:28,Crack:10,Leyenda:2},min:'Estrella'}
   };
   // Lo que se cobra por vender un repetido (siempre queda al menos 1 de cada cromo). Más bajo que el coste esperado del sobre: no se puede "fabricar" monedas.
   var VENTA={Cantera:10,Titular:25,Estrella:80,Crack:250,Leyenda:1000};
