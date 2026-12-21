@@ -4,7 +4,7 @@ Sin rareza real: todas son r="Especial" y valen lo mismo. Salen 1 por sobre. y =
 Si existe datos/estadios/<código>.webp se usa como foto del estadio (campo f)."""
 import json, re, os
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-RAR = {"RMA":"Leyenda","BAR":"Leyenda","ATM":"Crack","ATH":"Crack","SEV":"Crack","VAL":"Crack","BET":"Estrella","RSO":"Estrella","VIL":"Estrella","CEL":"Estrella",
+RAR = {"RMA":"Ídolo","BAR":"Ídolo","ATM":"Crack","ATH":"Crack","SEV":"Crack","VAL":"Crack","BET":"Estrella","RSO":"Estrella","VIL":"Estrella","CEL":"Estrella",
        "ESP":"Titular","GET":"Titular","OSA":"Titular","RAY":"Titular","ALA":"Titular","DEP":"Titular","ELC":"Rotación","LEV":"Rotación","MGA":"Rotación","RAC":"Rotación"}
 FUND = {"ALA":1921,"ATH":1898,"ATM":1903,"BAR":1899,"BET":1907,"CEL":1923,"DEP":1906,"ELC":1923,"ESP":1900,"GET":1983,"LEV":1909,"MGA":1948,"OSA":1920,"RAC":1913,"RAY":1924,"RMA":1902,"RSO":1909,"SEV":1890,"VAL":1919,"VIL":1923}
 EST = {"ALA":("Mendizorrotza","Vitoria",1924),"ATH":("San Mamés","Bilbao",2013),"ATM":("Metropolitano","Madrid",1994),"BAR":("Camp Nou","Barcelona",1957),
@@ -31,7 +31,7 @@ for r in csv.DictReader(open(os.path.join(RAIZ, "datos", "cromos_equipos.csv"), 
     e = {"id": "ent-" + r["codigo"].lower(), "n": CORTO.get(r["codigo"], r["nombre"]), "eq": T[r["codigo"]], "c": r["codigo"].lower(), "k": "ent", "r": "Especial", "t": [], "col": col(r["codigo"])}
     if os.path.exists(os.path.join(RAIZ, "cromos", r["id"] + ".webp")): e["f"] = "cromos/" + r["id"] + ".webp"
     d.append(e)
-# Cartas de jugador con foto a sangre (k mvp / esp). th = tema de color: mvp granate y negro, oro (Balon de Oro), rosa. m = texto de la barra. Rareza Leyenda (valen como Leyenda).
+# Cartas de jugador con foto a sangre (k mvp / esp). th = tema de color: mvp granate y negro, oro (Balon de Oro), rosa. m = texto de la barra. Rareza Ídolo (valen como Ídolo).
 ESPECIALES = [
     ("mvp-raphinha", "Raphinha", "BAR", "DEL", "11", "mvp", "MVP Ago-Sep", "mvp"),
     ("mvp-mbappe", "Kylian Mbappé", "RMA", "DEL", "10", "mvp", "MVP Octubre", "mvp"),
@@ -41,7 +41,7 @@ ESPECIALES = [
     ("esp-vinicius", "Vinícius Jr", "RMA", "DEL", "7", "esp", "Balón de Playa", "rosa"),
 ]
 for id_, n, c, pos, dor, k, m, th in ESPECIALES:
-    e = {"id": id_, "n": n, "eq": T[c], "c": c.lower(), "pos": pos, "r": "Leyenda", "t": [], "k": k, "m": m, "th": th}
+    e = {"id": id_, "n": n, "eq": T[c], "c": c.lower(), "pos": pos, "r": "Ídolo", "t": [], "k": k, "m": m, "th": th}
     if id_ == "esp-vinicius": e["h"] = 1  # easter egg: oculta en el álbum hasta que se consigue
     if id_ == "ido-sadiq": e["h"] = 1  # colección Ídolos congelada: oculta y fuera de los sobres hasta que exista el sobre ídolo
     if dor: e["d"] = dor

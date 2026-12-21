@@ -41,15 +41,15 @@
 .r-estrella{--bg:linear-gradient(160deg,#ffe58a,#e0a820 60%,#a56d0b);--bd:#fff3b8;--glow:rgba(255,248,200,.7);--acc:#fff0a8;--tx:#2b1b00;--tagbg:#4a2f00;--tagtx:#ffe9a0}
 .r-estrella .pos,.r-estrella .bar{color:#fff}
 .r-crack{--bg:linear-gradient(160deg,#a35cff,#5a1fc4 60%,#2b0b6e);--bd:#d9b8ff;--glow:rgba(210,170,255,.55);--acc:#e6ccff;--tagbg:#1c0846;--tagtx:#e6ccff}
-.r-leyenda{--bg:linear-gradient(160deg,#c9f6ff,#4fd5ff 38%,#1d8fe8 70%,#1250b8);--bd:#e9fdff;--glow:rgba(235,253,255,.85);--acc:#e9fdff;--tx:#fff;--tagbg:#06285e;--tagtx:#bdf1ff}
-.r-leyenda .ci::before{background:
+.r-idolo{--bg:linear-gradient(160deg,#c9f6ff,#4fd5ff 38%,#1d8fe8 70%,#1250b8);--bd:#e9fdff;--glow:rgba(235,253,255,.85);--acc:#e9fdff;--tx:#fff;--tagbg:#06285e;--tagtx:#bdf1ff}
+.r-idolo .ci::before{background:
   radial-gradient(120% 70% at 50% 28%,var(--glow) 0,transparent 65%),
   conic-gradient(from 20deg at 50% 40%,rgba(255,255,255,.28),transparent 12%,rgba(255,255,255,.22) 25%,transparent 37%,rgba(255,255,255,.28) 50%,transparent 62%,rgba(255,255,255,.22) 75%,transparent 87%,rgba(255,255,255,.28))}
-.r-leyenda .ci::after{background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.75) 47%,rgba(255,255,255,.2) 53%,transparent 65%);background-size:260% 100%;background-position:130% 0;animation:diam 3.2s ease-in-out infinite}
+.r-idolo .ci::after{background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.75) 47%,rgba(255,255,255,.2) 53%,transparent 65%);background-size:260% 100%;background-position:130% 0;animation:diam 3.2s ease-in-out infinite}
 @keyframes diam{0%,30%{background-position:130% 0}70%,100%{background-position:-30% 0}}
-.r-leyenda .ci{box-shadow:0 0 0 .8cqw var(--bd) inset,0 0 4cqw rgba(79,213,255,.7)}
-.r-leyenda .nom{text-shadow:0 0 2cqw rgba(120,225,255,.9),0 .6cqw 1cqw rgba(0,0,0,.5)}
-@media (prefers-reduced-motion:reduce){.r-leyenda .ci::after{animation:none}}
+.r-idolo .ci{box-shadow:0 0 0 .8cqw var(--bd) inset,0 0 4cqw rgba(79,213,255,.7)}
+.r-idolo .nom{text-shadow:0 0 2cqw rgba(120,225,255,.9),0 .6cqw 1cqw rgba(0,0,0,.5)}
+@media (prefers-reduced-motion:reduce){.r-idolo .ci::after{animation:none}}
 
 /* MVP del mes (granate y negro), Balón de Oro (oro) y especiales rosa: foto a sangre */
 .cromo .ph.full{inset:2.6cqw;top:2.6cqw;bottom:2.6cqw;align-items:stretch;border-radius:5cqw;overflow:hidden}

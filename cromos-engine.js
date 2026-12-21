@@ -9,38 +9,44 @@
      "u.<z>.<uid>" = [acción, ts, x]   → z responde a la oferta t.x.uid: "ok" (acepta y), "no" (rechaza y) o "x" (cancela x). Al aceptar se comprueba EN ESE MOMENTO que quien da tiene el cromo repetido (≥2); si no, la oferta queda "fallida".
    uid = identificador único del evento. Un evento que no cuadra (vender un cromo que no tiene repetido, sobre que no existe…) se ignora. */
 (function(root){
-  var RAREZAS=['Rotación','Titular','Estrella','Crack','Leyenda'];
+  var RAREZAS=['Rotación','Titular','Estrella','Crack','Ídolo'];
   // Todo ajustable aquí. pesos = probabilidad relativa de cada rareza para cada cromo del sobre. min = rareza mínima garantizada en 1 cromo.
   var SOBRES={
     // n = cartas por sobre: n-1 jugadores (k vacío, con rareza) + 1 carta del combo Entrenador/Estadio/Escudo (COMBO; sin rareza, todas valen lo mismo).
     // Las colecciones de jugadores especiales (k mvp/esp/ido…) no tienen sobre propio: ver ESPJ.
-    basico:{nombre:'Sobre básico',precio:400,n:10,pesos:{Rotación:26,Titular:58,Estrella:12,Crack:3.5,Leyenda:.25},min:null},
-    elite:{nombre:'Sobre élite',precio:1500,n:10,pesos:{Rotación:8,Titular:52,Estrella:28,Crack:10,Leyenda:2},min:'Crack'}
+    basico:{nombre:'Sobre básico',precio:400,n:10,pesos:{Rotación:26,Titular:58,Estrella:12,Crack:3.5,Ídolo:.25},min:null},
+    elite:{nombre:'Sobre élite',precio:1500,n:10,pesos:{Rotación:8,Titular:52,Estrella:28,Crack:10,Ídolo:2},min:'Crack',leg:.005},   // leg = probabilidad por cada carta de jugador de que sea un Histórico (k leg); solo en este sobre
+    // Sobre especial: 10 cartas = 8 jugadores (1 Crack o mejor) + 1 carta de club + 1 carta especial garantizada (mvp, esp o leg, al azar).
+    especial:{nombre:'Sobre especial',precio:2500,n:10,pesos:{Rotación:8,Titular:52,Estrella:28,Crack:10,Ídolo:2},min:'Crack',esp:1}
   };
   // Los sobres de 5 cartas que ya se abrieron antes del cambio siguen valiendo (con su precio de entonces).
   var ANTIGUO={basico:300,elite:1000},COMBO=['esc','est','ent'];
-  // Cartas de jugador de colecciones especiales (MVP del mes, especiales, ídolos…): no tienen sobre propio, entran en la ranura de rareza Leyenda de cualquier sobre y pesan igual que cada Leyenda.
-  // 'ido' (ídolos) está congelado: tendrá un sobre propio que garantiza un ídolo; de momento no sale en ningún sobre.
-  var ESPJ=['mvp','esp'];function esJug(c){return !c.k||c.k==='jug'||ESPJ.indexOf(c.k)>=0}
+  // Cartas de jugador de colecciones especiales (MVP del mes, especiales…): no tienen sobre propio, entran en la ranura de rareza Ídolo de cualquier sobre y pesan igual que cada Ídolo.
+  // 'ido' (Umar Sadiq) está congelado: la rareza máxima se llama ahora Ídolo y esa carta se queda sin categoría; no sale en ningún sobre.
+  // ESPECIALES: de donde sale la carta garantizada del sobre especial (mvp, esp o leg).
+  var ESPJ=['mvp','esp'],ESPECIALES=['mvp','esp','leg'];function esJug(c){return !c.k||c.k==='jug'||ESPJ.indexOf(c.k)>=0}
   // SOBRE DIARIO (gratis, una vez al día). dia = día de la racha (1-7; si faltas un día vuelve al 1). Da monedas (entre min y max) + 3 cromos; cuanto más larga la racha, mejores.
   // El día 7 garantiza 1 cromo Estrella o mejor.
   var DIARIO=[
-    {coins:[20,40],pesos:{Rotación:55,Titular:38,Estrella:6.5,Crack:.5,Leyenda:0}},
-    {coins:[25,50],pesos:{Rotación:50,Titular:40,Estrella:9,Crack:1,Leyenda:0}},
-    {coins:[30,60],pesos:{Rotación:40,Titular:45,Estrella:13,Crack:2,Leyenda:0}},
-    {coins:[40,80],pesos:{Rotación:30,Titular:45,Estrella:20,Crack:4.5,Leyenda:.5}},
-    {coins:[50,100],pesos:{Rotación:20,Titular:45,Estrella:27,Crack:7,Leyenda:1}},
-    {coins:[75,150],pesos:{Rotación:12,Titular:45,Estrella:33,Crack:9,Leyenda:1}},
-    {coins:[100,250],pesos:{Rotación:5,Titular:40,Estrella:40,Crack:13,Leyenda:2},min:'Estrella'}];
+    {coins:[20,40],pesos:{Rotación:55,Titular:38,Estrella:6.5,Crack:.5,Ídolo:0}},
+    {coins:[25,50],pesos:{Rotación:50,Titular:40,Estrella:9,Crack:1,Ídolo:0}},
+    {coins:[30,60],pesos:{Rotación:40,Titular:45,Estrella:13,Crack:2,Ídolo:0}},
+    {coins:[40,80],pesos:{Rotación:30,Titular:45,Estrella:20,Crack:4.5,Ídolo:.5}},
+    {coins:[50,100],pesos:{Rotación:20,Titular:45,Estrella:27,Crack:7,Ídolo:1}},
+    {coins:[75,150],pesos:{Rotación:12,Titular:45,Estrella:33,Crack:9,Ídolo:1}},
+    {coins:[100,250],pesos:{Rotación:5,Titular:40,Estrella:40,Crack:13,Ídolo:2},min:'Estrella'}];
   // Lo que se cobra por vender un repetido (siempre queda al menos 1 de cada cromo). Más bajo que el coste esperado del sobre: no se puede "fabricar" monedas.
-  var VENTA={Rotación:10,Titular:25,Estrella:80,Crack:250,Leyenda:1000,Especial:25};
+  var VENTA={Rotación:10,Titular:25,Estrella:80,Crack:250,Ídolo:1000,Especial:25};
   function rnd(){if(typeof crypto!=='undefined'&&crypto.getRandomValues){return crypto.getRandomValues(new Uint32Array(1))[0]/4294967296}return Math.random()}
   function pick(pesos,min){var rs=RAREZAS.slice(Math.max(0,RAREZAS.indexOf(min||'Rotación')));var t=0,i;for(i=0;i<rs.length;i++)t+=pesos[rs[i]]||0;var u=rnd()*t;for(i=0;i<rs.length;i++){u-=pesos[rs[i]]||0;if(u<0)return rs[i]}return rs[rs.length-1]}
   // pool: lista de cromos {id,r}. Devuelve los ids de un sobre nuevo.
-  function abrirSobre(pool,tipo){var s=SOBRES[tipo];if(!s)return null;var ext=pool.filter(function(c){return COMBO.indexOf(c.k)>=0});pool=pool.filter(esJug);var por={};pool.forEach(function(c){(por[c.r]=por[c.r]||[]).push(c.id)});
-    var nj=ext.length?s.n-1:s.n,out=[],g=s.min?Math.floor(rnd()*nj):-1;
-    for(var i=0;i<nj;i++){var r=pick(s.pesos,i===g?s.min:null);var l=por[r];if(!l||!l.length){l=pool.map(function(c){return c.id})}out.push(l[Math.floor(rnd()*l.length)])}
+  function abrirSobre(pool,tipo){var s=SOBRES[tipo];if(!s)return null;var poolAll=pool,ext=pool.filter(function(c){return COMBO.indexOf(c.k)>=0});pool=pool.filter(esJug);var por={};pool.forEach(function(c){(por[c.r]=por[c.r]||[]).push(c.id)});
+    var esp=s.esp?poolAll.filter(function(c){return ESPECIALES.indexOf(c.k)>=0}):[],legs=s.leg?poolAll.filter(function(c){return c.k==='leg'}):[];
+    var nj=s.n-(ext.length?1:0)-(esp.length?1:0),out=[],g=s.min?Math.floor(rnd()*nj):-1;
+    for(var i=0;i<nj;i++){if(legs.length&&rnd()<s.leg){out.push(legs[Math.floor(rnd()*legs.length)].id);continue}
+      var r=pick(s.pesos,i===g?s.min:null);var l=por[r];if(!l||!l.length){l=pool.map(function(c){return c.id})}out.push(l[Math.floor(rnd()*l.length)])}
     if(ext.length)out.push(ext[Math.floor(rnd()*ext.length)].id);
+    if(esp.length)out.push(esp[Math.floor(rnd()*esp.length)].id);
     return out}
   function abrirDiario(pool,dia){var d=DIARIO[dia-1];if(!d)return null;pool=pool.filter(esJug);var por={};pool.forEach(function(c){(por[c.r]=por[c.r]||[]).push(c.id)});
     var out=[],g=d.min?Math.floor(rnd()*3):-1;
