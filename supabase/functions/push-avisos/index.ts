@@ -1,9 +1,11 @@
 // Le Porré · avisos push. Se ejecuta cada 10 minutos (pg_cron) y manda:
 //  · "sobre": a partir de las 12:00 (Madrid), si aún no has abierto el sobre diario de hoy.
 //  · "dia":   la víspera del primer partido pendiente de la jornada (19:00), si te faltan porras.
+//  · "apuesta": cuando un partido con tu apuesta ya tiene resultado: "Has ganado X monedas" / "Has perdido X monedas" (solo partidos de las últimas 24 h).
 //  · "hora":  1 hora antes de ese primer partido, si aún te faltan porras.
 // Cada aviso se manda una sola vez (tabla porra_push_log). ?dry=1&now=2026-12-23T18:30:00Z → solo enseña qué mandaría, sin enviar ni apuntar nada.
 import webpush from "npm:web-push@3.6.7";
+import { netoApuestas } from "./apuestas.ts";
 const SB = Deno.env.get("SUPABASE_URL")!, KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const H = { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" };
 const PAGES = "https://pauserra73.github.io/le-porre/index.html";
@@ -23,6 +25,7 @@ const madParts = (t: Date) => {
   const f = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(t);
   return { day: f.slice(0, 10), hm: f.slice(11, 16), h: +f.slice(11, 13) };
 };
+const EQ: Record<string, string> = { ALA: "Alavés", ATH: "Athletic", ATM: "Atlético", BAR: "Barcelona", BET: "Betis", CEL: "Celta", DEP: "Deportivo", ELC: "Elche", ESP: "Espanyol", GET: "Getafe", LEV: "Levante", MGA: "Málaga", OSA: "Osasuna", RAC: "Racing", RAY: "Rayo", RMA: "Real Madrid", RSO: "Real Sociedad", SEV: "Sevilla", VAL: "Valencia", VIL: "Villarreal" };
 const dayShift = (d: string, n: number) => { const t = new Date(d + "T12:00:00Z"); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
 
 Deno.serve(async (req) => {
@@ -53,8 +56,20 @@ Deno.serve(async (req) => {
     const openOf = (jr: any) => jr.ms.filter((m: any) => !res[`${jr.j}.${m.i}`] && (m.h ? mad(m.d, m.h) > now : m.d >= today.day));
     // jornada "activa": la primera que aún tiene partidos abiertos
     const act = jornadas.find((jr) => openOf(jr).length);
+    const neto = netoApuestas(data.bet, res);
     for (const sub of subs) {
       const pr = sub.prefs || {}, x = sub.player;
+      // 0) apuestas ya repartidas
+      if (pr.apuesta !== false) for (const key in neto) {
+        const [m, px] = key.split("|"); if (+px !== x) continue;
+        const [j, i] = m.split(".").map(Number), mt = jornadas[j - FIRST_FX_J]?.ms.find((q: any) => q.i === i);
+        if (!mt || sent.has(`${x}|apuesta|${m}`)) continue;
+        const kick = mad(mt.d, mt.h || "12:00"); if (now < kick || now.getTime() - kick.getTime() > 24 * 3600000) continue;
+        const r = neto[key], n = Math.abs(r.neto), fmt = (v: number) => v.toLocaleString("es-ES"), partido = `${EQ[mt.home] || mt.home}–${EQ[mt.away] || mt.away}`;
+        if (r.neto > 0) plan.push({ sub, kind: "apuesta", ref: m, title: "¡Apuesta ganada!", body: `${partido}: has ganado ${fmt(n)} monedas.`, url: "?t=apuestas" });
+        else if (r.neto < 0) plan.push({ sub, kind: "apuesta", ref: m, title: "Apuesta perdida", body: `${partido}: has perdido ${fmt(n)} monedas.`, url: "?t=apuestas" });
+        else if (r.devuelto) plan.push({ sub, kind: "apuesta", ref: m, title: "Apuesta devuelta", body: `${partido}: nadie acertó el 1X2, te devolvemos tus monedas.`, url: "?t=apuestas" });
+      }
       // 1) sobre diario
       if (pr.sobre !== false && today.h >= 12 && !cro[`d.${x}.${today.day}`] && !sent.has(`${x}|sobre|${today.day}`))
         plan.push({ sub, kind: "sobre", ref: today.day, title: "Tu sobre diario te espera", body: "Ábrelo hoy para no perder la racha: monedas y 3 cromos gratis.", url: "?t=cromos" });
