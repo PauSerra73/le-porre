@@ -900,7 +900,7 @@ const exportFor=k=>k=='tabla'?tablaText():k=='jornada'?jornadaText(jor):k=='menu
    MONEDAS Y APUESTAS (todo dinero virtual, separado de los puntos del ranking).
    Nada de esto se guarda como "saldo": el saldo se CALCULA siempre a partir de los puntos, los premios y las apuestas,
    así nunca se descuadra entre móviles. S.bet guarda solo las apuestas:
-     "j.i.x.r" = [elección, cantidad]      elección 0 = gana el local (1) · 1 = empate (X) · 2 = gana el visitante (2)
+     "j.i.x.r" = [elección, cantidad, cuota]   elección 0 = gana el local (1) · 1 = empate (X) · 2 = gana el visitante (2). La cuota se guarda al apostar (fija: no depende de lo que apuesten los demás).
      "j.i.x.e" = [goles local, goles visitante, cantidad]   (marcador exacto)
    j = jornada, i = partido, x = jugador (posición en P). */
 // COIN: las reglas en un solo sitio, para cambiarlas fácil.
@@ -921,7 +921,15 @@ function ceHTML(){const eqs=[...new Set(CRBASE.map(p=>p.eq))].sort((a,b)=>a.loca
  +(CRBASE.length?'':'<p class="sub">Cargando cartas…</p>')+`<p class="sub">${l.length} cartas${l.length>sh.length?' · se ven '+sh.length:''}. Los cambios se guardan solos y los ve todo el grupo.</p>`
  +sh.map(p=>`<div class="cerow"><div class="cehd"><b>${p.n}</b><span class="sub">${p.eq} · ${p.pos||({esc:'Escudo',est:'Estadio',ent:'Entrenador'}[p.k])}${p.ov?' · <em>editada</em>':''}</span></div><select data-cer="${p.id}" aria-label="Rareza de ${p.n}">${RCOL.map(r=>`<option ${r==p.r?'selected':''}>${r}</option>`).join('')}</select><div class="cetags">${CE_TAGS.map(t=>`<button data-cet="${p.id}|${t}" aria-pressed="${p.t.includes(t)}">${t}</button>`).join('')}</div>${p.ov?`<button class="cereset" data-cereset="${p.id}">Restablecer a la original</button>`:''}</div>`).join('')
  +(l.length>sh.length?'<button data-cemore="1">Ver más</button>':'')}
-const COIN={start:1000,perPt:10,mvp:200,exactMult:10,min:10};
+const COIN={start:1000,perPt:10,mvp:200,exactMult:10,min:1};
+// CUOTAS FIJAS del 1X2. Cada equipo tiene un NIVEL (tipo Elo, 1500 = equipo medio; ajustado a la clasificación de diciembre de 2026). La cuota de un partido sale solo de los dos niveles
+// (+ ventaja de jugar en casa) y de un margen de la casa; no depende de lo que apueste nadie. Para cambiar el nivel de un equipo basta con tocar esta tabla.
+// OJO: la misma fórmula está copiada en supabase/functions/push-avisos/apuestas.ts solo para apuestas sin cuota guardada (ya no debería haber).
+const NIVEL={BAR:1760,RMA:1700,ATM:1650,BET:1580,SEV:1540,ATH:1540,RSO:1520,VIL:1530,ALA:1500,RAC:1490,ESP:1490,OSA:1480,CEL:1480,DEP:1470,RAY:1470,VAL:1450,GET:1440,LEV:1440,ELC:1430,MGA:1380},CASA=70,MARGEN=.06;
+// cuotas(local,visitante) = [cuota del 1, de la X, del 2], con 2 decimales (mínimo 1,05).
+function cuotas(a,b){const E=1/(1+Math.pow(10,-((NIVEL[a]||1500)-(NIVEL[b]||1500)+CASA)/550)),u=2*E-1,pd=.29*(1-.75*u*u),p=[E-pd/2,pd,1-E-pd/2];
+  return p.map(q=>Math.min(40,Math.max(1.05,Math.round((1-MARGEN)/q*100)/100)))}
+const fx=n=>'×'+n.toFixed(2).replace('.',',');
 // SOBRE DIARIO: una vez al día (hora de Madrid) puedes abrir un sobre gratis con monedas + 3 cromos. Racha de 7 días: cada día seguido es mejor; si faltas un día vuelve al día 1.
 // Se guarda en S.cro como "d.<jugador>.<fecha>" (una clave por día, así dos móviles nunca lo abren dos veces). El reparto está en cromos-engine.js (DIARIO).
 const madridDay=(t=Date.now())=>new Date(t).toLocaleDateString('sv',{timeZone:'Europe/Madrid'});
@@ -937,43 +945,43 @@ const outcome=r=>r[0]>r[1]?0:r[0]==r[1]?1:2;
 // allBets: lista las apuestas válidas de S.bet (ignora cualquier dato raro que llegue del servidor).
 function allBets(){const o=[];for(const k in S.bet){const[j,i,x,t]=k.split('.'),v=S.bet[k];
   if(!Array.isArray(v)||(t!=='r'&&t!=='e')||!J[+j]||!J[+j][+i]||!P[+x])continue;
-  if(t==='r'&&(v.length!=2||![0,1,2].includes(v[0])))continue;
+  if(t==='r'&&(v.length<2||v.length>3||![0,1,2].includes(v[0])))continue;
   if(t==='e'&&v.length!=3)continue;
   const stake=t==='r'?v[1]:v[2];if(!(stake>0))continue;
-  o.push({k,j:+j,i:+i,x:+x,t,v,m:j+'.'+i,stake})}return o}
-// betResult: qué pasó con una apuesta. st = 'pend' (partido sin resultado) · 'win' · 'lose' · 'ref' (nadie acertó el 1X2: se devuelve lo apostado). pay = lo que cobra (0 si pierde).
-//  1X2: todo lo apostado en ese partido forma un BOTE que se reparte entre los que acertaron, en proporción a lo que puso cada uno.
-//  Marcador exacto: si aciertas cobras la cantidad × exactMult.
-function betResult(b,pl){const r=S.res[b.m],stake=b.stake;
+  const q=t==='r'?(v[2]>1?v[2]:cuotas(J[+j][+i][0],J[+j][+i][1])[v[0]]):COIN.exactMult;  // q = cuota de la apuesta
+  o.push({k,j:+j,i:+i,x:+x,t,v,m:j+'.'+i,stake,q})}return o}
+// betResult: qué pasó con una apuesta. st = 'pend' (partido sin resultado) · 'win' · 'lose'. pay = lo que cobra (0 si pierde).
+//  Cuotas fijas: si aciertas cobras la cantidad × la cuota que tenía al apostar (1X2) o × exactMult (marcador exacto). Se redondea hacia abajo.
+function betResult(b){const r=S.res[b.m],stake=b.stake;
   if(!r)return{st:'pend',pay:0,stake};
-  if(b.t==='e'){const w=b.v[0]==r[0]&&b.v[1]==r[1];return{st:w?'win':'lose',pay:w?stake*COIN.exactMult:0,stake}}
-  const o=outcome(r),p=pl[b.m],W=p.s[o];
-  if(W==0)return{st:'ref',pay:stake,stake};
-  return b.v[0]==o?{st:'win',pay:Math.floor(stake*p.tot/W),stake}:{st:'lose',pay:0,stake}}
+  const w=b.t==='e'?b.v[0]==r[0]&&b.v[1]==r[1]:b.v[0]==outcome(r);
+  return{st:w?'win':'lose',pay:w?Math.floor(stake*b.q):0,stake}}
 // econ: calcula todo de una vez. E[x] = cuentas del jugador x (ini, pts, mvp, bet = ganado/perdido en apuestas ya resueltas, lock = apostado en partidos sin jugar, saldo = lo que puede gastar).
-//  pl = botes 1X2 por partido · bets = lista de apuestas · res = resultado de cada apuesta.
-function econ(){const pl={},bets=allBets(),res={};
-  bets.forEach(b=>{if(b.t!=='r')return;const o=pl[b.m]||(pl[b.m]={s:[0,0,0],tot:0});o.s[b.v[0]]+=b.stake;o.tot+=b.stake});
+//  bets = lista de apuestas · res = resultado de cada apuesta.
+function econ(){const bets=allBets(),res={};
   const E=P.map(()=>({ini:COIN.start,pts:0,mvp:0,bet:0,lock:0,saldo:0}));
   J.forEach((_,j)=>{stats(j).forEach(o=>{E[o.x].pts+=o.t*COIN.perPt});const a=awards(j);if(a&&a.done)a.m.forEach(o=>{E[o.x].mvp+=COIN.mvp})});
-  bets.forEach(b=>{const r=res[b.k]=betResult(b,pl);if(r.st=='pend')E[b.x].lock+=r.stake;else E[b.x].bet+=r.pay-r.stake});
+  bets.forEach(b=>{const r=res[b.k]=betResult(b);if(r.st=='pend')E[b.x].lock+=r.stake;else E[b.x].bet+=r.pay-r.stake});
   const C=Cromos.derivar(S.cro,CRP,P.length);
   E.forEach((e,x)=>{e.cro=C.neto[x];e.dia=C.bonus[x];e.trato=C.trato[x];e.saldo=e.ini+e.pts+e.mvp+e.bet-e.lock-e.cro+e.dia+e.trato});
-  return{E,pl,bets,res,C}}
+  return{E,bets,res,C}}
 // Borradores de apuesta (lo que estás eligiendo antes de pulsar Apostar). No se guardan: solo viven mientras la app está abierta.
 const drafts={};let betMsg={};
 // dr(k,t): el borrador del partido k y tipo t (r = 1X2, e = exacto). Si ya apostaste, empieza con tu apuesta.
 function dr(k,t){const id=k+'.'+t;if(!drafts[id]){const c=S.bet[k+'.'+me+'.'+t];
   drafts[id]=t==='r'?{p:c?c[0]:null,s:c?c[1]:50}:{a:c?c[0]:1,b:c?c[1]:0,s:c?c[2]:20}}return drafts[id]}
-// saveBet: guarda tu apuesta si el partido no ha empezado y tienes monedas. Avisa con un mensaje si algo falla.
+// maxStake: lo máximo que puedes poner en esta apuesta = tu saldo + lo que ya tenías puesto en ella.
+const maxStake=(k,t,X)=>{const c=S.bet[k+'.'+me+'.'+t];return Math.max(0,Math.floor(X.E[me].saldo+(c?(t==='r'?c[1]:c[2]):0)))};
+// saveBet: guarda tu apuesta si el partido no ha empezado y tienes monedas. Con cantidad 0 quita la apuesta que tuvieras. Avisa con un mensaje si algo falla.
 function saveBet(k,t){const[j,i]=k.split('.').map(Number),key=k+'.'+me+'.'+t,msg=k+t;
   if(started(j,i)){betMsg[msg]='El partido ya ha empezado: apuestas cerradas.';return}
   const x=dr(k,t);
   if(t==='r'&&x.p==null){betMsg[msg]='Elige primero 1, X o 2.';return}
+  if(!(x.s>0)){if(S.bet[key])delBet(k,t);else betMsg[msg]='Pon una cantidad mayor que 0.';return}
   if(!(x.s>=COIN.min)){betMsg[msg]='La apuesta mínima es '+COIN.min+'.';return}
-  const cur=S.bet[key],curStake=cur?(t==='r'?cur[1]:cur[2]):0,libre=econ().E[me].saldo+curStake;
+  const libre=maxStake(k,t,econ());
   if(x.s>libre){betMsg[msg]='No te llegan las monedas: puedes apostar hasta '+num(libre)+'.';return}
-  const v=t==='r'?[x.p,x.s]:[x.a,x.b,x.s];S.bet[key]=v;touch('set','bet',key,v);betMsg[msg]='Apuesta guardada ✓'}
+  const v=t==='r'?[x.p,x.s,cuotas(J[j][i][0],J[j][i][1])[x.p]]:[x.a,x.b,x.s];S.bet[key]=v;touch('set','bet',key,v);betMsg[msg]='Apuesta guardada ✓'}
 // delBet: quita tu apuesta (solo antes de que empiece el partido); las monedas vuelven al saldo.
 function delBet(k,t){const[j,i]=k.split('.').map(Number),key=k+'.'+me+'.'+t;
   if(started(j,i)){betMsg[k+t]='El partido ya ha empezado: apuestas cerradas.';return}
@@ -981,28 +989,28 @@ function delBet(k,t){const[j,i]=k.split('.').map(Number),key=k+'.'+me+'.'+t;
 // betAction: reparte los toques de los botones de apuestas (data-bp, data-bs, data-bg, data-bsave, data-bdel).
 function betAction(d){betMsg={};if(me===null)return;
   if(d.bp){const[k,p]=d.bp.split('|');dr(k,'r').p=+p}
-  if(d.bs){const[k,t,n]=d.bs.split('|'),x=dr(k,t);x.s=Math.max(COIN.min,x.s+ +n)}
+  if(d.bs){const[k,t,n]=d.bs.split('|'),x=dr(k,t);x.s=Math.max(0,Math.min(maxStake(k,t,econ()),x.s+ +n))}
   if(d.bg){const[k,f,n]=d.bg.split('|'),x=dr(k,'e');x[f]=Math.max(0,Math.min(20,x[f]+ +n))}
   if(d.bsave){const[k,t]=d.bsave.split('|');saveBet(k,t)}
   if(d.bdel){const[k,t]=d.bdel.split('|');delBet(k,t)}}
-// stakeRow: la fila "− 100  − 10  [cantidad]  + 10  + 100".
-const stakeRow=(k,t,s)=>`<div class="stk">${[-100,-10].map(n=>`<button data-bs="${k}|${t}|${n}" aria-label="Restar ${-n} monedas">−${-n}</button>`).join('')}<span class="amt">${coinIcon}${num(s)}</span>${[10,100].map(n=>`<button data-bs="${k}|${t}|${n}" aria-label="Sumar ${n} monedas">+${n}</button>`).join('')}</div>`;
+// stakeRow: la fila "− 100  − 10  [cantidad]  + 10  + 100". Baja hasta 0 y sube hasta tu máximo (mx): los botones que ya no pueden moverse salen desactivados.
+const stakeRow=(k,t,s,mx)=>`<div class="stk">${[-100,-10].map(n=>`<button data-bs="${k}|${t}|${n}" ${s<=0?'disabled':''} aria-label="Restar ${-n} monedas">−${-n}</button>`).join('')}<span class="amt">${coinIcon}${num(s)}</span>${[10,100].map(n=>`<button data-bs="${k}|${t}|${n}" ${s>=mx?'disabled':''} aria-label="Sumar ${n} monedas">+${n}</button>`).join('')}</div>`;
 // saveRow: botones Apostar / Cambiar / Quitar y el mensaje de resultado.
 const saveRow=(k,t,cur)=>`<div class="brow"><button class="bsave" data-bsave="${k}|${t}">${cur?'Cambiar apuesta':'Apostar'}</button>${cur?`<button data-bdel="${k}|${t}">Quitar</button>`:''}</div>${betMsg[k+t]?`<p class="sub bmsg">${betMsg[k+t]}</p>`:''}`;
 // betCard: la tarjeta de apuestas de un partido. Antes de empezar: formulario. Cuando empieza: se ven las apuestas de todos.
-function betCard(j,i,X){const m=J[j][i],k=j+'.'+i,r=S.res[k],closed=started(j,i),p=X.pl[k]||{s:[0,0,0],tot:0};
-  let h=`<div class="card"><div class="meta"><span>${M(j,i).txt}${closed?' · cerrado':''}</span><span>Bote 1X2: ${num(p.tot)}</span></div><div class="row">${shirt(m[0])}<span class="name">${T[m[0]]}</span><span class="score">${r?r[0]+' - '+r[1]:'vs'}</span><span class="name" style="text-align:right">${T[m[1]]}</span>${shirt(m[1])}</div>`;
+function betCard(j,i,X){const m=J[j][i],k=j+'.'+i,r=S.res[k],closed=started(j,i),cq=cuotas(m[0],m[1]);
+  let h=`<div class="card"><div class="meta"><span>${M(j,i).txt}${closed?' · cerrado':''}</span><span>Cuotas fijas</span></div><div class="row">${shirt(m[0])}<span class="name">${T[m[0]]}</span><span class="score">${r?r[0]+' - '+r[1]:'vs'}</span><span class="name" style="text-align:right">${T[m[1]]}</span>${shirt(m[1])}</div>`;
   if(closed){
     const bs=X.bets.filter(b=>b.m===k).sort((a,b)=>a.x-b.x||(a.t<b.t?-1:1));
-    h+=bs.length?'<div class="picks one">'+bs.map(b=>{const q=X.res[b.k],txt=b.t==='r'?['1','X','2'][b.v[0]]:'exacto '+b.v[0]+'-'+b.v[1],net=q.st=='pend'?'…':q.st=='lose'?'−'+num(q.stake):q.st=='ref'?'0':'+'+num(q.pay-q.stake);
-      return `<div class="pick ${q.st=='win'?'hit':''}"><span>${P[b.x]} · ${txt} · ${num(b.stake)}</span><b class="pts">${net}</b></div>`}).join('')+'</div>'+(bs.some(b=>b.t==='r'&&X.res[b.k].st=='ref')?'<p class="sub">Nadie acertó el 1X2: se devuelve lo apostado.</p>':''):'<p class="sub">Nadie apostó en este partido.</p>';
+    h+=bs.length?'<div class="picks one">'+bs.map(b=>{const q=X.res[b.k],txt=(b.t==='r'?['1','X','2'][b.v[0]]:'exacto '+b.v[0]+'-'+b.v[1])+' '+fx(b.q),net=q.st=='pend'?'…':q.st=='lose'?'−'+num(q.stake):q.st=='ref'?'0':'+'+num(q.pay-q.stake);
+      return `<div class="pick ${q.st=='win'?'hit':''}"><span>${P[b.x]} · ${txt} · ${num(b.stake)}</span><b class="pts">${net}</b></div>`}).join('')+'</div>':'<p class="sub">Nadie apostó en este partido.</p>';
   }else if(me===null){h+='<p class="sub">Entra con tu nombre para apostar.</p>'}
   else{
-    const a=dr(k,'r'),e=dr(k,'e'),cr=S.bet[k+'.'+me+'.r'],ce=S.bet[k+'.'+me+'.e'],mu=o=>p.s[o]>0?'×'+(p.tot/p.s[o]).toFixed(2).replace('.',','):'—';
-    h+=`<h3 class="bh">Resultado (1X2)</h3><div class="b3">`+[0,1,2].map(o=>`<button data-bp="${k}|${o}" aria-pressed="${a.p===o}"><b>${['1','X','2'][o]}</b><span>${o==1?'Empate':T[m[o==0?0:1]]}</span><small>${num(p.s[o])} · ${mu(o)}</small></button>`).join('')+'</div>'
-      +stakeRow(k,'r',a.s)+saveRow(k,'r',cr)+(cr?`<p class="sub">Tu apuesta: ${['1','X','2'][cr[0]]} · ${num(cr[1])}</p>`:'')
+    const a=dr(k,'r'),e=dr(k,'e'),cr=S.bet[k+'.'+me+'.r'],ce=S.bet[k+'.'+me+'.e'],mr=maxStake(k,'r',X),me2=maxStake(k,'e',X);a.s=Math.min(a.s,mr);e.s=Math.min(e.s,me2);
+    h+=`<h3 class="bh">Resultado (1X2)</h3><div class="b3">`+[0,1,2].map(o=>`<button data-bp="${k}|${o}" aria-pressed="${a.p===o}"><b>${['1','X','2'][o]}</b><span>${o==1?'Empate':T[m[o==0?0:1]]}</span><small>${fx(cq[o])}</small></button>`).join('')+'</div>'
+      +stakeRow(k,'r',a.s,mr)+(a.p!=null&&a.s>0?`<p class="sub">Si aciertas cobras ${coinIcon}${num(Math.floor(a.s*cq[a.p]))} (${fx(cq[a.p])}).</p>`:'')+saveRow(k,'r',cr)+(cr?`<p class="sub">Tu apuesta: ${['1','X','2'][cr[0]]} · ${num(cr[1])} · ${fx(cr[2]>1?cr[2]:cq[cr[0]])}</p>`:'')
       +`<h3 class="bh">Marcador exacto (paga ×${COIN.exactMult})</h3><div class="exrow"><div class="step"><button data-bg="${k}|a|-1" aria-label="Restar gol local">−</button><span class="num">${e.a}</span><button data-bg="${k}|a|1" aria-label="Sumar gol local">+</button></div><b class="dash">–</b><div class="step"><button data-bg="${k}|b|-1" aria-label="Restar gol visitante">−</button><span class="num">${e.b}</span><button data-bg="${k}|b|1" aria-label="Sumar gol visitante">+</button></div></div>`
-      +stakeRow(k,'e',e.s)+saveRow(k,'e',ce)+(ce?`<p class="sub">Tu apuesta: ${ce[0]}-${ce[1]} · ${num(ce[2])}</p>`:'');
+      +stakeRow(k,'e',e.s,me2)+(e.s>0?`<p class="sub">Si aciertas cobras ${coinIcon}${num(e.s*COIN.exactMult)}.</p>`:'')+saveRow(k,'e',ce)+(ce?`<p class="sub">Tu apuesta: ${ce[0]}-${ce[1]} · ${num(ce[2])}</p>`:'');
   }
   return h+'</div>'}
 /* CROMOS (sobres, colección y venta de repetidos). El motor está en cromos-engine.js y el dibujo en cromo.js.
@@ -1163,7 +1171,7 @@ function pushModal(){
   return `<div class="cmodal" role="dialog" aria-label="Avisos"><button class="cbk" data-pushclose="1" aria-label="Cerrar"></button>
    <div class="card apanel"><h3>Avisos</h3>
    <p class="sub" style="margin:0 0 10px">${on&&!mine?`Este móvil avisa ahora a <b>${P[pushPrefs.player]}</b>. Pulsa para que avise a <b>${P[me]}</b>.`:on?`Este móvil te avisa como <b>${P[me]}</b>.`:'Recibe avisos en este móvil aunque tengas la app cerrada.'}</p>
-   ${row('sobre','Sobre diario','Desde las 12:00 si aún no lo has abierto.')}${row('dia','Porra · la víspera','A las 19:00 del día anterior al primer partido, si te faltan porras.')}${row('hora','Porra · 1 hora antes','Una hora antes del primer partido, si te faltan porras.')}${row('apuesta','Apuestas · resultado','Cuando se reparten las monedas de un partido: lo que has ganado o perdido.')}
+   ${row('sobre','Sobre diario','Desde las 12:00 si aún no lo has abierto.')}${row('dia','Porra · la víspera','A las 19:00 del día anterior al primer partido, si te faltan porras.')}${row('hora','Porra · 1 hora antes','Una hora antes del primer partido, si te faltan porras.')}${row('apuesta','Apuestas · resultado','Cuando se resuelve un partido: lo que has ganado o perdido.')}
    ${pushMsg?`<p class="sub bmsg" style="margin:8px 0">${pushMsg}</p>`:''}
    <div class="act">${mine?`<button data-pushtest="1">Probar aviso</button><button data-pushoff="1" ${pushBusy?'disabled':''}>Desactivar</button>`:`<button class="openb" data-pushon="1" ${pushBusy?'disabled':''}>${on?'Avisar a '+P[me]:'Activar avisos'}</button>`}<button data-pushclose="1">Cerrar</button></div></div></div>`}
 const views={
@@ -1216,7 +1224,7 @@ apuestas(){const X=econ(),me_=me;
  
  const orden=P.map((_,x)=>x).sort((a,b)=>X.E[b].saldo-X.E[a].saldo||a-b);let pos=0;
  h+='<h2>Ranking de monedas</h2><div>'+orden.map((x,n)=>{if(n==0||X.E[x].saldo!=X.E[orden[n-1]].saldo)pos=n+1;const e=X.E[x];return `<div class="rank"><span class="pos">${pos}</span><span class="name">${P[x]}${x===me_?' (tú)':''}<br><small class="sub">En juego ${num(e.lock)}</small></span><span class="total">${num(e.saldo)}</span></div>`}).join('')+'</div>';
- h+=`<p class="sub">Cómo funciona: ganas ${COIN.perPt} monedas por cada punto de la porra y ${COIN.mvp} por ser MVP de la jornada. En el 1X2 todo lo apostado forma un bote que se reparte entre quienes aciertan (si nadie acierta, se devuelve). El marcador exacto paga ×${COIN.exactMult}. Puedes cambiar o quitar tu apuesta hasta que empiece el partido; después se ven las de todos.</p>`;
+ h+=`<p class="sub">Cómo funciona: ganas ${COIN.perPt} monedas por cada punto de la porra y ${COIN.mvp} por ser MVP de la jornada. En el 1X2 las cuotas son fijas: la cuota que ves al apostar es la que cobras si aciertas, no depende de lo que apueste nadie (los favoritos pagan menos). No puedes apostar más monedas de las que tienes. El marcador exacto paga ×${COIN.exactMult}. Puedes cambiar o quitar tu apuesta hasta que empiece el partido; después se ven las de todos.</p>`;
 
  return h},
 // Pestaña ADMIN (solo Pautist): poner resultados y editar la porra de cualquiera.
