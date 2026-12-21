@@ -144,7 +144,7 @@ nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20
 .pk{display:flex;gap:12px;align-items:center}
 .pk .pkimg{flex:none;width:64px;aspect-ratio:3/4;border-radius:10px;display:flex;align-items:center;justify-content:center;font:800 26px var(--d);color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.45),0 2px 6px rgba(0,0,0,.25)}
 .pk .pkimg.b{background:linear-gradient(160deg,#8f9aa5,#4b5560)}
-.pk .pkimg.e{background:linear-gradient(160deg,#4fd5ff,#1250b8)}.pk .pkimg.t{background:linear-gradient(160deg,#ffcf5a,#b8741a)}.secs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}.secs button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;line-height:1.15}.secs button small{font:600 12px var(--b);opacity:.8}.secs button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.pk .pkimg.e{background:linear-gradient(160deg,#4fd5ff,#1250b8)}.pk .pkimg.t{background:linear-gradient(160deg,#ffcf5a,#b8741a)}.secs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:12px 0}.secs button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 1px;line-height:1.15;font-size:12.5px;min-width:0}.secs button small{font:600 12px var(--b);opacity:.8}.secs button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
 .pk h3{margin:0;font:800 22px/1.1 var(--d);text-transform:uppercase}
 .pk p{margin:2px 0 0;font-size:12px;color:var(--muted)}
 .odds{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:10px 0 2px;font-size:11px;text-align:center}
@@ -918,7 +918,7 @@ function ceHTML(){const eqs=[...new Set(CRBASE.map(p=>p.eq))].sort((a,b)=>a.loca
  const l=CR.filter(p=>(!ceQ.eq||p.eq==ceQ.eq)&&(!ceQ.r||p.r==ceQ.r)&&(!q||p.n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(q))),sh=l.slice(0,ceMore);
  return `<div class="cef"><input id="ceq" type="search" placeholder="Buscar jugador" value="${ceQ.q.replace(/"/g,'&quot;')}" aria-label="Buscar jugador"><select id="ceeq" aria-label="Equipo"><option value="">Todos los equipos</option>${eqs.map(e=>`<option ${e==ceQ.eq?'selected':''}>${e}</option>`).join('')}</select><select id="cerf" aria-label="Rareza"><option value="">Todas las rarezas</option>${RCOL.map(r=>`<option ${r==ceQ.r?'selected':''}>${r}</option>`).join('')}</select></div>`
  +(CRBASE.length?'':'<p class="sub">Cargando cartas…</p>')+`<p class="sub">${l.length} cartas${l.length>sh.length?' · se ven '+sh.length:''}. Los cambios se guardan solos y los ve todo el grupo.</p>`
- +sh.map(p=>`<div class="cerow"><div class="cehd"><b>${p.n}</b><span class="sub">${p.eq} · ${p.pos||(p.k=='esc'?'Escudo':'Estadio')}${p.ov?' · <em>editada</em>':''}</span></div><select data-cer="${p.id}" aria-label="Rareza de ${p.n}">${RCOL.map(r=>`<option ${r==p.r?'selected':''}>${r}</option>`).join('')}</select><div class="cetags">${CE_TAGS.map(t=>`<button data-cet="${p.id}|${t}" aria-pressed="${p.t.includes(t)}">${t}</button>`).join('')}</div>${p.ov?`<button class="cereset" data-cereset="${p.id}">Restablecer a la original</button>`:''}</div>`).join('')
+ +sh.map(p=>`<div class="cerow"><div class="cehd"><b>${p.n}</b><span class="sub">${p.eq} · ${p.pos||({esc:'Escudo',est:'Estadio',ent:'Entrenador'}[p.k])}${p.ov?' · <em>editada</em>':''}</span></div><select data-cer="${p.id}" aria-label="Rareza de ${p.n}">${RCOL.map(r=>`<option ${r==p.r?'selected':''}>${r}</option>`).join('')}</select><div class="cetags">${CE_TAGS.map(t=>`<button data-cet="${p.id}|${t}" aria-pressed="${p.t.includes(t)}">${t}</button>`).join('')}</div>${p.ov?`<button class="cereset" data-cereset="${p.id}">Restablecer a la original</button>`:''}</div>`).join('')
  +(l.length>sh.length?'<button data-cemore="1">Ver más</button>':'')}
 const COIN={start:1000,perPt:10,mvp:200,exactMult:10,min:10};
 // SOBRE DIARIO: una vez al día (hora de Madrid) puedes abrir un sobre gratis con monedas + 3 cromos. Racha de 7 días: cada día seguido es mejor; si faltas un día vuelve al día 1.
@@ -1007,7 +1007,7 @@ function betCard(j,i,X){const m=J[j][i],k=j+'.'+i,r=S.res[k],closed=started(j,i)
 /* CROMOS (sobres, colección y venta de repetidos). El motor está en cromos-engine.js y el dibujo en cromo.js.
    Se guardan solo eventos en S.cro (ver cromos-engine.js); el inventario y el gasto se calculan en econ(). */
 const CR_FTAGS=['Fichajazo','Promesa','Veterano','Canterano','Capitán'];
-const CR_SECS=[['jug','Jugadores'],['esc','Escudos'],['est','Estadios']];
+const CR_SECS=[['jug','Jugadores'],['esc','Escudos'],['est','Estadios'],['ent','Entrenadores']];
 let crSub='sobres',crWho=null,crQ={eq:'',r:'',t:'todos',o:'eq',s:'jug'},crOpen=null,crMore=60,lastPack=null,crMsg='',crArm=false;
 const crX=()=>crWho===null?(me===null?0:me):crWho;
 const rcls=r=>r.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -1044,7 +1044,7 @@ function crSobres(){
     <div class="dstreak">${Cromos.DIARIO.map((_,i)=>`<i class="${i+1<di.dia||(!di.listo&&i+1==di.dia)?'on':i+1==di.dia?'now':''}">${i+1}</i>`).join('')}</div>
     <button class="openb" data-crdaily="1" ${di.listo?'':'disabled'}>${di.listo?'Abrir sobre diario':'Vuelve mañana'}</button></div>`}
   h+=Object.entries(Cromos.SOBRES).map(([k,s])=>{const t=Object.values(s.pesos).reduce((a,b)=>a+b,0);
-    return `<div class="card"><div class="pk"><div class="pkimg ${k=='elite'?'e':'b'}">${s.n}</div><div><h3>${s.nombre}</h3><p>${s.n} cartas: ${s.n-1} jugadores + 1 escudo o estadio${s.min?' · al menos 1 '+s.min+' o mejor':''}</p></div></div>
+    return `<div class="card"><div class="pk"><div class="pkimg ${k=='elite'?'e':'b'}">${s.n}</div><div><h3>${s.nombre}</h3><p>${s.n} cartas: ${s.n-1} jugadores + 1 escudo, estadio o entrenador${s.min?' · al menos 1 '+s.min+' o mejor':''}</p></div></div>
     <div class="odds">${RCOL.map(r=>`<span class="o-${rcls(r)}">${(s.pesos[r]/t*100).toFixed(s.pesos[r]/t<.05?1:0).replace('.',',')}%<small>${r}</small></span>`).join('')}</div>
     <button class="openb" data-crpack="${k}" ${me===null||saldo<s.precio?'disabled':''}>Abrir · ${coinIcon}${num(s.precio)}</button></div>`}).join('');
   if(me===null)h+='<p class="sub">Entra con tu nombre (arriba) para abrir sobres.</p>';
