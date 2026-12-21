@@ -1228,8 +1228,9 @@ if(d.tsub){tsub=d.tsub;render();scrollTo(0,0);return}
  persist();render();const f=d.s&&document.querySelector(`[data-s="${d.s}"]`);if(f)f.focus({preventScroll:true})});
 document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.pref){pushPref(e.target.dataset.pref)}});
 // Desplegables (jugador en Admin y jornada): al cambiar, se actualiza y se repinta.
-if(e.target.id=='who'){who=+e.target.value;render()}if(e.target.id=='jsel'){jor=+e.target.value;render()}if(e.target.id=='creq'){crQ.eq=e.target.value;crMore=60;render()}if(e.target.id=='crr'){crQ.r=e.target.value;crMore=60;render()}if(e.target.id=='cro'){crQ.o=e.target.value;crMore=60;render()}if(e.target.id=='crwho'){crWho=+e.target.value;crMore=60;render()}});
->>>>>>> origin/main
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.cer){const c=CRB[t.dataset.cer];if(c)ceSave(c.id,t.value,c.t);return}if(t.id=='ceq'){ceQ.q=t.value;ceMore=40;render();return}if(t.id=='ceeq'){ceQ.eq=t.value;ceMore=40;render();return}if(t.id=='cerf'){ceQ.r=t.value;ceMore=40;render();return}
+if(e.target.id=='who'){who=+e.target.value;render()}if(e.target.id=='jsel'){jor=+e.target.value;render()}if(e.target.id=='crt'){crQ.t=e.target.value;crMore=60;render()}if(e.target.id=='creq'){crQ.eq=e.target.value;crMore=60;render()}if(e.target.id=='crr'){crQ.r=e.target.value;crMore=60;render()}if(e.target.id=='cro'){crQ.o=e.target.value;crMore=60;render()}if(e.target.id=='crwho'){crWho=+e.target.value;crMore=60;render()}});
+// ARRANQUE: pinta la pantalla, envía lo que hubiera quedado pendiente y descarga lo último del servidor.
 // Los cromos (datos/cromos.json) se cargan antes del primer pintado (máximo 3 s) para que el saldo cuente bien los sobres ya abiertos.
 let crSyncMsg='';
 // Admin → "Sincronizar cartas": vuelve a descargar datos/cromos.json saltándose la copia guardada y repinta (rarezas, nombres, fotos).
