@@ -7,7 +7,7 @@ for(const tipo of ['basico','elite']){const cnt={};let val=0,N=20000;for(let i=0
  console.log(tipo,'precio',C.SOBRES[tipo].precio,'valor venta medio/sobre',(val/N).toFixed(0),Object.fromEntries(Object.entries(cnt).map(([k,v])=>[k,(v/N/5*100).toFixed(1)+'%'])));
  t(val/N<C.SOBRES[tipo].precio,'EV venta < precio '+tipo)}
 // elite garantiza Estrella+
-let g=0;for(let i=0;i<5000;i++){if(C.abrirSobre(pool,'elite').some(id=>['Estrella','Crack','Leyenda'].includes(rar[id])))g++}t(g==5000,'garantia elite '+g);
+let g=0;for(let i=0;i<5000;i++){if(C.abrirSobre(pool,'elite').some(id=>['Estrella','Crack','Ídolo'].includes(rar[id])))g++}t(g==5000,'garantia elite '+g);
 // 2) derivar
 const a=pool[0].id,b=pool[1].id;const cro={};cro['p.0.u1']=['basico',[a,a,a,b,b],1000];cro['s.0.u2']=[a,5,2000];cro['s.0.u3']=[a,1,3000];cro['s.1.u4']=[a,1,1];cro['p.9.x']=['basico',[a,a,a,a,a],1];cro['p.1.q']=['nada',[a],1];cro['s.0.z']=[b,1,4000];
 const d=C.derivar(cro,pool,8);console.log(JSON.stringify({inv:d.inv[0],gasto:d.gasto[0],ventas:d.ventas[0],g1:d.gasto[1]}));
@@ -15,7 +15,7 @@ t(d.inv[0][a]==1&&d.inv[0][b]==1,'inventario tras ventas');t(d.gasto[0]==300,'ga
 t(d.sobres[1]==0&&d.gasto[1]==0,'ignora venta sin cromo / sobre inválido / jugador fuera');
 
 // 3) sobre diario: valor esperado por día, racha creciente, garantía del día 7 y derivar
-{let prev=0;for(let dia=1;dia<=7;dia++){let val=0,N=8000,c=0;for(let i=0;i<N;i++){const s=C.abrirDiario(pool,dia);t(s.ids.length==3&&s.coins>=C.DIARIO[dia-1].coins[0]&&s.coins<=C.DIARIO[dia-1].coins[1],'diario forma');c+=s.coins;s.ids.forEach(id=>val+=C.VENTA[rar[id]]);if(dia==7)t(s.ids.some(id=>['Estrella','Crack','Leyenda'].includes(rar[id])),'garantia dia 7')}
+{let prev=0;for(let dia=1;dia<=7;dia++){let val=0,N=8000,c=0;for(let i=0;i<N;i++){const s=C.abrirDiario(pool,dia);t(s.ids.length==3&&s.coins>=C.DIARIO[dia-1].coins[0]&&s.coins<=C.DIARIO[dia-1].coins[1],'diario forma');c+=s.coins;s.ids.forEach(id=>val+=C.VENTA[rar[id]]);if(dia==7)t(s.ids.some(id=>['Estrella','Crack','Ídolo'].includes(rar[id])),'garantia dia 7')}
  const ev=(val+c)/N;console.log('diario dia',dia,'valor medio',ev.toFixed(0));t(ev>prev,'mejora con los dias '+dia);prev=ev}}
 {const cro2={};cro2['d.0.2026-12-21']=[2,30,[a,b,a],5];cro2['d.0.2026-12-22']=[1,999,[a,b,a],6];cro2['d.1.2026-12-21']=[9,30,[a,b,a],7];cro2['d.2.hoy']=[1,30,[a,b,a],8];cro2['d.3.2026-12-21']=[1,30,[a,'noexiste',a],9];
  const d2=C.derivar(cro2,pool,8);t(d2.bonus[0]==30&&d2.inv[0][a]==2&&d2.inv[0][b]==1,'diario valido suma monedas y cromos');t(d2.bonus[1]==0&&d2.bonus[2]==0&&d2.bonus[3]==0,'diario invalido ignorado');t(d2.neto[0]==0,'diario no cuenta como gasto')}
@@ -48,7 +48,7 @@ t(d.sobres[1]==0&&d.gasto[1]==0,'ignora venta sin cromo / sobre inválido / juga
  t(pool2.filter(c=>c.k=='esc').length==20&&pool2.filter(c=>c.k=='est').length==20&&pool2.filter(c=>c.k=='ent').length==20&&pool2.filter(c=>['esc','est','ent'].includes(c.k)).every(c=>c.r=='Especial'),'20 escudos y 20 estadios, todos Especial');
  for(const tipo of ['basico','elite']){let val=0,N=20000,mal=0;for(let i=0;i<N;i++){const s=C.abrirSobre(pool2,tipo);if(s.length!=10||s.filter(id=>['esc','est','ent'].includes(kOf[id])).length!=1||!['esc','est','ent'].includes(kOf[s[9]]))mal++;s.forEach(id=>val+=C.VENTA[r2[id]])}
   console.log(tipo,'precio',C.SOBRES[tipo].precio,'valor venta medio/sobre',(val/N).toFixed(0));t(mal==0,'composición 9+1 '+tipo);t(val/N<C.SOBRES[tipo].precio,'EV venta < precio '+tipo)}
- let g=0;for(let i=0;i<4000;i++){if(C.abrirSobre(pool2,'elite').some(id=>['Crack','Leyenda'].includes(r2[id])))g++}t(g==4000,'élite garantiza Crack+ '+g);
+ let g=0;for(let i=0;i<4000;i++){if(C.abrirSobre(pool2,'elite').some(id=>['Crack','Ídolo'].includes(r2[id])))g++}t(g==4000,'élite garantiza Crack+ '+g);
  let bad2=0;for(let i=0;i<3000;i++){const d=C.abrirDiario(pool2,7);if(d.ids.length!=3||d.ids.some(id=>['esc','est','ent'].includes(kOf[id])))bad2++}t(bad2==0,'el diario no da cartas de club (solo jugadores y especiales de jugador)');
  // especiales: todos los que existen pueden salir (uniforme)
  const vistos=new Set();for(let i=0;i<8000;i++)C.abrirSobre(pool2,'basico').forEach(id=>{if(['esc','est','ent'].includes(kOf[id]))vistos.add(id)});t(vistos.size==60,'salen los 60 del combo (escudos, estadios, entrenadores) '+vistos.size);
@@ -57,17 +57,27 @@ t(d.sobres[1]==0&&d.gasto[1]==0,'ignora venta sin cromo / sobre inválido / juga
  const dd=C.derivar(cr,pool2,8);t(dd.gasto[0]==400+300&&dd.sobres[0]==2,'gasto sobres nuevo+antiguo '+dd.gasto[0]);
  t(C.VENTA.Especial==25,'valor especial');
  // otras colecciones de jugadores (k propio, p. ej. mitos) no salen en los sobres normales
- const pool3=pool2.concat([{id:'mit-x',r:'Leyenda',k:'mit'}]);let leak=0;for(let i=0;i<3000;i++)if(C.abrirSobre(pool3,'elite').includes('mit-x'))leak++;t(leak==0,'otras colecciones no salen en sobres normales')}
-// 6) cartas de jugador especiales (mvp/esp): sin sobre propio; entran en la ranura Leyenda de cualquier sobre con el mismo peso que cada Leyenda. Ídolos (ido) congelado: no sale. h = oculta hasta conseguirla
+ const pool3=pool2.concat([{id:'mit-x',r:'Ídolo',k:'mit'}]);let leak=0;for(let i=0;i<3000;i++)if(C.abrirSobre(pool3,'elite').includes('mit-x'))leak++;t(leak==0,'otras colecciones no salen en sobres normales')}
+// 6) cartas de jugador especiales (mvp/esp): sin sobre propio; entran en la ranura Ídolo de cualquier sobre con el mismo peso que cada Ídolo. Ídolos (ido) congelado: no sale. h = oculta hasta conseguirla
 {const D2=require('./datos/cromos.json'),pool2=D2.map(p=>({id:p.id,r:p.r,k:p.k||'jug'})),kOf=Object.fromEntries(pool2.map(c=>[c.id,c.k]));
- const DROP=['mvp','esp'],esp=pool2.filter(c=>DROP.includes(c.k));t(esp.length==5&&esp.every(c=>c.r=='Leyenda'),'5 cartas especiales que caen, todas Leyenda');
- t(!C.SOBRES.especial,'no hay sobre propio');t(D2.filter(c=>c.h).map(c=>c.id).sort().join()=='esp-vinicius,ido-sadiq','Vinícius (easter egg) y Sadiq (congelado) ocultos');
+ const DROP=['mvp','esp'],esp=pool2.filter(c=>DROP.includes(c.k));t(esp.length==11&&esp.every(c=>c.r=='Ídolo'),'11 cartas especiales que caen, todas Ídolo');
+ t(D2.filter(c=>c.h).map(c=>c.id).sort().join()=='esp-vinicius,ido-sadiq','Vinícius (easter egg) y Sadiq (congelado) ocultos');
  t(C.SOBRES.elite.min=='Crack','élite garantiza Crack');
- const ley=pool2.filter(c=>c.r=='Leyenda'&&(c.k=='jug'||DROP.includes(c.k))).length;
+ const ley=pool2.filter(c=>c.r=='Ídolo'&&(c.k=='jug'||DROP.includes(c.k))).length;
  const cnt={};for(let i=0;i<60000;i++){C.abrirSobre(pool2,'elite').forEach(id=>{cnt[id]=(cnt[id]||0)+1})}
- const rl=Object.entries(cnt).filter(([id])=>pool2.some(c=>c.id==id&&c.r=='Leyenda'&&(c.k=='jug'||DROP.includes(c.k)))).map(([,n])=>n);
- const mean=rl.reduce((a,b)=>a+b,0)/rl.length;t(rl.length==ley&&rl.every(n=>Math.abs(n-mean)<mean*.25),'misma frecuencia en las '+ley+' Leyendas (media '+mean.toFixed(0)+', min '+Math.min(...rl)+', max '+Math.max(...rl)+')');
- const vistos=new Set(),idol=new Set();for(let i=0;i<20000;i++)['basico','elite'].forEach(tp=>C.abrirSobre(pool2,tp).forEach(id=>{if(DROP.includes(kOf[id]))vistos.add(id);if(kOf[id]=='ido')idol.add(id)}));t(vistos.size==5,'salen las 5 en los sobres normales '+vistos.size);t(idol.size==0,'los ídolos no salen (congelado)');
+ const rl=Object.entries(cnt).filter(([id])=>pool2.some(c=>c.id==id&&c.r=='Ídolo'&&(c.k=='jug'||DROP.includes(c.k)))).map(([,n])=>n);
+ const mean=rl.reduce((a,b)=>a+b,0)/rl.length;t(rl.length==ley&&rl.every(n=>Math.abs(n-mean)<mean*.25),'misma frecuencia en las '+ley+' Ídolos (media '+mean.toFixed(0)+', min '+Math.min(...rl)+', max '+Math.max(...rl)+')');
+ const vistos=new Set(),idol=new Set();for(let i=0;i<20000;i++)['basico','elite'].forEach(tp=>C.abrirSobre(pool2,tp).forEach(id=>{if(DROP.includes(kOf[id]))vistos.add(id);if(kOf[id]=='ido')idol.add(id)}));t(vistos.size==11,'salen las 11 en los sobres normales '+vistos.size);t(idol.size==0,'los ídolos no salen (congelado)');
  const dv=new Set();for(let i=0;i<20000;i++)C.abrirDiario(pool2,7).ids.forEach(id=>{if(DROP.includes(kOf[id]))dv.add(id)});t(dv.size>0,'también pueden salir en el diario');
  let bad=0;for(let i=0;i<3000;i++){const s=C.abrirSobre(pool2,'basico');if(s.length!=10||s.filter(id=>['esc','est','ent'].includes(kOf[id])).length!=1)bad++}t(bad==0,'sobre básico sigue siendo 9 jugadores + 1 club')}
+// 7) sobre especial (2500): 10 cartas = 8 jugadores (1 Crack+) + 1 club + 1 especial garantizada; Históricos (k leg): solo en élite (0,5% por carta de jugador) y como especial garantizada, nunca en básico ni diario
+{const D2=require('./datos/cromos.json'),base=D2.map(p=>({id:p.id,r:p.r,k:p.k||'jug'})),leg=[];for(let i=0;i<22;i++)leg.push({id:'leg-'+i,r:'Ídolo',k:'leg'});
+ const pool=base.concat(leg),kOf=Object.fromEntries(pool.map(c=>[c.id,c.k])),rOf=Object.fromEntries(pool.map(c=>[c.id,c.r]));
+ const S=C.SOBRES.especial,CLUB=['esc','est','ent'],SPEC=['mvp','esp','leg'];t(S&&S.precio==2500&&S.n==10,'sobre especial 2500 monedas, 10 cartas');
+ let mal=0,val=0,N=20000,seenLeg=0,spc=0,idl=0;for(let i=0;i<N;i++){const s=C.abrirSobre(pool,'especial');const club=s.filter(id=>CLUB.includes(kOf[id])).length,sp=s.filter(id=>SPEC.includes(kOf[id])).length,jug=s.filter(id=>kOf[id]=='jug'||['mvp','esp','ido'].includes(kOf[id]));
+  const crack=s.some(id=>!CLUB.includes(kOf[id])&&['Crack','Ídolo'].includes(rOf[id]));const last=s[9],lastOk=SPEC.includes(kOf[last])||(kOf[last]=='jug'&&rOf[last]=='Ídolo');if(s.length!=10||club!=1||!crack||!lastOk)mal++;if(SPEC.includes(kOf[last]))spc++;else idl++;if(s.some(id=>kOf[id]=='leg'))seenLeg++;s.forEach(id=>val+=C.VENTA[rOf[id]])}
+ t(mal==0,'composición del especial: 1 club, última = especial o Ídolo, ≥1 Crack+ ('+mal+' mal)');t(spc>0&&idl>0,'la garantizada puede ser especial ('+spc+') o jugador Ídolo ('+idl+')');console.log('especial precio 2500 valor venta medio',(val/N).toFixed(0));t(val/N<2500,'EV venta < precio en el especial');t(seenLeg>0,'los históricos pueden salir como especial garantizada');
+ // históricos en élite: 9 cartas de jugador × 0,5% ≈ 4,4% de los sobres; nunca en básico ni diario
+ let e=0,b=0,d=0;for(let i=0;i<40000;i++){if(C.abrirSobre(pool,'elite').some(id=>kOf[id]=='leg'))e++;if(C.abrirSobre(pool,'basico').some(id=>kOf[id]=='leg'))b++;if(C.abrirDiario(pool,7).ids.some(id=>kOf[id]=='leg'))d++}
+ t(b==0&&d==0,'históricos no salen en básico ni diario');const pe=e/40000;t(pe>.03&&pe<.06,'históricos en élite ~4,4% de sobres: '+(pe*100).toFixed(2)+'%')}
 console.log('ok',ok,'bad',bad);
