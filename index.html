@@ -924,10 +924,14 @@ function ceHTML(){const eqs=[...new Set(CRBASE.map(p=>p.eq))].sort((a,b)=>a.loca
 const COIN={start:1000,perPt:10,mvp:200,exactMult:10,min:1};
 // CUOTAS FIJAS del 1X2. Cada equipo tiene un NIVEL (tipo Elo, 1500 = equipo medio; ajustado a la clasificación de diciembre de 2026). La cuota de un partido sale solo de los dos niveles
 // (+ ventaja de jugar en casa) y de un margen de la casa; no depende de lo que apueste nadie. Para cambiar el nivel de un equipo basta con tocar esta tabla.
-// OJO: la misma fórmula está copiada en supabase/functions/push-avisos/apuestas.ts solo para apuestas sin cuota guardada (ya no debería haber).
-const NIVEL={BAR:1760,RMA:1700,ATM:1650,BET:1580,SEV:1540,ATH:1540,RSO:1520,VIL:1530,ALA:1500,RAC:1490,ESP:1490,OSA:1480,CEL:1480,DEP:1470,RAY:1470,VAL:1450,GET:1440,LEV:1440,ELC:1430,MGA:1380},CASA=70,MARGEN=.06;
-// cuotas(local,visitante) = [cuota del 1, de la X, del 2], con 2 decimales (mínimo 1,05).
-function cuotas(a,b){const E=1/(1+Math.pow(10,-((NIVEL[a]||1500)-(NIVEL[b]||1500)+CASA)/550)),u=2*E-1,pd=.29*(1-.75*u*u),p=[E-pd/2,pd,1-E-pd/2];
+// Los niveles se van moviendo con los resultados: la tabla NIVEL vale para la jornada NIV0 (17) y cada partido jugado desde entonces sube/baja el nivel de sus dos equipos (como el Elo), así que las cuotas de una jornada ya tienen en cuenta los resultados de las anteriores.
+// La cuota se guarda en cada apuesta al hacerla, así que el servidor (push-avisos) no necesita calcularla.
+const NIV0=16,KELO=20,NIVEL={BAR:1760,RMA:1700,ATM:1650,BET:1580,SEV:1540,ATH:1540,RSO:1520,VIL:1530,ALA:1500,RAC:1490,ESP:1490,OSA:1480,CEL:1480,DEP:1470,RAY:1470,VAL:1450,GET:1440,LEV:1440,ELC:1430,MGA:1380},CASA=70,MARGEN=.06;
+// niveles(j): nivel de cada equipo ANTES de la jornada j = la tabla NIVEL más lo que han cambiado los resultados de las jornadas NIV0..j-1 (Elo: sube el que supera lo esperado; el goleador de más de 1 gol mueve un 25% más).
+function niveles(j){const n={...NIVEL};for(let jj=NIV0;jj<j;jj++)(J[jj]||[]).forEach((m,i)=>{const r=S.res[jj+'.'+i];if(!r)return;
+  const E=1/(1+Math.pow(10,-((n[m[0]]||1500)-(n[m[1]]||1500)+CASA)/550)),real=r[0]>r[1]?1:r[0]==r[1]?.5:0,d=KELO*(Math.abs(r[0]-r[1])>1?1.25:1)*(real-E);n[m[0]]=(n[m[0]]||1500)+d;n[m[1]]=(n[m[1]]||1500)-d});return n}
+// cuotas(local,visitante,jornada) = [cuota del 1, de la X, del 2], con 2 decimales (entre 1,05 y 40).
+function cuotas(a,b,j){const N=niveles(j==null?NIV0:j),E=1/(1+Math.pow(10,-((N[a]||1500)-(N[b]||1500)+CASA)/550)),u=2*E-1,pd=.29*(1-.75*u*u),p=[E-pd/2,pd,1-E-pd/2];
   return p.map(q=>Math.min(40,Math.max(1.05,Math.round((1-MARGEN)/q*100)/100)))}
 const fx=n=>'×'+n.toFixed(2).replace('.',',');
 // SOBRE DIARIO: una vez al día (hora de Madrid) puedes abrir un sobre gratis con monedas + 3 cromos. Racha de 7 días: cada día seguido es mejor; si faltas un día vuelve al día 1.
@@ -948,7 +952,7 @@ function allBets(){const o=[];for(const k in S.bet){const[j,i,x,t]=k.split('.'),
   if(t==='r'&&(v.length<2||v.length>3||![0,1,2].includes(v[0])))continue;
   if(t==='e'&&v.length!=3)continue;
   const stake=t==='r'?v[1]:v[2];if(!(stake>0))continue;
-  const q=t==='r'?(v[2]>1?v[2]:cuotas(J[+j][+i][0],J[+j][+i][1])[v[0]]):COIN.exactMult;  // q = cuota de la apuesta
+  const q=t==='r'?(v[2]>1?v[2]:cuotas(J[+j][+i][0],J[+j][+i][1],+j)[v[0]]):COIN.exactMult;  // q = cuota de la apuesta
   o.push({k,j:+j,i:+i,x:+x,t,v,m:j+'.'+i,stake,q})}return o}
 // betResult: qué pasó con una apuesta. st = 'pend' (partido sin resultado) · 'win' · 'lose'. pay = lo que cobra (0 si pierde).
 //  Cuotas fijas: si aciertas cobras la cantidad × la cuota que tenía al apostar (1X2) o × exactMult (marcador exacto). Se redondea hacia abajo.
@@ -981,7 +985,7 @@ function saveBet(k,t){const[j,i]=k.split('.').map(Number),key=k+'.'+me+'.'+t,msg
   if(!(x.s>=COIN.min)){betMsg[msg]='La apuesta mínima es '+COIN.min+'.';return}
   const libre=maxStake(k,t,econ());
   if(x.s>libre){betMsg[msg]='No te llegan las monedas: puedes apostar hasta '+num(libre)+'.';return}
-  const v=t==='r'?[x.p,x.s,cuotas(J[j][i][0],J[j][i][1])[x.p]]:[x.a,x.b,x.s];S.bet[key]=v;touch('set','bet',key,v);betMsg[msg]='Apuesta guardada ✓'}
+  const v=t==='r'?[x.p,x.s,cuotas(J[j][i][0],J[j][i][1],j)[x.p]]:[x.a,x.b,x.s];S.bet[key]=v;touch('set','bet',key,v);betMsg[msg]='Apuesta guardada ✓'}
 // delBet: quita tu apuesta (solo antes de que empiece el partido); las monedas vuelven al saldo.
 function delBet(k,t){const[j,i]=k.split('.').map(Number),key=k+'.'+me+'.'+t;
   if(started(j,i)){betMsg[k+t]='El partido ya ha empezado: apuestas cerradas.';return}
@@ -998,7 +1002,7 @@ const stakeRow=(k,t,s,mx)=>`<div class="stk">${[-100,-10].map(n=>`<button data-b
 // saveRow: botones Apostar / Cambiar / Quitar y el mensaje de resultado.
 const saveRow=(k,t,cur)=>`<div class="brow"><button class="bsave" data-bsave="${k}|${t}">${cur?'Cambiar apuesta':'Apostar'}</button>${cur?`<button data-bdel="${k}|${t}">Quitar</button>`:''}</div>${betMsg[k+t]?`<p class="sub bmsg">${betMsg[k+t]}</p>`:''}`;
 // betCard: la tarjeta de apuestas de un partido. Antes de empezar: formulario. Cuando empieza: se ven las apuestas de todos.
-function betCard(j,i,X){const m=J[j][i],k=j+'.'+i,r=S.res[k],closed=started(j,i),cq=cuotas(m[0],m[1]);
+function betCard(j,i,X){const m=J[j][i],k=j+'.'+i,r=S.res[k],closed=started(j,i),cq=cuotas(m[0],m[1],j);
   let h=`<div class="card"><div class="meta"><span>${M(j,i).txt}${closed?' · cerrado':''}</span><span>Cuotas fijas</span></div><div class="row">${shirt(m[0])}<span class="name">${T[m[0]]}</span><span class="score">${r?r[0]+' - '+r[1]:'vs'}</span><span class="name" style="text-align:right">${T[m[1]]}</span>${shirt(m[1])}</div>`;
   if(closed){
     const bs=X.bets.filter(b=>b.m===k).sort((a,b)=>a.x-b.x||(a.t<b.t?-1:1));
