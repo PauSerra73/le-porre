@@ -24,7 +24,7 @@
       +'<div class="ph">'+foto+'</div>'
       +(p.d?'<div class="dor">'+esc_(p.d)+'</div>':'')
       +'<img class="esc" src="'+base+'escudos/'+esc_(p.c)+'.png" alt="'+esc_(p.eq)+'">'
-      +'<div class="bar"><div class="nom">'+esc_(p.n)+'</div><div class="sub"><b>'+esc_(p.m||'Especial')+'</b> · '+esc_(POS[p.pos]||p.pos)+'</div></div>'
+      +'<div class="bar"><div class="nom">'+esc_(p.n)+'</div><div class="sub"><b>'+esc_(p.m||'Especial')+'</b></div></div>'
       +'</div></div>'}
   function especial(p,base,rc){
     var ent=p.k==='ent',esc=p.k==='esc';
