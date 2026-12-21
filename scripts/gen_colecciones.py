@@ -43,6 +43,7 @@ ESPECIALES = [
 for id_, n, c, pos, dor, k, m, th in ESPECIALES:
     e = {"id": id_, "n": n, "eq": T[c], "c": c.lower(), "pos": pos, "r": "Leyenda", "t": [], "k": k, "m": m, "th": th}
     if id_ == "esp-vinicius": e["h"] = 1  # easter egg: oculta en el álbum hasta que se consigue
+    if id_ == "ido-sadiq": e["h"] = 1  # colección Ídolos congelada: oculta y fuera de los sobres hasta que exista el sobre ídolo
     if dor: e["d"] = dor
     if os.path.exists(os.path.join(RAIZ, "cromos", id_ + ".webp")): e["f"] = "cromos/" + id_ + ".webp"
     d.append(e)

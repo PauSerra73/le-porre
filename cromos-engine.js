@@ -15,12 +15,13 @@
     // n = cartas por sobre: n-1 jugadores (k vacío, con rareza) + 1 carta del combo Entrenador/Estadio/Escudo (COMBO; sin rareza, todas valen lo mismo).
     // Las colecciones de jugadores especiales (k mvp/esp/ido…) no tienen sobre propio: ver ESPJ.
     basico:{nombre:'Sobre básico',precio:400,n:10,pesos:{Rotación:26,Titular:58,Estrella:12,Crack:3.5,Leyenda:.25},min:null},
-    elite:{nombre:'Sobre élite',precio:1500,n:10,pesos:{Rotación:8,Titular:52,Estrella:28,Crack:10,Leyenda:2},min:'Estrella'}
+    elite:{nombre:'Sobre élite',precio:1500,n:10,pesos:{Rotación:8,Titular:52,Estrella:28,Crack:10,Leyenda:2},min:'Crack'}
   };
   // Los sobres de 5 cartas que ya se abrieron antes del cambio siguen valiendo (con su precio de entonces).
   var ANTIGUO={basico:300,elite:1000},COMBO=['esc','est','ent'];
   // Cartas de jugador de colecciones especiales (MVP del mes, especiales, ídolos…): no tienen sobre propio, entran en la ranura de rareza Leyenda de cualquier sobre y pesan igual que cada Leyenda.
-  var ESPJ=['mvp','esp','ido'];function esJug(c){return !c.k||c.k==='jug'||ESPJ.indexOf(c.k)>=0}
+  // 'ido' (ídolos) está congelado: tendrá un sobre propio que garantiza un ídolo; de momento no sale en ningún sobre.
+  var ESPJ=['mvp','esp'];function esJug(c){return !c.k||c.k==='jug'||ESPJ.indexOf(c.k)>=0}
   // SOBRE DIARIO (gratis, una vez al día). dia = día de la racha (1-7; si faltas un día vuelve al 1). Da monedas (entre min y max) + 3 cromos; cuanto más larga la racha, mejores.
   // El día 7 garantiza 1 cromo Estrella o mejor.
   var DIARIO=[
