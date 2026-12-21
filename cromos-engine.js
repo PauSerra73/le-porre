@@ -15,7 +15,9 @@
     // n = cartas por sobre: n-1 jugadores (k vacío, con rareza) + 1 carta del combo Entrenador/Estadio/Escudo (COMBO; sin rareza, todas valen lo mismo).
     // Otras colecciones de jugadores (mitos, históricos, jugador del mes…) llevan k propio y tendrán sus sobres aparte: no salen aquí.
     basico:{nombre:'Sobre básico',precio:400,n:10,pesos:{Rotación:26,Titular:58,Estrella:12,Crack:3.5,Leyenda:.25},min:null},
-    elite:{nombre:'Sobre élite',precio:1500,n:10,pesos:{Rotación:8,Titular:52,Estrella:28,Crack:10,Leyenda:2},min:'Estrella'}
+    elite:{nombre:'Sobre élite',precio:1500,n:10,pesos:{Rotación:8,Titular:52,Estrella:28,Crack:10,Leyenda:2},min:'Estrella'},
+    // Sobre temático: 1 carta al azar de las colecciones ks (MVP del mes y especiales). Son Leyenda (se venden como Leyenda) y solo salen aquí.
+    especial:{nombre:'Sobre especial',precio:2000,n:1,ks:['mvp','esp'],pesos:{Leyenda:1},min:null}
   };
   // Los sobres de 5 cartas que ya se abrieron antes del cambio siguen valiendo (con su precio de entonces).
   var ANTIGUO={basico:300,elite:1000},COMBO=['esc','est','ent'];
@@ -34,7 +36,7 @@
   function rnd(){if(typeof crypto!=='undefined'&&crypto.getRandomValues){return crypto.getRandomValues(new Uint32Array(1))[0]/4294967296}return Math.random()}
   function pick(pesos,min){var rs=RAREZAS.slice(Math.max(0,RAREZAS.indexOf(min||'Rotación')));var t=0,i;for(i=0;i<rs.length;i++)t+=pesos[rs[i]]||0;var u=rnd()*t;for(i=0;i<rs.length;i++){u-=pesos[rs[i]]||0;if(u<0)return rs[i]}return rs[rs.length-1]}
   // pool: lista de cromos {id,r}. Devuelve los ids de un sobre nuevo.
-  function abrirSobre(pool,tipo){var s=SOBRES[tipo];if(!s)return null;var ext=pool.filter(function(c){return COMBO.indexOf(c.k)>=0});pool=pool.filter(function(c){return (c.k||'jug')==='jug'});var por={};pool.forEach(function(c){(por[c.r]=por[c.r]||[]).push(c.id)});
+  function abrirSobre(pool,tipo){var s=SOBRES[tipo];if(!s)return null;if(s.ks){var q=pool.filter(function(c){return s.ks.indexOf(c.k)>=0});return q.length?[q[Math.floor(rnd()*q.length)].id]:null}var ext=pool.filter(function(c){return COMBO.indexOf(c.k)>=0});pool=pool.filter(function(c){return (c.k||'jug')==='jug'});var por={};pool.forEach(function(c){(por[c.r]=por[c.r]||[]).push(c.id)});
     var nj=ext.length?s.n-1:s.n,out=[],g=s.min?Math.floor(rnd()*nj):-1;
     for(var i=0;i<nj;i++){var r=pick(s.pesos,i===g?s.min:null);var l=por[r];if(!l||!l.length){l=pool.map(function(c){return c.id})}out.push(l[Math.floor(rnd()*l.length)])}
     if(ext.length)out.push(ext[Math.floor(rnd()*ext.length)].id);
@@ -47,7 +49,7 @@
   // cro: el objeto S.cro. pool: lista de cromos. nJug: nº de jugadores. Devuelve {inv[x]={id:n}, gasto[x], ventas[x], sobres[x]}.
   function derivar(cro,pool,nJug){var rar={};pool.forEach(function(c){rar[c.id]=c.r});
     var ev=[],ofe={};for(var k in (cro||{})){var p=k.split('.'),v=cro[k],x=+p[1];if(!(x>=0&&x<nJug)||!Array.isArray(v))continue;
-      if(p[0]==='p'&&SOBRES[v[0]]&&Array.isArray(v[1])&&(v[1].length===SOBRES[v[0]].n||v[1].length===5)&&v[1].every(function(i){return rar[i]}))ev.push({t:'p',x:x,v:v,ts:+v[2]||0,k:k});
+      if(p[0]==='p'&&SOBRES[v[0]]&&Array.isArray(v[1])&&(v[1].length===SOBRES[v[0]].n||(v[1].length===5&&ANTIGUO[v[0]]))&&v[1].every(function(i){return rar[i]}))ev.push({t:'p',x:x,v:v,ts:+v[2]||0,k:k});
       else if(p[0]==='s'&&rar[v[0]]&&v[1]>0&&v[1]%1===0)ev.push({t:'s',x:x,v:v,ts:+v[2]||0,k:k});
       else if(p[0]==='t'&&p[2]&&(v[0]==='dar'||v[0]==='cambio'||v[0]==='venta')&&v[1]>=0&&v[1]<nJug&&v[1]%1===0&&v[1]!==x&&rar[v[2]]&&(v[0]==='dar'||(v[0]==='cambio'?!!rar[v[3]]:v[3]>=0&&v[3]<=1000000&&v[3]%1===0)))ev.push({t:'t',x:x,v:v,ts:+v[4]||0,k:k,uid:p[2]});
       else if(p[0]==='u'&&p[2]&&(v[0]==='ok'||v[0]==='no'||v[0]==='x')&&v[2]>=0&&v[2]<nJug)ev.push({t:'u',x:x,v:v,ts:+v[1]||0,k:k,uid:p[2]});

@@ -144,7 +144,7 @@ nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20
 .pk{display:flex;gap:12px;align-items:center}
 .pk .pkimg{flex:none;width:64px;aspect-ratio:3/4;border-radius:10px;display:flex;align-items:center;justify-content:center;font:800 26px var(--d);color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.45),0 2px 6px rgba(0,0,0,.25)}
 .pk .pkimg.b{background:linear-gradient(160deg,#8f9aa5,#4b5560)}
-.pk .pkimg.e{background:linear-gradient(160deg,#4fd5ff,#1250b8)}.pk .pkimg.t{background:linear-gradient(160deg,#ffcf5a,#b8741a)}.secs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:12px 0}.secs button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 1px;line-height:1.15;font-size:12.5px;min-width:0}.secs button small{font:600 12px var(--b);opacity:.8}.secs button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.pk .pkimg.e{background:linear-gradient(160deg,#4fd5ff,#1250b8)}.pk .pkimg.s{background:linear-gradient(160deg,#c42a55,#2a0a12)}.pk .pkimg.t{background:linear-gradient(160deg,#ffcf5a,#b8741a)}.secs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:12px 0}.secs button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 1px;line-height:1.15;font-size:12.5px;min-width:0}.secs button small{font:600 12px var(--b);opacity:.8}.secs button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
 .pk h3{margin:0;font:800 22px/1.1 var(--d);text-transform:uppercase}
 .pk p{margin:2px 0 0;font-size:12px;color:var(--muted)}
 .odds{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:10px 0 2px;font-size:11px;text-align:center}
@@ -1007,7 +1007,7 @@ function betCard(j,i,X){const m=J[j][i],k=j+'.'+i,r=S.res[k],closed=started(j,i)
 /* CROMOS (sobres, colección y venta de repetidos). El motor está en cromos-engine.js y el dibujo en cromo.js.
    Se guardan solo eventos en S.cro (ver cromos-engine.js); el inventario y el gasto se calculan en econ(). */
 const CR_FTAGS=['Fichajazo','Promesa','Veterano','Canterano','Capitán'];
-const CR_SECS=[['jug','Jugadores'],['esc','Escudos'],['est','Estadios'],['ent','Entrenadores']];
+const CR_SECS=[['jug','Jugadores'],['esc','Escudos'],['est','Estadios'],['ent','Entrenadores'],['mvp','MVP del mes'],['esp','Especiales']];
 let crSub='sobres',crWho=null,crQ={eq:'',r:'',t:'todos',o:'eq',s:'jug'},crOpen=null,crMore=60,lastPack=null,crMsg='',crArm=false;
 const crX=()=>crWho===null?(me===null?0:me):crWho;
 const rcls=r=>r.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -1016,7 +1016,7 @@ function crOpenPack(tipo){
   if(me===null){crMsg='Entra con tu nombre para abrir sobres.';return}
   const s=Cromos.SOBRES[tipo];if(!s||!CR.length){crMsg='Los cromos aún no han cargado.';return}
   const X=econ();if(X.E[me].saldo<s.precio){crMsg='No te llegan las monedas: este sobre cuesta '+num(s.precio)+'.';return}
-  const seen={...X.C.inv[me]},ids=Cromos.abrirSobre(CRP,tipo),key=Cromos.claveSobre(me,Cromos.uid()),v=[tipo,ids,Date.now()];
+  const seen={...X.C.inv[me]},ids=Cromos.abrirSobre(CRP,tipo);if(!ids){crMsg='Este sobre aún no tiene cartas.';return}const key=Cromos.claveSobre(me,Cromos.uid()),v=[tipo,ids,Date.now()];
   S.cro[key]=v;touch('set','cro',key,v);
   lastPack={tipo,cards:ids.map(id=>{const nuevo=!seen[id];seen[id]=(seen[id]||0)+1;return{id,nuevo}})};crMsg=''}
 function crOpenDaily(){
@@ -1044,8 +1044,8 @@ function crSobres(){
     <div class="dstreak">${Cromos.DIARIO.map((_,i)=>`<i class="${i+1<di.dia||(!di.listo&&i+1==di.dia)?'on':i+1==di.dia?'now':''}">${i+1}</i>`).join('')}</div>
     <button class="openb" data-crdaily="1" ${di.listo?'':'disabled'}>${di.listo?'Abrir sobre diario':'Vuelve mañana'}</button></div>`}
   h+=Object.entries(Cromos.SOBRES).map(([k,s])=>{const t=Object.values(s.pesos).reduce((a,b)=>a+b,0);
-    return `<div class="card"><div class="pk"><div class="pkimg ${k=='elite'?'e':'b'}">${s.n}</div><div><h3>${s.nombre}</h3><p>${s.n} cartas: ${s.n-1} jugadores + 1 escudo, estadio o entrenador${s.min?' · al menos 1 '+s.min+' o mejor':''}</p></div></div>
-    <div class="odds">${RCOL.map(r=>`<span class="o-${rcls(r)}">${(s.pesos[r]/t*100).toFixed(s.pesos[r]/t<.05?1:0).replace('.',',')}%<small>${r}</small></span>`).join('')}</div>
+    return `<div class="card"><div class="pk"><div class="pkimg ${k=='elite'?'e':s.ks?'s':'b'}">${s.n}</div><div><h3>${s.nombre}</h3><p>${s.ks?'1 carta: MVP del mes o carta especial (solo salen aquí)':s.n+' cartas: '+(s.n-1)+' jugadores + 1 escudo, estadio o entrenador'+(s.min?' · al menos 1 '+s.min+' o mejor':'')}</p></div></div>
+    ${s.ks?'':`<div class="odds">${RCOL.map(r=>`<span class="o-${rcls(r)}">${(s.pesos[r]/t*100).toFixed(s.pesos[r]/t<.05?1:0).replace('.',',')}%<small>${r}</small></span>`).join('')}</div>`}
     <button class="openb" data-crpack="${k}" ${me===null||saldo<s.precio?'disabled':''}>Abrir · ${coinIcon}${num(s.precio)}</button></div>`}).join('');
   if(me===null)h+='<p class="sub">Entra con tu nombre (arriba) para abrir sobres.</p>';
   else h+=`<p class="sub">Tu saldo: ${coinIcon}${num(saldo)}. Las monedas son las mismas que las de las apuestas. Puedes vender los repetidos en la pestaña Vender.</p>`;

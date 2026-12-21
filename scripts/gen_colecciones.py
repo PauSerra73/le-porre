@@ -16,7 +16,7 @@ html = open(os.path.join(RAIZ, "index.html"), encoding="utf-8").read()
 K = dict((c, (a, b)) for c, a, b in re.findall(r"(\w{3}):\['(#\w+)','(#\w+)'", html[html.index("const K={"):html.index("const K={")+1500]))
 T = dict(re.findall(r"(\w{3}):'([^']+)'", html[html.index("const T={"):html.index("const T={")+500]))
 col = lambda c: {"VAL":"#e9801c"}.get(c) or (K[c][1] if K[c][0].lower() in ("#fff", "#ffffff") else K[c][0])
-p = os.path.join(RAIZ, "datos", "cromos.json"); d = [c for c in json.load(open(p, encoding="utf-8")) if c.get("k") not in ("esc", "est", "ent")]
+p = os.path.join(RAIZ, "datos", "cromos.json"); d = [c for c in json.load(open(p, encoding="utf-8")) if c.get("k") not in ("esc", "est", "ent", "mvp", "esp")]
 for c in sorted(RAR, key=lambda c: T[c]):
     d.append({"id": f"esc-{c.lower()}", "n": T[c], "eq": T[c], "c": c.lower(), "k": "esc", "r": "Especial", "t": [], "y": FUND[c], "col": col(c)})
 for c in sorted(RAR, key=lambda c: T[c]):
@@ -30,6 +30,20 @@ for r in csv.DictReader(open(os.path.join(RAIZ, "datos", "cromos_equipos.csv"), 
     if r["tipo"] != "Entrenador" or r["detalle"] != "actual": continue
     e = {"id": "ent-" + r["codigo"].lower(), "n": CORTO.get(r["codigo"], r["nombre"]), "eq": T[r["codigo"]], "c": r["codigo"].lower(), "k": "ent", "r": "Especial", "t": [], "col": col(r["codigo"])}
     if os.path.exists(os.path.join(RAIZ, "cromos", r["id"] + ".webp")): e["f"] = "cromos/" + r["id"] + ".webp"
+    d.append(e)
+# Cartas de jugador con foto a sangre (k mvp / esp). th = tema de color: mvp granate y negro, oro (Balon de Oro), rosa. m = texto de la barra. Rareza Leyenda (valen como Leyenda).
+ESPECIALES = [
+    ("mvp-raphinha", "Raphinha", "BAR", "DEL", "11", "mvp", "MVP Ago-Sep", "mvp"),
+    ("mvp-mbappe", "Kylian Mbappé", "RMA", "DEL", "10", "mvp", "MVP Octubre", "mvp"),
+    ("mvp-zabiri", "Yassir Zabiri", "RAC", "DEL", "21", "mvp", "MVP Noviembre", "mvp"),
+    ("esp-rodri", "Rodri", "BAR", "MED", "16", "esp", "Balón de Oro", "oro"),
+    ("esp-sadiq", "Umar Sadiq", "VAL", "DEL", "", "esp", "Ídolo", "rosa"),
+    ("esp-vinicius", "Vinícius Jr", "RMA", "DEL", "7", "esp", "Balón de Playa", "rosa"),
+]
+for id_, n, c, pos, dor, k, m, th in ESPECIALES:
+    e = {"id": id_, "n": n, "eq": T[c], "c": c.lower(), "pos": pos, "r": "Leyenda", "t": [], "k": k, "m": m, "th": th}
+    if dor: e["d"] = dor
+    if os.path.exists(os.path.join(RAIZ, "cromos", id_ + ".webp")): e["f"] = "cromos/" + id_ + ".webp"
     d.append(e)
 json.dump(d, open(p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 print(sum(1 for c in d if c.get("k")=="ent"), "entrenadores,", sum(1 for c in d if c.get("k")=="ent" and c.get("f")), "con foto;", sum(1 for c in d if c.get("k")=="est" and c.get("f")), "estadios con dibujo;", sum(1 for c in d if c.get("k") == "esc"), "escudos;", sum(1 for c in d if c.get("k") == "est"), "estadios")
