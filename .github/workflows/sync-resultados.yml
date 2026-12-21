@@ -1,0 +1,29 @@
+name: Sincronizar resultados
+# Cada 10 minutos por la tarde-noche (hora española aprox.). Si no hay partidos pendientes no llama a la API.
+on:
+  schedule:
+    - cron: "*/10 11-23 * * *"
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: "Solo mostrar lo que guardaría (sin escribir)"
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: sync-resultados
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Sincronizar
+        env:
+          FOOTBALL_DATA_TOKEN: ${{ secrets.FOOTBALL_DATA_TOKEN }}
+        run: python scripts/sync_resultados.py ${{ github.event_name == 'workflow_dispatch' && inputs.dry && '--dry' || '' }}
