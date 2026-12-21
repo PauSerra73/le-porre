@@ -182,7 +182,7 @@ nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20
 .fatal .act{display:flex;gap:8px;margin-top:12px}
 .fatal button{flex:1}
 /* PODIO (oro, plata y bronce) y zona roja en la clasificación. */
-.rank{border-left:4px solid transparent;padding-left:8px}
+.rank{border-left:4px solid transparent;padding-left:8px;padding-right:16px}
 .rank.p1{border-left-color:var(--mvp);background:color-mix(in srgb,var(--mvp) 13%,var(--card))}
 .rank.p1 .pos,.rank.p1 .total{color:var(--mvp)}
 .rank.p2{border-left-color:#9aa5ad;background:color-mix(in srgb,#9aa5ad 13%,var(--card))}
@@ -837,7 +837,7 @@ function stepper(kind,k,v,i,dis){const lab=kind=='res'?'resultado':'predicción'
 // matchCard: la tarjeta de un partido (fecha, escudos, nombres y contadores). Sirve para tu porra y para Admin.
 function matchCard(j,i,kind,x){const m=J[j][i],mk=j+'.'+i,k=kind=='res'?mk:mk+'.'+x,v=S[kind=='res'?'res':'pred'][k],r=S.res[mk],lock=tab=='porra'&&started(j,i);
  let right=kind=='res'?(r?`<button class="link" data-clear="${mk}">Quitar resultado</button>`:'<span>Sin jugar</span>'):r?`<span>Final ${r[0]}-${r[1]} · <b class="pts">+${pts(v,r)}</b></span>`:`<span>${v?'Guardada':'Sin poner'}</span>`;
- return `<div class="card"><div class="meta"><span>${M(j,i).txt}${lock?' · cerrado':''}</span>${right}</div>${[0,1].map(n=>`<div class="row">${shirt(m[n])}<span class="name">${T[m[n]]}</span>${stepper(kind,k,v,n,lock)}</div>`).join('')}${kind=='pred'?edTag(k):''}</div>`}
+ return `<div class="card"><div class="meta"><span>${M(j,i).txt}${lock?' · cerrado':''}</span><span>${right}${kind=='pred'&&tab=='admin'&&S.ed[k]?` <button class="link" data-clearp="${k}">Quitar porra</button>`:''}</span></div>${[0,1].map(n=>`<div class="row">${shirt(m[n])}<span class="name">${T[m[n]]}</span>${stepper(kind,k,v,n,lock)}</div>`).join('')}${kind=='pred'?edTag(k):''}</div>`}
 // rounds: la barra "‹ Jornada 17 ›" para cambiar de jornada.
 const rounds=()=>`<div class="round"><button data-j="-1" aria-label="Jornada anterior" ${jor==0?'disabled':''}>‹</button><select id="jsel" aria-label="Jornada">${J.map((_,j)=>`<option value="${j}" ${j==jor?'selected':''}>${label(j)}</option>`).join('')}</select><button data-j="1" aria-label="Jornada siguiente" ${jor==J.length-1?'disabled':''}>›</button></div>`;
 // head: la cabecera de cada pantalla (título, subtítulo, botón Entrar/tu nombre, Admin y estado de sincronización).
@@ -1189,6 +1189,7 @@ if(d.tsub){tsub=d.tsub;render();scrollTo(0,0);return}
  // Cambios de pantalla: jornada (data-j), modo de Admin (data-m), tabla de Miembros (data-mem) y gráfica (data-evo).
  if(d.j)jor+=+d.j;if(d.m)mode=d.m;if(d.mem!==undefined)mem=+d.mem;if(d.evo)evoMode=d.evo;
  // "Quitar resultado" (Admin): borra el resultado y lo apunta en la cola.
+ if(d.clearp){delete S.pred[d.clearp];delete S.ed[d.clearp];touch('del','pred',d.clearp);touch('del','ed',d.clearp);persist();render();return}
  if(d.clear){delete S.res[d.clear];touch('del','res',d.clear)}
  // Restaurar y Vaciar necesitan dos toques seguidos: cualquier otro botón cancela la confirmación.
  if(b.id!='wipe')wipeArm=false;if(b.id!='reset')resetArm=false;
