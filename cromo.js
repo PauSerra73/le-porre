@@ -6,11 +6,14 @@
     base=base||'';
     var rc='r-'+p.r.toLowerCase();
     var foto=p.f?'<img src="'+base+esc(p.f)+'" alt="" decoding="async">':SIL;
-    var tags=p.t.length?'<div class="tags">'+p.t.map(function(t){return'<span class="tag">'+esc(t)+'</span>'}).join('')+'</div>':'';
+    var cap=p.t.indexOf('Capitán')>=0;
+    var rest=p.t.filter(function(t){return t!=='Capitán'});
+    var tags=rest.length?'<div class="tags">'+rest.map(function(t){return'<span class="tag">'+esc(t)+'</span>'}).join('')+'</div>':'';
+    var band=cap?'<div class="cap" title="Capitán"><span>C</span></div>':'';
     return '<div class="cromo '+rc+'" data-id="'+esc(p.id)+'"><div class="ci">'
       +'<div class="ph">'+foto+'</div>'
       +(p.d?'<div class="dor">'+esc(p.d)+'</div>':'')
-      +'<div class="pos">'+esc(p.pos)+'</div>'
+      +'<div class="pos">'+esc(p.pos)+'</div>'+band
       +'<img class="esc" src="'+base+'escudos/'+esc(p.c)+'.png" alt="'+esc(p.eq)+'">'
       +tags
       +'<div class="bar"><div class="nom">'+esc(p.n)+'</div><div class="sub"><b>'+esc(p.r)+'</b> · '+esc(p.eq)+'</div></div>'
