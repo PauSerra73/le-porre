@@ -98,6 +98,10 @@ nav button[aria-current=page]{color:var(--accent);box-shadow:inset 0 3px var(--a
 nav button.mid{justify-self:center;width:62px;height:62px;min-height:0;margin-top:-22px;border-radius:50%;background:var(--accent);color:var(--on);border:4px solid var(--card);box-shadow:0 3px 10px rgba(0,0,0,.28)}
 nav button.mid[aria-current=page]{color:var(--on);box-shadow:0 3px 10px rgba(0,0,0,.28),0 0 0 3px color-mix(in srgb,var(--accent) 45%,transparent)}
 /* AVISOS DE SINCRONIZACIÓN con el servidor: gris = normal, rojo = hay cambios sin guardar. */
+.crf{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px}.crf select{margin:0;padding:0 4px;font-size:13px;min-width:0;text-overflow:ellipsis}
+.pk .pkimg.d{background:linear-gradient(160deg,#5fd98a,#0f7a3d)}.dstreak{display:flex;gap:6px;margin:0 0 10px}.dstreak i{flex:1;text-align:center;font:700 13px var(--b);font-style:normal;padding:6px 0;border-radius:8px;background:var(--line);color:var(--muted)}.dstreak i.on{background:var(--accent);color:var(--on)}.dstreak i.now{outline:2px solid var(--accent);color:var(--fg)}
+nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20px);width:11px;height:11px;border-radius:50%;background:var(--shame);border:2px solid var(--card)}
+.apanel{position:relative;width:min(92vw,380px)}.apanel h3{margin:0 0 6px}.prow{display:flex;gap:10px;align-items:flex-start;margin:0 0 10px;font:600 15px var(--b)}.prow small{display:block;font-weight:400;color:var(--muted);font-size:13px}.prow input{flex:none;width:22px;height:22px;margin-top:2px;accent-color:var(--accent)}.apanel .act{display:flex;gap:8px;flex-wrap:wrap}.apanel .act button{flex:1}
 .sync{display:block;margin:6px 0 14px;font-size:12px;color:var(--muted)}
 .sync.err{background:var(--shame);color:var(--on);border-radius:8px;padding:8px 10px;font-weight:600;font-size:13px}
 .sync.warn{color:var(--shame);font-weight:600}
@@ -143,7 +147,7 @@ nav button.mid[aria-current=page]{color:var(--on);box-shadow:0 3px 10px rgba(0,0
 .odds{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:10px 0 2px;font-size:11px;text-align:center}
 .odds span{border-radius:6px;padding:4px 0;font-weight:700;color:#fff}
 .odds small{display:block;font-weight:600;opacity:.9}
-.o-cantera{background:#8a5a34}.o-titular{background:#7d8893}.o-estrella{background:#c8921a}.o-crack{background:#7b3fe0}.o-leyenda{background:#1f8bd8}
+.o-rotacion{background:#8a5a34}.o-titular{background:#7d8893}.o-estrella{background:#c8921a}.o-crack{background:#7b3fe0}.o-leyenda{background:#1f8bd8}
 .openb{width:100%;margin-top:10px;background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:800}
 .rev{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .rev .rc{position:relative;margin-bottom:12px;width:calc(33.33% - 6px);animation:pop .5s cubic-bezier(.2,1.3,.4,1) both;animation-delay:calc(var(--i)*.18s)}
@@ -818,6 +822,7 @@ async function pullRemote(){
 // ESTADO DE LA PANTALLA (no se guarda): tab = pestaña activa · jor = jornada que se ve (empieza en la 17) · mode = Porras/Resultados en Admin · who = jugador elegido en Admin · mem = tabla de Miembros que se ve · evoMode = Posición/Puntos · wipeArm/resetArm = "toca otra vez para confirmar".
 /* Pestaña recordada: al recargar se vuelve a la última que se estaba viendo (Admin solo si eres el admin). */
 const TAB_KEY='porra-tab-v1',TSUB_KEY='porra-tsub-v1';let tab0='porra',tsub='clas';try{let s=localStorage.getItem(TAB_KEY);if(s==='miembros'||s==='evolucion'){tsub=s;s='tabla'}else{const t=localStorage.getItem(TSUB_KEY);if(['clas','miembros','evolucion'].includes(t))tsub=t}if(['porra','jornada','tabla','apuestas','cromos'].includes(s)||(s==='admin'&&me===ADMIN_IDX))tab0=s}catch(e){}
+try{const q=new URLSearchParams(location.search).get('t');if(['porra','jornada','tabla','apuestas','cromos'].includes(q)){tab0=q;history.replaceState(null,'',location.pathname)}}catch(e){}
 let tab=tab0,prevTab='porra',jor=L,mode='res',who=0,mem=me===null?0:me,evoMode='pos',wipeArm=false,resetArm=false;
 // PUNTOS. pts(porra, resultado): 5 = marcador exacto · 3 = mismo ganador (o empate) y misma diferencia de goles · 2 = solo acierta ganador o empate · 0 = nada. Quien no ha puesto porra cuenta como 0-0.
 function pts(p,r){if(!r)return 0;if(!p)p=[0,0];if(p[0]==r[0]&&p[1]==r[1])return 5;const a=p[0]-p[1],b=r[0]-r[1];return a==b?3:Math.sign(a)==Math.sign(b)?2:0}
@@ -838,7 +843,7 @@ const rounds=()=>`<div class="round"><button data-j="-1" aria-label="Jornada ant
 // head: la cabecera de cada pantalla (título, subtítulo, botón Entrar/tu nombre, Admin y estado de sincronización).
 // tsegs: las tres subpestañas de Tabla (Clasificación · Miembros · Evolución).
 const tsegs=()=>`<div class="seg3">${[['clas','Clasificación'],['miembros','Miembros'],['evolucion','Evolución']].map(([k,l])=>`<button data-tsub="${k}" aria-pressed="${tsub==k}">${l}</button>`).join('')}</div>`;
-const head=(t,s)=>`<header class="top"><h1>${t}</h1><div style="display:flex;gap:6px;flex:none">${me===null?'':`<button class="adm coinbtn" data-t="apuestas" aria-label="Tus monedas">${coinIcon}${num(econ().E[me].saldo)}</button>`}<button class="adm" id="switch-me">${me===null?'Entrar':P[me]}</button>${me===ADMIN_IDX?`<button class="adm" data-t="admin" aria-label="Admin" title="Admin" ${tab=='admin'?'aria-current="page"':''}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg></button>`:''}</div></header><p class="sub">${s}</p>${syncHtml()}${tab=='tabla'?tsegs():''}`;
+const head=(t,s)=>`<header class="top"><h1>${t}</h1><div style="display:flex;gap:6px;flex:none">${me===null?'':`<button class="adm coinbtn" data-t="apuestas" aria-label="Tus monedas">${coinIcon}${num(econ().E[me].saldo)}</button>`}${me!==null&&PUSH_OK?`<button class="adm" data-bell="1" aria-label="Avisos" title="Avisos"><svg width="16" height="16" viewBox="0 0 24 24" fill="${pushPrefs&&pushPrefs.player===me?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></button>`:''}<button class="adm" id="switch-me">${me===null?'Entrar':P[me]}</button>${me===ADMIN_IDX?`<button class="adm" data-t="admin" aria-label="Admin" title="Admin" ${tab=='admin'?'aria-current="page"':''}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg></button>`:''}</div></header><p class="sub">${s}</p>${syncHtml()}${tab=='tabla'?tsegs():''}`;
 // tbl: construye una tabla de LaLiga (3 puntos por victoria, 1 por empate) a partir de unos marcadores. Desempata por diferencia de goles y goles a favor.
 function tbl(pick){const R={};TT.forEach(c=>R[c]={c,pj:0,gf:0,gc:0,pts:0});let n=0;
  J.forEach((ms,j)=>ms.forEach((m,i)=>{const r=pick(j+'.'+i);if(!r)return;n++;
@@ -893,6 +898,12 @@ const exportFor=k=>k=='tabla'?tablaText():k=='jornada'?jornadaText(jor):exportTe
 //  exactMult = lo que paga el marcador exacto (cantidad × 10) · min = apuesta mínima
 let CR=[],CRP=[],CRB={},booted=false;
 const COIN={start:1000,perPt:10,mvp:200,exactMult:10,min:10};
+// SOBRE DIARIO: una vez al día (hora de Madrid) puedes abrir un sobre gratis con monedas + 3 cromos. Racha de 7 días: cada día seguido es mejor; si faltas un día vuelve al día 1.
+// Se guarda en S.cro como "d.<jugador>.<fecha>" (una clave por día, así dos móviles nunca lo abren dos veces). El reparto está en cromos-engine.js (DIARIO).
+const madridDay=(t=Date.now())=>new Date(t).toLocaleDateString('sv',{timeZone:'Europe/Madrid'});
+const dayShift=(d,n)=>{const t=new Date(d+'T12:00:00Z');t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)};
+// dailyInfo: estado del sobre diario de este jugador: dia (1-7 que le toca), listo (si hoy aún no lo ha abierto) y racha actual.
+function dailyInfo(){if(me===null)return null;const hoy=madridDay();let n=0;while(n<7&&S.cro['d.'+me+'.'+dayShift(hoy,-(n+1))])n++;return{dia:n%7+1,listo:!S.cro['d.'+me+'.'+hoy],racha:n,hoy}}
 // num: número con punto de millar, sin decimales (1.250). coinIcon: la monedita dorada.
 const num=n=>Math.round(n).toLocaleString('es-ES',{useGrouping:'always'});
 const sgn=n=>(n>0?'+':n<0?'−':'')+num(Math.abs(n));
@@ -923,7 +934,7 @@ function econ(){const pl={},bets=allBets(),res={};
   J.forEach((_,j)=>{stats(j).forEach(o=>{E[o.x].pts+=o.t*COIN.perPt});const a=awards(j);if(a&&a.done)a.m.forEach(o=>{E[o.x].mvp+=COIN.mvp})});
   bets.forEach(b=>{const r=res[b.k]=betResult(b,pl);if(r.st=='pend')E[b.x].lock+=r.stake;else E[b.x].bet+=r.pay-r.stake});
   const C=Cromos.derivar(S.cro,CRP,P.length);
-  E.forEach((e,x)=>{e.cro=C.neto[x];e.saldo=e.ini+e.pts+e.mvp+e.bet-e.lock-e.cro});
+  E.forEach((e,x)=>{e.cro=C.neto[x];e.dia=C.bonus[x];e.saldo=e.ini+e.pts+e.mvp+e.bet-e.lock-e.cro+e.dia});
   return{E,pl,bets,res,C}}
 // Borradores de apuesta (lo que estás eligiendo antes de pulsar Apostar). No se guardan: solo viven mientras la app está abierta.
 const drafts={};let betMsg={};
@@ -972,9 +983,10 @@ function betCard(j,i,X){const m=J[j][i],k=j+'.'+i,r=S.res[k],closed=started(j,i)
   return h+'</div>'}
 /* CROMOS (sobres, colección y venta de repetidos). El motor está en cromos-engine.js y el dibujo en cromo.js.
    Se guardan solo eventos en S.cro (ver cromos-engine.js); el inventario y el gasto se calculan en econ(). */
-let crSub='sobres',crWho=null,crQ={eq:'',r:'',t:'todos'},crOpen=null,crMore=60,lastPack=null,crMsg='',crArm=false;
+let crSub='sobres',crWho=null,crQ={eq:'',r:'',t:'todos',o:'eq'},crOpen=null,crMore=60,lastPack=null,crMsg='',crArm=false;
 const crX=()=>crWho===null?(me===null?0:me):crWho;
-const RCOL=['Cantera','Titular','Estrella','Crack','Leyenda'];
+const rcls=r=>r.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const RCOL=['Rotación','Titular','Estrella','Crack','Leyenda'];
 function crOpenPack(tipo){
   if(me===null){crMsg='Entra con tu nombre para abrir sobres.';return}
   const s=Cromos.SOBRES[tipo];if(!s||!CR.length){crMsg='Los cromos aún no han cargado.';return}
@@ -982,6 +994,12 @@ function crOpenPack(tipo){
   const seen={...X.C.inv[me]},ids=Cromos.abrirSobre(CRP,tipo),key=Cromos.claveSobre(me,Cromos.uid()),v=[tipo,ids,Date.now()];
   S.cro[key]=v;touch('set','cro',key,v);
   lastPack={tipo,cards:ids.map(id=>{const nuevo=!seen[id];seen[id]=(seen[id]||0)+1;return{id,nuevo}})};crMsg=''}
+function crOpenDaily(){
+  const di=dailyInfo();if(!di||!di.listo){crMsg=me===null?'Entra con tu nombre para abrir el sobre diario.':'Hoy ya has abierto tu sobre diario.';return}
+  if(!CR.length){crMsg='Los cromos aún no han cargado.';return}
+  const seen={...econ().C.inv[me]},r=Cromos.abrirDiario(CRP,di.dia),key=Cromos.claveDiario(me,di.hoy),v=[di.dia,r.coins,r.ids,Date.now()];
+  S.cro[key]=v;touch('set','cro',key,v);
+  lastPack={tipo:'diario',dia:di.dia,coins:r.coins,cards:r.ids.map(id=>{const nuevo=!seen[id];seen[id]=(seen[id]||0)+1;return{id,nuevo}})};crMsg=''}
 function crSellOne(id,n){
   if(me===null)return;const have=econ().C.inv[me][id]||0,k=Math.min(n,have-1);if(k<=0)return;
   const key=Cromos.claveVenta(me,Cromos.uid()),v=[id,k,Date.now()];S.cro[key]=v;touch('set','cro',key,v)}
@@ -991,13 +1009,18 @@ const crVal=id=>Cromos.VENTA[CRB[id].r];
 const crCromo=(p,own)=>cromoHTML(own?p:{...p,f:null},'',true);
 function crSobres(){
   let h='';
-  if(lastPack){h+=`<div class="card"><div class="meta"><span>${Cromos.SOBRES[lastPack.tipo].nombre}</span><span>${lastPack.cards.filter(c=>c.nuevo).length} nuevos</span></div><div class="rev">`
+  if(lastPack){h+=`<div class="card"><div class="meta"><span>${lastPack.tipo=='diario'?'Sobre diario · día '+lastPack.dia+' · +'+lastPack.coins+' monedas':Cromos.SOBRES[lastPack.tipo].nombre}</span><span>${lastPack.cards.filter(c=>c.nuevo).length} nuevos</span></div><div class="rev">`
     +lastPack.cards.map((c,i)=>`<div class="rc" style="--i:${i}"><span class="nw ${c.nuevo?'':'dup'}">${c.nuevo?'¡Nuevo!':'Repetido'}</span>${cromoHTML(CRB[c.id],'',true)}</div>`).join('')+'</div></div>'}
   if(crMsg)h+=`<p class="sub bmsg" style="color:var(--shame)">${crMsg}</p>`;
-  const saldo=me===null?0:econ().E[me].saldo;
+  const saldo=me===null?0:econ().E[me].saldo,di=dailyInfo();
+  if(di){const D=Cromos.DIARIO[di.dia-1];
+    h+=`<div class="card"><div class="pk"><div class="pkimg d">${di.dia}</div><div><h3>Sobre diario</h3><p>${di.listo?'Gratis · día '+di.dia+' de 7 de tu racha':'Ya abierto hoy. Vuelve mañana para seguir la racha'}</p></div></div>
+    <p class="sub" style="margin:4px 0 8px">3 cromos + entre ${D.coins[0]} y ${D.coins[1]} monedas${D.min?' · al menos 1 '+D.min+' o mejor':''}. Cada día seguido mejora el sobre.</p>
+    <div class="dstreak">${Cromos.DIARIO.map((_,i)=>`<i class="${i+1<di.dia||(!di.listo&&i+1==di.dia)?'on':i+1==di.dia?'now':''}">${i+1}</i>`).join('')}</div>
+    <button class="openb" data-crdaily="1" ${di.listo?'':'disabled'}>${di.listo?'Abrir sobre diario':'Vuelve mañana'}</button></div>`}
   h+=Object.entries(Cromos.SOBRES).map(([k,s])=>{const t=Object.values(s.pesos).reduce((a,b)=>a+b,0);
     return `<div class="card"><div class="pk"><div class="pkimg ${k=='elite'?'e':'b'}">${s.n}</div><div><h3>${s.nombre}</h3><p>${s.n} cromos${s.min?' · al menos 1 '+s.min+' o mejor':''}</p></div></div>
-    <div class="odds">${RCOL.map(r=>`<span class="o-${r.toLowerCase()}">${(s.pesos[r]/t*100).toFixed(s.pesos[r]/t<.05?1:0).replace('.',',')}%<small>${r}</small></span>`).join('')}</div>
+    <div class="odds">${RCOL.map(r=>`<span class="o-${rcls(r)}">${(s.pesos[r]/t*100).toFixed(s.pesos[r]/t<.05?1:0).replace('.',',')}%<small>${r}</small></span>`).join('')}</div>
     <button class="openb" data-crpack="${k}" ${me===null||saldo<s.precio?'disabled':''}>Abrir · ${coinIcon}${num(s.precio)}</button></div>`}).join('');
   if(me===null)h+='<p class="sub">Entra con tu nombre (arriba) para abrir sobres.</p>';
   else h+=`<p class="sub">Tu saldo: ${coinIcon}${num(saldo)}. Las monedas son las mismas que las de las apuestas. Puedes vender los repetidos en la pestaña Vender.</p>`;
@@ -1006,12 +1029,18 @@ function crColeccion(){
   const x=crX(),inv=econ().C.inv[x],own=CR.filter(p=>inv[p.id]).length,tot=CR.length;
   let h=`<label class="sub" for="crwho">Colección de</label><select id="crwho" aria-label="Colección de">${P.map((p,i)=>`<option value="${i}" ${i==x?'selected':''}>${p}${i===me?' (tú)':''}</option>`).join('')}</select>`;
   h+=`<div class="card"><div class="meta"><span>Cromos distintos</span><b>${own} / ${tot}</b></div><div class="cprog"><i style="width:${tot?own/tot*100:0}%"></i></div><div class="rp">`
-    +RCOL.map(r=>{const a=CR.filter(p=>p.r==r),o=a.filter(p=>inv[p.id]).length;return `<span class="o-${r.toLowerCase()}" style="width:10px;height:10px;border-radius:50%;display:inline-block"></span><span>${r}</span><b>${o} / ${a.length}</b>`}).join('')+'</div></div>';
+    +RCOL.map(r=>{const a=CR.filter(p=>p.r==r),o=a.filter(p=>inv[p.id]).length;return `<span class="o-${rcls(r)}" style="width:10px;height:10px;border-radius:50%;display:inline-block"></span><span>${r}</span><b>${o} / ${a.length}</b>`}).join('')+'</div></div>';
   const eqs=[...new Map(CR.map(p=>[p.c,p.eq]))].sort((a,b)=>a[1].localeCompare(b[1]));
+  // Ordenar: si ya filtras por equipo o por rareza, esa opción de orden no tiene sentido y se quita.
+  const ords=[['eq','Por equipo'],['az','A–Z'],['r','Por rareza'],['pos','Por posición']].filter(([k])=>!(k=='eq'&&crQ.eq)&&!(k=='r'&&crQ.r));
+  if(!ords.some(([k])=>k==crQ.o))crQ.o=ords[0][0];
   h+=`<div class="seg3" style="margin:0 0 8px">${[['todos','Todos'],['tengo','Tengo'],['faltan','Faltan']].map(([k,l])=>`<button data-crt="${k}" aria-pressed="${crQ.t==k}">${l}</button>`).join('')}</div>`
-   +`<select id="creq" aria-label="Equipo" style="margin-bottom:8px"><option value="">Todos los equipos</option>${eqs.map(([c,n])=>`<option value="${c}" ${crQ.eq==c?'selected':''}>${n}</option>`).join('')}</select>`
-   +`<select id="crr" aria-label="Rareza"><option value="">Todas las rarezas</option>${RCOL.map(r=>`<option ${crQ.r==r?'selected':''}>${r}</option>`).join('')}</select>`;
+   +`<div class="crf"><select id="creq" aria-label="Equipo"><option value="">Equipos</option>${eqs.map(([c,n])=>`<option value="${c}" ${crQ.eq==c?'selected':''}>${n}</option>`).join('')}</select>`
+   +`<select id="crr" aria-label="Rareza"><option value="">Rarezas</option>${RCOL.map(r=>`<option ${crQ.r==r?'selected':''}>${r}</option>`).join('')}</select>`
+   +`<select id="cro" aria-label="Ordenar">${ords.map(([k,l])=>`<option value="${k}" ${crQ.o==k?'selected':''}>${l}</option>`).join('')}</select></div>`;
   const L=CR.filter(p=>(!crQ.eq||p.c==crQ.eq)&&(!crQ.r||p.r==crQ.r)&&(crQ.t=='todos'||(crQ.t=='tengo')==!!inv[p.id]));
+  const POS=['POR','DEF','MED','DEL'],az=(a,b)=>a.n.localeCompare(b.n);
+  if(crQ.o=='az')L.sort(az);else if(crQ.o=='r')L.sort((a,b)=>RCOL.indexOf(b.r)-RCOL.indexOf(a.r)||az(a,b));else if(crQ.o=='pos')L.sort((a,b)=>POS.indexOf(a.pos)-POS.indexOf(b.pos)||az(a,b));
   h+=`<p class="sub">${L.length} cromo${L.length==1?'':'s'}</p><div class="cgrid">`+L.slice(0,crMore).map(p=>`<button class="cc ${inv[p.id]?'':'falta'}" data-cropen="${p.id}" aria-label="${p.n}">${crCromo(p,inv[p.id])}${inv[p.id]>1?`<i class="cn">×${inv[p.id]}</i>`:''}</button>`).join('')+'</div>';
   if(L.length>crMore)h+=`<button data-crmore="1" style="width:100%;margin-top:12px">Ver más (${L.length-crMore})</button>`;
   return h}
@@ -1030,6 +1059,38 @@ function crModal(){
   return `<div class="cmodal" role="dialog" aria-label="${p.n}"><button class="cbk" data-crclose="1" aria-label="Cerrar"></button><div class="big">${crCromo(p,n)}</div>
    <div class="info">${n?`Tienes ${n}`:'No lo tienes'} · ${p.r}${n>1&&mine?` · repetido vale ${num(crVal(p.id))}`:''}</div>
    <div class="act">${n>1&&mine?`<button data-crsell="${p.id}|1">Vender 1 · +${num(crVal(p.id))}</button>`:''}<button data-crclose="1">Cerrar</button></div></div>`}
+// AVISOS (notificaciones push). El móvil se apunta en Supabase (porra_push) y una función programada (push-avisos, cada 10 min) manda los avisos:
+// sobre diario sin abrir (desde las 12:00) y porra pendiente (la víspera a las 19:00 y 1 hora antes del primer partido). Cada jugador elige cuáles quiere.
+const PUSH_OK='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+let pushSub=null,pushPrefs=null,pushOpen=false,pushMsg='',pushBusy=false;
+async function rpcGet(fn,body){const r=await fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:SB_RPC_H,body:JSON.stringify(body||{})});if(!r.ok)throw new Error(r.status);const t=await r.text();return t?JSON.parse(t):null}
+const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+async function pushInit(){if(!PUSH_OK)return;try{const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;pushSub=await reg.pushManager.getSubscription();
+  if(pushSub){const r=await rpcGet('push_estado',{p_endpoint:pushSub.endpoint});pushPrefs=r&&typeof r=='object'?r:null;if(!pushPrefs){await pushSub.unsubscribe();pushSub=null}}render()}catch(e){}}
+async function pushSave(prefs){const j=pushSub.toJSON();await rpcGet('push_guardar',{p_player:me,p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_prefs:{sobre:prefs.sobre,dia:prefs.dia,hora:prefs.hora}});pushPrefs={...prefs,player:me}}
+async function pushOn(){
+  if(me===null||pushBusy)return;pushBusy=true;pushMsg='';render();
+  try{
+    if(Notification.permission==='denied'){pushMsg='Las notificaciones están bloqueadas para esta web. Actívalas en los ajustes del navegador (candado junto a la dirección).';return}
+    const perm=await Notification.requestPermission();if(perm!=='granted'){pushMsg='No has dado permiso, así que no se pueden mandar avisos.';return}
+    const reg=await navigator.serviceWorker.ready;
+    if(!pushSub){const key=await rpcGet('push_clave');pushSub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)})}
+    await pushSave(pushPrefs||{sobre:true,dia:true,hora:true});pushMsg='Avisos activados en este móvil ✓'}
+  catch(e){pushMsg='No se pudo activar los avisos. Prueba otra vez ('+(e&&e.message||e)+').'}
+  finally{pushBusy=false;render()}}
+async function pushOff(){if(pushBusy)return;pushBusy=true;try{if(pushSub){const ep=pushSub.endpoint;await pushSub.unsubscribe();await rpcGet('push_quitar',{p_endpoint:ep})}pushSub=null;pushPrefs=null;pushMsg='Avisos desactivados en este móvil.'}catch(e){pushMsg='No se pudo desactivar ('+(e&&e.message||e)+').'}finally{pushBusy=false;render()}}
+async function pushPref(k){if(!pushSub||!pushPrefs)return;const n={...pushPrefs,[k]:!pushPrefs[k]};try{await pushSave(n)}catch(e){pushMsg='No se pudo guardar ('+(e&&e.message||e)+').'}render()}
+async function pushTest(){try{const reg=await navigator.serviceWorker.ready;await reg.showNotification('Le Porré',{body:'Así se verán los avisos. ¡Todo bien!',icon:'apple-touch-icon.png',tag:'prueba',data:{url:'./'}});pushMsg='Aviso de prueba enviado ✓'}catch(e){pushMsg='No se pudo mostrar el aviso de prueba.'}render()}
+function pushModal(){
+  if(!pushOpen||me===null)return '';
+  const on=!!(pushSub&&pushPrefs),mine=on&&pushPrefs.player===me,pr=pushPrefs||{};
+  const row=(k,t,d)=>`<label class="prow"><input type="checkbox" data-pref="${k}" ${mine&&pr[k]?'checked':''} ${mine?'':'disabled'}><span><b>${t}</b><small>${d}</small></span></label>`;
+  return `<div class="cmodal" role="dialog" aria-label="Avisos"><button class="cbk" data-pushclose="1" aria-label="Cerrar"></button>
+   <div class="card apanel"><h3>Avisos</h3>
+   <p class="sub" style="margin:0 0 10px">${on&&!mine?`Este móvil avisa ahora a <b>${P[pushPrefs.player]}</b>. Pulsa para que avise a <b>${P[me]}</b>.`:on?`Este móvil te avisa como <b>${P[me]}</b>.`:'Recibe avisos en este móvil aunque tengas la app cerrada.'}</p>
+   ${row('sobre','Sobre diario','Desde las 12:00 si aún no lo has abierto.')}${row('dia','Porra · la víspera','A las 19:00 del día anterior al primer partido, si te faltan porras.')}${row('hora','Porra · 1 hora antes','Una hora antes del primer partido, si te faltan porras.')}
+   ${pushMsg?`<p class="sub bmsg" style="margin:8px 0">${pushMsg}</p>`:''}
+   <div class="act">${mine?`<button data-pushtest="1">Probar aviso</button><button data-pushoff="1" ${pushBusy?'disabled':''}>Desactivar</button>`:`<button class="openb" data-pushon="1" ${pushBusy?'disabled':''}>${on?'Avisar a '+P[me]:'Activar avisos'}</button>`}<button data-pushclose="1">Cerrar</button></div></div></div>`}
 const views={
 // Pestaña PORRA: tus partidos de la jornada (primero los abiertos), contadores para tus goles y botones de exportar.
 porra(){const open=J[jor].map((_,i)=>i).filter(i=>!started(jor,i)),done=open.filter(i=>S.pred[jor+'.'+i+'.'+me]).length;
@@ -1072,7 +1133,7 @@ cromos(){
 apuestas(){const X=econ(),me_=me;
  let h=head('Apuestas','Monedas virtuales: solo valen aquí.');
  if(me_!==null){const e=X.E[me_];
-  h+=`<div class="wallet"><small>Tu saldo</small><strong>${coinIcon}${num(e.saldo)}</strong><div class="wl"><span>Inicial</span><b>${num(e.ini)}</b><span>Puntos de la porra (×${COIN.perPt})</span><b>+${num(e.pts)}</b><span>Premios de MVP</span><b>+${num(e.mvp)}</b><span>Apuestas ya resueltas</span><b>${sgn(e.bet)}</b><span>Cromos (sobres y ventas)</span><b>${sgn(-e.cro)}</b><span>En juego (ya descontado)</span><b>−${num(e.lock)}</b></div></div>`}
+  h+=`<div class="wallet"><small>Tu saldo</small><strong>${coinIcon}${num(e.saldo)}</strong><div class="wl"><span>Inicial</span><b>${num(e.ini)}</b><span>Puntos de la porra (×${COIN.perPt})</span><b>+${num(e.pts)}</b><span>Premios de MVP</span><b>+${num(e.mvp)}</b><span>Apuestas ya resueltas</span><b>${sgn(e.bet)}</b><span>Sobre diario (monedas)</span><b>+${num(e.dia)}</b><span>Cromos (sobres y ventas)</span><b>${sgn(-e.cro)}</b><span>En juego (ya descontado)</span><b>−${num(e.lock)}</b></div></div>`}
  else h+='<p class="sub">Entra con tu nombre (arriba) para ver tu saldo y apostar.</p>';
  const order=P.map((_,x)=>x).sort((a,b)=>X.E[b].saldo-X.E[a].saldo||a-b);let pos=0;
  h+='<h2>Ranking de monedas</h2><div>'+order.map((x,n)=>{if(n==0||X.E[x].saldo!=X.E[order[n-1]].saldo)pos=n+1;const e=X.E[x];return `<div class="rank"><span class="pos">${pos}</span><span class="name">${P[x]}${x===me_?' (tú)':''}<br><small class="sub">En juego ${num(e.lock)}</small></span><span class="total">${num(e.saldo)}</span></div>`}).join('')+'</div>';
@@ -1085,7 +1146,7 @@ admin(){return head('Admin',mode=='pred'?'Añade o cambia la porra de cualquiera
 // ICONOS de la barra de pestañas (trazos simples; el nombre va en aria-label para lectores de pantalla).
 const NAVIC={jornada:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',tabla:'<path d="M3 20V11h5.5v9M8.5 20V4h7v16M15.5 20v-6H21v6"/>',porra:'<circle cx="12" cy="12" r="9"/><path d="m12 8 3.4 2.5-1.3 4H9.9l-1.3-4z"/><path d="M12 3v5M20.5 9.5l-5.1 1M17.4 19.6l-3.3-5.1M6.6 19.6l3.3-5.1M3.5 9.5l5.1 1"/>',apuestas:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/>',cromos:'<rect x="8" y="3" width="12" height="16" rx="2"/><path d="M5 7v12a2 2 0 0 0 2 2h10"/>'};
 const NAVT=[['jornada','Jornada'],['tabla','Tabla'],['porra','Porra'],['apuestas','Apuestas'],['cromos','Cromos']];
-function render(){try{localStorage.setItem(TAB_KEY,tab);localStorage.setItem(TSUB_KEY,tsub)}catch(e){}app.innerHTML=views[tab]();nav.innerHTML=NAVT.map(([k,l])=>`<button data-t="${k}" class="${k=='porra'?'mid':''}" aria-label="${l}" title="${l}" ${k==tab?'aria-current="page"':''}><svg width="${k=='porra'?30:26}" height="${k=='porra'?30:26}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAVIC[k]}</svg></button>`).join('')}
+function render(){try{localStorage.setItem(TAB_KEY,tab);localStorage.setItem(TSUB_KEY,tsub)}catch(e){}app.innerHTML=views[tab]()+pushModal();nav.innerHTML=NAVT.map(([k,l])=>`<button data-t="${k}" class="${k=='porra'?'mid':''}" aria-label="${l}" title="${l}" ${k==tab?'aria-current="page"':''}><svg width="${k=='porra'?30:26}" height="${k=='porra'?30:26}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAVIC[k]}</svg>${k=='cromos'&&(dailyInfo()||{}).listo?'<i class="ndot"></i>':''}</button>`).join('')}
 // Los dos huecos del HTML que rellenamos.
 const app=document.getElementById('app'),nav=document.getElementById('nav');
 // CLICS. Un único oyente para todos los botones: según el botón (su id o sus data-…) hace una cosa u otra. Al final guarda y repinta.
@@ -1109,6 +1170,12 @@ if(d.t){
 if(d.tsub){tsub=d.tsub;render();scrollTo(0,0);return}
  // CROMOS: data-crsub (subpestaña), data-crpack (abrir sobre), data-crt (filtro tengo/faltan), data-cropen / data-crclose (ver un cromo), data-crmore (ver más), data-crsell y data-crsellall (vender).
  if(d.crsub){crSub=d.crsub;crOpen=null;crArm=false;render();scrollTo(0,0);return}
+ if(b.dataset.bell){pushOpen=true;pushMsg='';render();return}
+ if(b.dataset.pushclose){pushOpen=false;pushMsg='';render();return}
+ if(b.dataset.pushon){pushOn();return}
+ if(b.dataset.pushoff){pushOff();return}
+ if(b.dataset.pushtest){pushTest();return}
+ if(d.crdaily){crOpenDaily();persist();render();if(lastPack&&!crMsg)scrollTo(0,0);return}
  if(d.crpack){crOpenPack(d.crpack);persist();render();if(lastPack&&!crMsg)scrollTo(0,0);return}
  if(d.crt){crQ.t=d.crt;crMore=60;render();return}
  if(d.cropen){crOpen=d.cropen;render();return}
@@ -1134,14 +1201,16 @@ if(d.tsub){tsub=d.tsub;render();scrollTo(0,0);return}
  if(kind=='pred'&&tab=='admin'){const t=new Date();S.ed[k]=t.getDate()+'/'+(t.getMonth()+1);touch('set','ed',k,S.ed[k])}}
  // Guarda copia en el móvil, repinta y devuelve el foco al botón tocado (para poder tocar varias veces seguidas).
  persist();render();const f=d.s&&document.querySelector(`[data-s="${d.s}"]`);if(f)f.focus({preventScroll:true})});
+document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.pref){pushPref(e.target.dataset.pref)}});
 // Desplegables (jugador en Admin y jornada): al cambiar, se actualiza y se repinta.
-document.addEventListener('change',e=>{if(e.target.id=='who'){who=+e.target.value;render()}if(e.target.id=='jsel'){jor=+e.target.value;render()}if(e.target.id=='creq'){crQ.eq=e.target.value;crMore=60;render()}if(e.target.id=='crr'){crQ.r=e.target.value;crMore=60;render()}if(e.target.id=='crwho'){crWho=+e.target.value;crMore=60;render()}});
+document.addEventListener('change',e=>{if(e.target.id=='who'){who=+e.target.value;render()}if(e.target.id=='jsel'){jor=+e.target.value;render()}if(e.target.id=='creq'){crQ.eq=e.target.value;crMore=60;render()}if(e.target.id=='crr'){crQ.r=e.target.value;crMore=60;render()}if(e.target.id=='cro'){crQ.o=e.target.value;crMore=60;render()}if(e.target.id=='crwho'){crWho=+e.target.value;crMore=60;render()}});
 // ARRANQUE: pinta la pantalla, envía lo que hubiera quedado pendiente y descarga lo último del servidor.
 // Los cromos (datos/cromos.json) se cargan antes del primer pintado (máximo 3 s) para que el saldo cuente bien los sobres ya abiertos.
 let crSyncMsg='';
 // Admin → "Sincronizar cartas": vuelve a descargar datos/cromos.json saltándose la copia guardada y repinta (rarezas, nombres, fotos).
 async function crSync(){crSyncMsg='Sincronizando…';render();try{const r=await fetch('datos/cromos.json?v='+Date.now(),{cache:'reload'});if(!r.ok)throw 0;const d=await r.json();CR=d;CRP=d.map(p=>({id:p.id,r:p.r}));CRB=Object.fromEntries(d.map(p=>[p.id,p]));crSyncMsg='✓ Cartas sincronizadas ('+d.length+' cromos)'}catch(e){crSyncMsg='No se pudo sincronizar. Prueba otra vez'}render();setTimeout(()=>{crSyncMsg='';if(tab=='admin')render()},4000)}
 const crLoad=fetch('datos/cromos.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{CR=d;CRP=d.map(p=>({id:p.id,r:p.r}));CRB=Object.fromEntries(d.map(p=>[p.id,p]));if(booted)render()});
+pushInit();
 Promise.race([crLoad,new Promise(r=>setTimeout(r,3000))]).catch(()=>{}).then(()=>{booted=true;render();paintSync();flush();pullRemote()});
 // Refresco automático cada 30 segundos mientras la app está a la vista.
 setInterval(()=>{if(!document.hidden)pullRemote()},30000);

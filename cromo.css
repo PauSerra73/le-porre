@@ -25,7 +25,7 @@
 .cromo .sub{color:inherit;margin:0;font-size:5.8cqw;font-weight:600;letter-spacing:.5cqw;text-transform:uppercase;opacity:.9}
 .cromo .sub b{color:var(--acc)}
 /* Rarezas */
-.r-cantera{--bg:linear-gradient(160deg,#a8734a,#6b4226 70%,#4a2c17);--bd:#d49a6a;--glow:rgba(255,200,150,.35);--acc:#ffcf9f;--tagbg:#3b2312;--tagtx:#ffd9b8}
+.r-rotacion{--bg:linear-gradient(160deg,#a8734a,#6b4226 70%,#4a2c17);--bd:#d49a6a;--glow:rgba(255,200,150,.35);--acc:#ffcf9f;--tagbg:#3b2312;--tagtx:#ffd9b8}
 .r-titular{--bg:linear-gradient(160deg,#dfe5ea,#8f9aa5 65%,#5d6873);--bd:#fff;--glow:rgba(255,255,255,.6);--acc:#e8f1f8;--tx:#10171d;--tagbg:#2c3640;--tagtx:#e8f1f8}
 .r-titular .pos,.r-titular .bar{color:#fff}
 .r-titular .tag{--tagtx2:#fff}
