@@ -742,6 +742,8 @@ S.pred=S.pred||{};S.ed=S.ed||{};S.bet=S.bet||{};S.cro=S.cro||{};
 // outbox = cola de cambios pendientes de enviar a Supabase. Sobrevive aunque cierres la app.
 let outbox=[];try{outbox=JSON.parse(localStorage.getItem(OB_KEY))||[]}catch(e){}
 // ¿Ha empezado el partido (j,i)? Sí si ya tiene resultado o si ya pasó su hora. Una vez empezado, la porra queda cerrada.
+// anyStarted(j): ¿se ven ya las porras de los demás? Sí desde el DÍA (hora de Madrid) del primer partido de la jornada, o antes si ya ha empezado alguno. Entonces se ven las porras de TODOS los partidos de la jornada (aunque aún se puedan cambiar).
+const anyStarted=j=>J[j].some((_,i)=>started(j,i))||(j>=L&&madridDay()>=madridDay(Math.min(...J[j].map((_,i)=>M(j,i).at))));
 const started=(j,i)=>!!S.res[j+'.'+i]||(j>=L&&Date.now()>=M(j,i).at);
 // Utilidades de jornada: título, "¿tiene todos sus resultados?" y "¿está a medias?" (partidos adelantados).
 const label=j=>'Jornada '+(j+1);
@@ -887,8 +889,12 @@ const rankText=(title,rows,pos)=>title+'\n\n'+rows.map((o,n)=>pos(n)+'. '+o.name
 const tablaText=()=>rankText('Clasificación Jornada '+(lastPlayed()+1),allRows(),n=>n+1);
 /* Clasificación de una sola jornada (empates comparten puesto, igual que la mini clasificación). */
 const jornadaText=j=>{const s=stats(j).sort((a,b)=>b.t-a.t||b.ex-a.ex||a.x-b.x),ps=[];s.forEach((o,n)=>ps[n]=n&&o.t==s[n-1].t?ps[n-1]:n+1);return rankText('Clasificación Jornada '+(j+1)+(full(j)?'':' (provisional)'),s,n=>ps[n])};
+// MENÚ DEL DÍA: todos los partidos de un día de la jornada con las porras de cada uno. El día es hoy si hay partidos hoy; si no, el último día ya jugado de la jornada. Solo jornadas 17+ (las anteriores no guardan fecha) y solo desde el día del primer partido.
+function mdDay(j){if(j<L||!anyStarted(j))return null;const hoy=madridDay(),ds=[...new Set(FX[j-L].map(o=>o.d))].sort();return ds.includes(hoy)?hoy:ds.filter(d=>d<hoy).pop()||ds[0]}
+const menuText=j=>{const day=mdDay(j);if(!day)return '';const[y,m,d]=day.split('-');let t='Menú del día '+d+'/'+m+'/'+y;
+  FX[j-L].forEach((o,i)=>{if(o.d!=day)return;const k=j+'.'+i;t+='\n\n'+T[o.t[0]]+' '+T[o.t[1]]+':\n'+P.map((p,x)=>{const v=S.pred[k+'.'+x];return p+' '+(v?v[0]+'-'+v[1]:'0-0 (s.p.)')}).join('\n')});return t};
 /* Qué texto toca según el botón pulsado. */
-const exportFor=k=>k=='tabla'?tablaText():k=='jornada'?jornadaText(jor):exportText(jor,me);
+const exportFor=k=>k=='tabla'?tablaText():k=='jornada'?jornadaText(jor):k=='menu'?menuText(jor):exportText(jor,me);
 // PANTALLAS. Cada función devuelve el HTML de una pestaña; render() elige la de la pestaña activa y la pinta.
 /* ============================================================
    MONEDAS Y APUESTAS (todo dinero virtual, separado de los puntos del ranking).
@@ -1160,11 +1166,11 @@ porra(){const open=J[jor].map((_,i)=>i).filter(i=>!started(jor,i)),done=open.fil
 // Pestaña JORNADA: MVP y LVP, los partidos con las porras de todos (solo cuando el partido ya empezó) y la mini clasificación.
 jornada(){const a=awards(jor);let h=head('La jornada','Exacto +5 · ganador y diferencia +3 · ganador o empate +2')+rounds();
  if(a){const names=l=>l.length<2?l.map(o=>o.name).join(''):l.slice(0,-1).map(o=>o.name).join(', ')+' y '+l[l.length-1].name;h+=`<div class="duo"><div class="award"><small>MVP${a.done?'':' provisional'}</small><strong>${names(a.m)}</strong><small>${a.m[0].t} puntos</small></div><div class="award lvp"><small>LVP${a.done?'':' provisional'}</small><strong>${a.l.length?names(a.l):'Nadie'}</strong><small>${a.l.length?a.l[0].t+' puntos':'Empate general'}</small></div></div>`}
- if(partial(jor))h+='<p class="sub">Esta jornada tiene dos partidos adelantados por la Supercopa, ya jugados. Sus puntos ya cuentan en la clasificación. El MVP y el LVP se darán cuando se jueguen todos.</p>';h+='<h2>Partidos</h2>'+J[jor].map((m,i)=>{const k=jor+'.'+i,r=S.res[k];return `<div class="card"><div class="meta"><span>${M(jor,i).txt}</span></div><div class="row">${shirt(m[0])}<span class="name">${T[m[0]]}</span><span class="score">${r?r[0]+' - '+r[1]:'vs'}</span><span class="name" style="text-align:right">${T[m[1]]}</span>${shirt(m[1])}</div>${started(jor,i)?`<div class="picks">${P.map((p,x)=>{const v=S.pred[k+'.'+x],n=pts(v,r);return `<div class="pick ${n?'hit':''}"><span>${p}${S.ed[k+'.'+x]?' ✎':''} ${v?v[0]+'-'+v[1]:'0-0 (s.p.)'}</span><b class="pts">+${n}</b></div>`}).join('')}</div>`:'<p class="sub">Las porras de los demás se ven cuando empiece.</p>'}</div>`}).join('');
+ if(partial(jor))h+='<p class="sub">Esta jornada tiene dos partidos adelantados por la Supercopa, ya jugados. Sus puntos ya cuentan en la clasificación. El MVP y el LVP se darán cuando se jueguen todos.</p>';h+='<h2>Partidos</h2>'+J[jor].map((m,i)=>{const k=jor+'.'+i,r=S.res[k];return `<div class="card"><div class="meta"><span>${M(jor,i).txt}</span></div><div class="row">${shirt(m[0])}<span class="name">${T[m[0]]}</span><span class="score">${r?r[0]+' - '+r[1]:'vs'}</span><span class="name" style="text-align:right">${T[m[1]]}</span>${shirt(m[1])}</div>${anyStarted(jor)?`<div class="picks">${P.map((p,x)=>{const v=S.pred[k+'.'+x],n=pts(v,r);return `<div class="pick ${n?'hit':''}"><span>${p}${S.ed[k+'.'+x]?' ✎':''} ${v?v[0]+'-'+v[1]:'0-0 (s.p.)'}</span>${r?`<b class="pts">+${n}</b>`:''}</div>`}).join('')}</div>`:'<p class="sub">Las porras de los demás se ven desde el día del primer partido de la jornada.</p>'}</div>`}).join('');
  /* mini clasificación solo de esta jornada: empates en puntos comparten puesto, dentro del empate van antes los que tienen más exactos */
  const mini=(()=>{if(!J[jor].some((_,i)=>S.res[jor+'.'+i]))return '';const s=stats(jor).sort((a,b)=>b.t-a.t||b.ex-a.ex||a.x-b.x);let pos=0;
   return '<h2>Clasificación de la jornada</h2><div>'+s.map((o,n)=>{if(n==0||o.t!=s[n-1].t)pos=n+1;return `<div class="rank"><span class="pos">${pos}</span><span class="name">${o.name}<br><small class="sub">${o.ex} exacto${o.ex==1?'':'s'}</small></span><span class="total">${o.t}</span></div>`}).join('')+'</div>'+(full(jor)?'':'<p class="sub">Provisional: aún quedan partidos por jugar.</p>')})();
- return h+mini+(mini?exportBlock('jornada','Exportar clasificación de la jornada'):'')+'<p class="sub">✎ Predicción editada por el admin. s.p. = sin porra: cuenta como 0-0.</p>'},
+ return h+mini+(mini?exportBlock('jornada','Exportar clasificación de la jornada'):'')+(mdDay(jor)?exportBlock('menu','Exportar menú del día'):'')+'<p class="sub">✎ Predicción editada por el admin. s.p. = sin porra: cuenta como 0-0.</p>'},
 // Pestaña TABLA: clasificación general sumando todas las jornadas (desempata por marcadores exactos).
 tabla(){return tsub=='miembros'?views.miembros():tsub=='evolucion'?views.evolucion():views.clas()},
 clas(){const all=allRows();return head('Clasificación','Todas las jornadas. Empates: más marcadores exactos.')+'<div>'+all.map((o,n)=>`<div class="rank ${n===0?'p1':n===1?'p2':n===2?'p3':n>=6?'rel':''}"><span class="pos">${n+1}</span><span class="name">${o.name}<br><small class="sub">${o.ex} exactos · ${o.m} MVP · ${o.l} LVP</small></span><span class="total">${o.t}</span></div>`).join('')+'</div>'+(lastPlayed()>=0?exportBlock('tabla','Exportar clasificación'):'')},
