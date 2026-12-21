@@ -1067,7 +1067,7 @@ async function rpcGet(fn,body){const r=await fetch(`${SB_URL}/rest/v1/rpc/${fn}`
 const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
 async function pushInit(){if(!PUSH_OK)return;try{const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;pushSub=await reg.pushManager.getSubscription();
   if(pushSub){const r=await rpcGet('push_estado',{p_endpoint:pushSub.endpoint});pushPrefs=r&&typeof r=='object'?r:null;if(!pushPrefs){await pushSub.unsubscribe();pushSub=null}}render()}catch(e){}}
-async function pushSave(prefs){const j=pushSub.toJSON();await rpcGet('push_guardar',{p_player:me,p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_prefs:{sobre:prefs.sobre,dia:prefs.dia,hora:prefs.hora}});pushPrefs={...prefs,player:me}}
+async function pushSave(prefs){const j=pushSub.toJSON();await rpcGet('push_guardar',{p_player:me,p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_prefs:{sobre:prefs.sobre,dia:prefs.dia,hora:prefs.hora,apuesta:prefs.apuesta!==false}});pushPrefs={...prefs,player:me}}
 async function pushOn(){
   if(me===null||pushBusy)return;pushBusy=true;pushMsg='';render();
   try{
@@ -1075,20 +1075,20 @@ async function pushOn(){
     const perm=await Notification.requestPermission();if(perm!=='granted'){pushMsg='No has dado permiso, así que no se pueden mandar avisos.';return}
     const reg=await navigator.serviceWorker.ready;
     if(!pushSub){const key=await rpcGet('push_clave');pushSub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)})}
-    await pushSave(pushPrefs||{sobre:true,dia:true,hora:true});pushMsg='Avisos activados en este móvil ✓'}
+    await pushSave(pushPrefs||{sobre:true,dia:true,hora:true,apuesta:true});pushMsg='Avisos activados en este móvil ✓'}
   catch(e){pushMsg='No se pudo activar los avisos. Prueba otra vez ('+(e&&e.message||e)+').'}
   finally{pushBusy=false;render()}}
 async function pushOff(){if(pushBusy)return;pushBusy=true;try{if(pushSub){const ep=pushSub.endpoint;await pushSub.unsubscribe();await rpcGet('push_quitar',{p_endpoint:ep})}pushSub=null;pushPrefs=null;pushMsg='Avisos desactivados en este móvil.'}catch(e){pushMsg='No se pudo desactivar ('+(e&&e.message||e)+').'}finally{pushBusy=false;render()}}
-async function pushPref(k){if(!pushSub||!pushPrefs)return;const n={...pushPrefs,[k]:!pushPrefs[k]};try{await pushSave(n)}catch(e){pushMsg='No se pudo guardar ('+(e&&e.message||e)+').'}render()}
+async function pushPref(k){if(!pushSub||!pushPrefs)return;const n={...pushPrefs,[k]:pushPrefs[k]===false};try{await pushSave(n)}catch(e){pushMsg='No se pudo guardar ('+(e&&e.message||e)+').'}render()}
 async function pushTest(){try{const reg=await navigator.serviceWorker.ready;await reg.showNotification('Le Porré',{body:'Así se verán los avisos. ¡Todo bien!',icon:'apple-touch-icon.png',tag:'prueba',data:{url:'./'}});pushMsg='Aviso de prueba enviado ✓'}catch(e){pushMsg='No se pudo mostrar el aviso de prueba.'}render()}
 function pushModal(){
   if(!pushOpen||me===null)return '';
   const on=!!(pushSub&&pushPrefs),mine=on&&pushPrefs.player===me,pr=pushPrefs||{};
-  const row=(k,t,d)=>`<label class="prow"><input type="checkbox" data-pref="${k}" ${mine&&pr[k]?'checked':''} ${mine?'':'disabled'}><span><b>${t}</b><small>${d}</small></span></label>`;
+  const row=(k,t,d)=>`<label class="prow"><input type="checkbox" data-pref="${k}" ${mine&&pr[k]!==false?'checked':''} ${mine?'':'disabled'}><span><b>${t}</b><small>${d}</small></span></label>`;
   return `<div class="cmodal" role="dialog" aria-label="Avisos"><button class="cbk" data-pushclose="1" aria-label="Cerrar"></button>
    <div class="card apanel"><h3>Avisos</h3>
    <p class="sub" style="margin:0 0 10px">${on&&!mine?`Este móvil avisa ahora a <b>${P[pushPrefs.player]}</b>. Pulsa para que avise a <b>${P[me]}</b>.`:on?`Este móvil te avisa como <b>${P[me]}</b>.`:'Recibe avisos en este móvil aunque tengas la app cerrada.'}</p>
-   ${row('sobre','Sobre diario','Desde las 12:00 si aún no lo has abierto.')}${row('dia','Porra · la víspera','A las 19:00 del día anterior al primer partido, si te faltan porras.')}${row('hora','Porra · 1 hora antes','Una hora antes del primer partido, si te faltan porras.')}
+   ${row('sobre','Sobre diario','Desde las 12:00 si aún no lo has abierto.')}${row('dia','Porra · la víspera','A las 19:00 del día anterior al primer partido, si te faltan porras.')}${row('hora','Porra · 1 hora antes','Una hora antes del primer partido, si te faltan porras.')}${row('apuesta','Apuestas · resultado','Cuando se reparten las monedas de un partido: lo que has ganado o perdido.')}
    ${pushMsg?`<p class="sub bmsg" style="margin:8px 0">${pushMsg}</p>`:''}
    <div class="act">${mine?`<button data-pushtest="1">Probar aviso</button><button data-pushoff="1" ${pushBusy?'disabled':''}>Desactivar</button>`:`<button class="openb" data-pushon="1" ${pushBusy?'disabled':''}>${on?'Avisar a '+P[me]:'Activar avisos'}</button>`}<button data-pushclose="1">Cerrar</button></div></div></div>`}
 const views={
@@ -1132,13 +1132,17 @@ cromos(){
 // Pestaña APUESTAS: tu saldo, el ranking de monedas y los partidos de la jornada para apostar.
 apuestas(){const X=econ(),me_=me;
  let h=head('Apuestas','Monedas virtuales: solo valen aquí.');
+ if(me_===null)h+='<p class="sub">Entra con tu nombre (arriba) para ver tu saldo y apostar.</p>';
+ // Primero los partidos: los que aún no han empezado arriba (igual que en la porra), luego los ya empezados. Saldo, ranking y reglas, más abajo.
+ const ord=J[jor].map((_,i)=>i),open=ord.filter(i=>!started(jor,i)),order=[...open,...ord.filter(i=>started(jor,i))];
+ h+='<h2>Apostar</h2>'+rounds()+order.map(i=>betCard(jor,i,X)).join('');
  if(me_!==null){const e=X.E[me_];
   h+=`<div class="wallet"><small>Tu saldo</small><strong>${coinIcon}${num(e.saldo)}</strong><div class="wl"><span>Inicial</span><b>${num(e.ini)}</b><span>Puntos de la porra (×${COIN.perPt})</span><b>+${num(e.pts)}</b><span>Premios de MVP</span><b>+${num(e.mvp)}</b><span>Apuestas ya resueltas</span><b>${sgn(e.bet)}</b><span>Sobre diario (monedas)</span><b>+${num(e.dia)}</b><span>Cromos (sobres y ventas)</span><b>${sgn(-e.cro)}</b><span>En juego (ya descontado)</span><b>−${num(e.lock)}</b></div></div>`}
- else h+='<p class="sub">Entra con tu nombre (arriba) para ver tu saldo y apostar.</p>';
- const order=P.map((_,x)=>x).sort((a,b)=>X.E[b].saldo-X.E[a].saldo||a-b);let pos=0;
- h+='<h2>Ranking de monedas</h2><div>'+order.map((x,n)=>{if(n==0||X.E[x].saldo!=X.E[order[n-1]].saldo)pos=n+1;const e=X.E[x];return `<div class="rank"><span class="pos">${pos}</span><span class="name">${P[x]}${x===me_?' (tú)':''}<br><small class="sub">En juego ${num(e.lock)}</small></span><span class="total">${num(e.saldo)}</span></div>`}).join('')+'</div>';
- h+='<h2>Apostar</h2>'+rounds()+J[jor].map((_,i)=>betCard(jor,i,X)).join('');
+ 
+ const orden=P.map((_,x)=>x).sort((a,b)=>X.E[b].saldo-X.E[a].saldo||a-b);let pos=0;
+ h+='<h2>Ranking de monedas</h2><div>'+orden.map((x,n)=>{if(n==0||X.E[x].saldo!=X.E[orden[n-1]].saldo)pos=n+1;const e=X.E[x];return `<div class="rank"><span class="pos">${pos}</span><span class="name">${P[x]}${x===me_?' (tú)':''}<br><small class="sub">En juego ${num(e.lock)}</small></span><span class="total">${num(e.saldo)}</span></div>`}).join('')+'</div>';
  h+=`<p class="sub">Cómo funciona: ganas ${COIN.perPt} monedas por cada punto de la porra y ${COIN.mvp} por ser MVP de la jornada. En el 1X2 todo lo apostado forma un bote que se reparte entre quienes aciertan (si nadie acierta, se devuelve). El marcador exacto paga ×${COIN.exactMult}. Puedes cambiar o quitar tu apuesta hasta que empiece el partido; después se ven las de todos.</p>`;
+
  return h},
 // Pestaña ADMIN (solo Pautist): poner resultados y editar la porra de cualquiera.
 admin(){return head('Admin',mode=='pred'?'Añade o cambia la porra de cualquiera. Queda marcada a la vista del grupo.':'Pon los resultados. Los puntos se recalculan solos.')+`<div class="seg"><button data-m="pred" aria-pressed="${mode=='pred'}">Porras</button><button data-m="res" aria-pressed="${mode=='res'}">Resultados</button></div>`+(mode=='pred'?`<select id="who" aria-label="Jugador">${P.map((p,x)=>`<option value="${x}" ${x==who?'selected':''}>Porra de ${p}</option>`).join('')}</select>`:'')+rounds()+J[jor].map((_,i)=>matchCard(jor,i,mode,who)).join('')+`<button id="crsync">${crSyncMsg||'Sincronizar cartas'}</button><button id="reset">${resetArm?'Toca otra vez: sustituye las porras y resultados de TODOS por los del Excel':'Restaurar datos del Excel'}</button><button id="wipe">${wipeArm?'Toca otra vez para borrar todas las porras':'Vaciar todas las porras'}</button><p class="sub">Resultados y porras de las jornadas 1 a 16 vienen del Excel. Una porra 0-0 es la que el Excel daba por defecto a quien no la puso.</p>`}};
