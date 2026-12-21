@@ -1,7 +1,7 @@
 const C=require('./cromos-engine.js');const D=require('./datos/cromos.json');
 const pool=D.map(p=>({id:p.id,r:p.r}));let ok=0,bad=0;const t=(c,m)=>{c?ok++:(bad++,console.log('FALLA',m))};
 // 1) distribución y valor esperado
-for(const tipo of ['basico','elite']){const cnt={};let val=0,N=20000;for(let i=0;i<N;i++){const s=C.abrirSobre(pool,tipo);t(s.length==5,'n');s.forEach(id=>{const r=pool.find?0:0})}}
+for(const tipo of ['basico','elite']){const cnt={};let val=0,N=20000;for(let i=0;i<N;i++){const s=C.abrirSobre(pool,tipo);t(s.length==10,'n');s.forEach(id=>{const r=pool.find?0:0})}}
 const rar=Object.fromEntries(pool.map(c=>[c.id,c.r]));
 for(const tipo of ['basico','elite']){const cnt={};let val=0,N=20000;for(let i=0;i<N;i++){const s=C.abrirSobre(pool,tipo);let e=0;s.forEach(id=>{cnt[rar[id]]=(cnt[rar[id]]||0)+1;val+=C.VENTA[rar[id]]});}
  console.log(tipo,'precio',C.SOBRES[tipo].precio,'valor venta medio/sobre',(val/N).toFixed(0),Object.fromEntries(Object.entries(cnt).map(([k,v])=>[k,(v/N/5*100).toFixed(1)+'%'])));
@@ -43,12 +43,17 @@ t(d.sobres[1]==0&&d.gasto[1]==0,'ignora venta sin cromo / sobre inválido / juga
  // el total de cartas se conserva
  const tot=i=>Object.values(d.inv[i]).reduce((a,b)=>a+b,0);t(tot(0)+tot(1)==7,'conserva cartas');}
 
-// 5) sobres temáticos (escudos y estadios): solo dan cartas de su colección; los sobres normales y el diario solo jugadores; EV de venta < precio
-{const D2=require('./datos/cromos.json'),pool2=D2.map(p=>({id:p.id,r:p.r,k:p.k||'jug'})),kOf=Object.fromEntries(pool2.map(c=>[c.id,c.k]));
- t(pool2.filter(c=>c.k=='esc').length==20&&pool2.filter(c=>c.k=='est').length==20,'20 escudos y 20 estadios');
- for(const tipo of ['escudos','estadios']){const col=C.SOBRES[tipo].col;let val=0,N=20000;for(let i=0;i<N;i++){const s=C.abrirSobre(pool2,tipo);if(s.length!=5||!s.every(id=>kOf[id]==col)){t(false,'pack '+tipo);break}s.forEach(id=>val+=C.VENTA[rar2(id)])}
-  console.log(tipo,'precio',C.SOBRES[tipo].precio,'valor venta medio/sobre',(val/N).toFixed(0));t(val/N<C.SOBRES[tipo].precio,'EV venta < precio '+tipo)}
- function rar2(id){return pool2.find(c=>c.id==id).r}
- let bad2=0;for(let i=0;i<3000;i++){if(!C.abrirSobre(pool2,'basico').every(id=>kOf[id]=='jug')||!C.abrirSobre(pool2,'elite').every(id=>kOf[id]=='jug')||!C.abrirDiario(pool2,7).ids.every(id=>kOf[id]=='jug'))bad2++}t(bad2==0,'sobres normales solo jugadores');
- const cro3={'p.0.z':['escudos',['esc-rma','esc-bar','esc-rma','esc-ala','esc-vil'],1]};const d4=C.derivar(cro3,pool2,8);t(d4.inv[0]['esc-rma']==2&&d4.gasto[0]==350,'derivar sobre de escudos')}
+// 5) sobres de 10 cartas: 9 jugadores + 1 especial (escudo/estadio, sin rareza, todos valen lo mismo); el diario solo da jugadores; EV de venta < precio; los sobres antiguos de 5 cartas siguen valiendo
+{const D2=require('./datos/cromos.json'),pool2=D2.map(p=>({id:p.id,r:p.r,k:p.k||'jug'})),kOf=Object.fromEntries(pool2.map(c=>[c.id,c.k])),r2=Object.fromEntries(pool2.map(c=>[c.id,c.r]));
+ t(pool2.filter(c=>c.k=='esc').length==20&&pool2.filter(c=>c.k=='est').length==20&&pool2.filter(c=>c.k!='jug').every(c=>c.r=='Especial'),'20 escudos y 20 estadios, todos Especial');
+ for(const tipo of ['basico','elite']){let val=0,N=20000,mal=0;for(let i=0;i<N;i++){const s=C.abrirSobre(pool2,tipo);if(s.length!=10||s.filter(id=>kOf[id]!='jug').length!=1||kOf[s[9]]=='jug')mal++;s.forEach(id=>val+=C.VENTA[r2[id]])}
+  console.log(tipo,'precio',C.SOBRES[tipo].precio,'valor venta medio/sobre',(val/N).toFixed(0));t(mal==0,'composición 9+1 '+tipo);t(val/N<C.SOBRES[tipo].precio,'EV venta < precio '+tipo)}
+ let g=0;for(let i=0;i<4000;i++){if(C.abrirSobre(pool2,'elite').some(id=>['Estrella','Crack','Leyenda'].includes(r2[id])))g++}t(g==4000,'élite garantiza Estrella+ '+g);
+ let bad2=0;for(let i=0;i<3000;i++){const d=C.abrirDiario(pool2,7);if(d.ids.length!=3||!d.ids.every(id=>kOf[id]=='jug'))bad2++}t(bad2==0,'el diario solo da jugadores');
+ // especiales: todos los que existen pueden salir (uniforme)
+ const vistos=new Set();for(let i=0;i<4000;i++)C.abrirSobre(pool2,'basico').forEach(id=>{if(kOf[id]!='jug')vistos.add(id)});t(vistos.size==40,'salen los 40 especiales '+vistos.size);
+ // derivar: sobre nuevo (10) cobra el precio nuevo, sobre antiguo (5) el de entonces, longitudes raras se ignoran
+ const cr={};const ids10=C.abrirSobre(pool2,'basico');cr['p.0.n']=['basico',ids10,1];cr['p.0.v']=['basico',ids10.slice(0,5),2];cr['p.0.x']=['basico',ids10.slice(0,7),3];
+ const dd=C.derivar(cr,pool2,8);t(dd.gasto[0]==600+300&&dd.sobres[0]==2,'gasto sobres nuevo+antiguo '+dd.gasto[0]);
+ t(C.VENTA.Especial==25,'valor especial')}
 console.log('ok',ok,'bad',bad);

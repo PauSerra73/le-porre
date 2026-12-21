@@ -12,12 +12,12 @@
     +'<line x1="100" y1="55" x2="100" y2="105" stroke="rgba(255,255,255,.7)" stroke-width="1.2"/><ellipse cx="100" cy="80" rx="11" ry="6" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="1.2"/>'
     +[22,178].map(function(x){return '<line x1="'+x+'" y1="46" x2="'+x+'" y2="14" stroke="#e8edf2" stroke-width="3"/><rect x="'+(x-10)+'" y="6" width="20" height="9" rx="2" fill="#fff6b0" stroke="#e8edf2" stroke-width="1.5"/>'}).join('')+'</svg>'}
   function especial(p,base,rc){
-    var esc=p.k==='esc',art=esc?'<img class="big" src="'+base+'escudos/'+esc_(p.c)+'.png" alt="">':estadio(p.col||'#8899aa');
+    var esc=p.k==='esc',art=esc?'<img class="big" src="'+base+'escudos/'+esc_(p.c)+'.png" alt="">':p.f?'<img class="foto" src="'+base+esc_(p.f)+'" alt="" decoding="async">':estadio(p.col||'#8899aa');
     return '<div class="cromo '+rc+' k-'+p.k+'" data-id="'+esc_(p.id)+'"><div class="ci">'
-      +'<div class="ph art">'+art+'</div>'
+      +'<div class="ph art'+(!esc&&p.f?' pic':'')+'">'+art+'</div>'
       +(p.y?'<div class="dor yr">'+esc_(p.y)+'</div>':'')
       +(esc?'':'<img class="esc" src="'+base+'escudos/'+esc_(p.c)+'.png" alt="'+esc_(p.eq)+'">')
-      +'<div class="bar"><div class="nom">'+esc_(p.n)+'</div><div class="sub"><b>'+esc_(p.r)+'</b> · '+esc_(esc?'Escudo':(p.ciu||'Estadio'))+'</div></div>'
+      +'<div class="bar"><div class="nom">'+esc_(p.n)+'</div><div class="sub"><b>'+(esc?'Escudo':'Estadio')+'</b>'+(esc?'':' · '+esc_(p.ciu||p.eq))+'</div></div>'
       +'</div></div>'}
   var esc_=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
   w.cromoHTML=function(p,base,lazy){

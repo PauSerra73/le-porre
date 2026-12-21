@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Genera las colecciones de Escudos (k="esc") y Estadios (k="est") y las añade a datos/cromos.json (quita antes las que ya hubiera: se puede repetir).
-La rareza va por tamaño de club (igual para escudo y estadio). y = año de fundación del club (escudo) o de inauguración del estadio (estadio)."""
+Sin rareza real: todas son r="Especial" y valen lo mismo. Salen 1 por sobre. y = año de fundación del club (escudo) o de inauguración del estadio (estadio).
+Si existe datos/estadios/<código>.webp se usa como foto del estadio (campo f)."""
 import json, re, os
 RAIZ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 RAR = {"RMA":"Leyenda","BAR":"Leyenda","ATM":"Crack","ATH":"Crack","SEV":"Crack","VAL":"Crack","BET":"Estrella","RSO":"Estrella","VIL":"Estrella","CEL":"Estrella",
@@ -17,9 +18,10 @@ T = dict(re.findall(r"(\w{3}):'([^']+)'", html[html.index("const T={"):html.inde
 col = lambda c: K[c][1] if K[c][0].lower() in ("#fff", "#ffffff") else K[c][0]
 p = os.path.join(RAIZ, "datos", "cromos.json"); d = [c for c in json.load(open(p, encoding="utf-8")) if c.get("k") not in ("esc", "est")]
 for c in sorted(RAR, key=lambda c: T[c]):
-    d.append({"id": f"esc-{c.lower()}", "n": T[c], "eq": T[c], "c": c.lower(), "k": "esc", "r": RAR[c], "t": [], "y": FUND[c], "col": col(c)})
+    d.append({"id": f"esc-{c.lower()}", "n": T[c], "eq": T[c], "c": c.lower(), "k": "esc", "r": "Especial", "t": [], "y": FUND[c], "col": col(c)})
 for c in sorted(RAR, key=lambda c: T[c]):
     n, ciu, y = EST[c]
-    d.append({"id": f"est-{c.lower()}", "n": n, "eq": T[c], "c": c.lower(), "k": "est", "r": RAR[c], "t": [], "y": y, "ciu": ciu, "col": col(c)})
+    d.append({"id": f"est-{c.lower()}", "n": n, "eq": T[c], "c": c.lower(), "k": "est", "r": "Especial", "t": [], "y": y, "ciu": ciu, "col": col(c)})
+    if os.path.exists(os.path.join(RAIZ, "datos", "estadios", f"{c.lower()}.webp")): d[-1]["f"] = f"datos/estadios/{c.lower()}.webp"
 json.dump(d, open(p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 print(len(d), "cartas;", sum(1 for c in d if c.get("k") == "esc"), "escudos;", sum(1 for c in d if c.get("k") == "est"), "estadios")
