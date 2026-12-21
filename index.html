@@ -101,6 +101,7 @@ nav button.mid[aria-current=page]{color:var(--on);box-shadow:0 3px 10px rgba(0,0
 .crf{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px}.crf select{margin:0;padding:0 4px;font-size:13px;min-width:0;text-overflow:ellipsis}
 .pk .pkimg.d{background:linear-gradient(160deg,#5fd98a,#0f7a3d)}.dstreak{display:flex;gap:6px;margin:0 0 10px}.dstreak i{flex:1;text-align:center;font:700 13px var(--b);font-style:normal;padding:6px 0;border-radius:8px;background:var(--line);color:var(--muted)}.dstreak i.on{background:var(--accent);color:var(--on)}.dstreak i.now{outline:2px solid var(--accent);color:var(--fg)}
 nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20px);width:11px;height:11px;border-radius:50%;background:var(--shame);border:2px solid var(--card)}
+.apanel{position:relative;width:min(92vw,380px)}.apanel h3{margin:0 0 6px}.prow{display:flex;gap:10px;align-items:flex-start;margin:0 0 10px;font:600 15px var(--b)}.prow small{display:block;font-weight:400;color:var(--muted);font-size:13px}.prow input{flex:none;width:22px;height:22px;margin-top:2px;accent-color:var(--accent)}.apanel .act{display:flex;gap:8px;flex-wrap:wrap}.apanel .act button{flex:1}
 .sync{display:block;margin:6px 0 14px;font-size:12px;color:var(--muted)}
 .sync.err{background:var(--shame);color:var(--on);border-radius:8px;padding:8px 10px;font-weight:600;font-size:13px}
 .sync.warn{color:var(--shame);font-weight:600}
@@ -821,6 +822,7 @@ async function pullRemote(){
 // ESTADO DE LA PANTALLA (no se guarda): tab = pestaña activa · jor = jornada que se ve (empieza en la 17) · mode = Porras/Resultados en Admin · who = jugador elegido en Admin · mem = tabla de Miembros que se ve · evoMode = Posición/Puntos · wipeArm/resetArm = "toca otra vez para confirmar".
 /* Pestaña recordada: al recargar se vuelve a la última que se estaba viendo (Admin solo si eres el admin). */
 const TAB_KEY='porra-tab-v1',TSUB_KEY='porra-tsub-v1';let tab0='porra',tsub='clas';try{let s=localStorage.getItem(TAB_KEY);if(s==='miembros'||s==='evolucion'){tsub=s;s='tabla'}else{const t=localStorage.getItem(TSUB_KEY);if(['clas','miembros','evolucion'].includes(t))tsub=t}if(['porra','jornada','tabla','apuestas','cromos'].includes(s)||(s==='admin'&&me===ADMIN_IDX))tab0=s}catch(e){}
+try{const q=new URLSearchParams(location.search).get('t');if(['porra','jornada','tabla','apuestas','cromos'].includes(q)){tab0=q;history.replaceState(null,'',location.pathname)}}catch(e){}
 let tab=tab0,prevTab='porra',jor=L,mode='res',who=0,mem=me===null?0:me,evoMode='pos',wipeArm=false,resetArm=false;
 // PUNTOS. pts(porra, resultado): 5 = marcador exacto · 3 = mismo ganador (o empate) y misma diferencia de goles · 2 = solo acierta ganador o empate · 0 = nada. Quien no ha puesto porra cuenta como 0-0.
 function pts(p,r){if(!r)return 0;if(!p)p=[0,0];if(p[0]==r[0]&&p[1]==r[1])return 5;const a=p[0]-p[1],b=r[0]-r[1];return a==b?3:Math.sign(a)==Math.sign(b)?2:0}
@@ -841,7 +843,7 @@ const rounds=()=>`<div class="round"><button data-j="-1" aria-label="Jornada ant
 // head: la cabecera de cada pantalla (título, subtítulo, botón Entrar/tu nombre, Admin y estado de sincronización).
 // tsegs: las tres subpestañas de Tabla (Clasificación · Miembros · Evolución).
 const tsegs=()=>`<div class="seg3">${[['clas','Clasificación'],['miembros','Miembros'],['evolucion','Evolución']].map(([k,l])=>`<button data-tsub="${k}" aria-pressed="${tsub==k}">${l}</button>`).join('')}</div>`;
-const head=(t,s)=>`<header class="top"><h1>${t}</h1><div style="display:flex;gap:6px;flex:none">${me===null?'':`<button class="adm coinbtn" data-t="apuestas" aria-label="Tus monedas">${coinIcon}${num(econ().E[me].saldo)}</button>`}<button class="adm" id="switch-me">${me===null?'Entrar':P[me]}</button>${me===ADMIN_IDX?`<button class="adm" data-t="admin" aria-label="Admin" title="Admin" ${tab=='admin'?'aria-current="page"':''}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg></button>`:''}</div></header><p class="sub">${s}</p>${syncHtml()}${tab=='tabla'?tsegs():''}`;
+const head=(t,s)=>`<header class="top"><h1>${t}</h1><div style="display:flex;gap:6px;flex:none">${me===null?'':`<button class="adm coinbtn" data-t="apuestas" aria-label="Tus monedas">${coinIcon}${num(econ().E[me].saldo)}</button>`}${me!==null&&PUSH_OK?`<button class="adm" data-bell="1" aria-label="Avisos" title="Avisos"><svg width="16" height="16" viewBox="0 0 24 24" fill="${pushPrefs&&pushPrefs.player===me?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></button>`:''}<button class="adm" id="switch-me">${me===null?'Entrar':P[me]}</button>${me===ADMIN_IDX?`<button class="adm" data-t="admin" aria-label="Admin" title="Admin" ${tab=='admin'?'aria-current="page"':''}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg></button>`:''}</div></header><p class="sub">${s}</p>${syncHtml()}${tab=='tabla'?tsegs():''}`;
 // tbl: construye una tabla de LaLiga (3 puntos por victoria, 1 por empate) a partir de unos marcadores. Desempata por diferencia de goles y goles a favor.
 function tbl(pick){const R={};TT.forEach(c=>R[c]={c,pj:0,gf:0,gc:0,pts:0});let n=0;
  J.forEach((ms,j)=>ms.forEach((m,i)=>{const r=pick(j+'.'+i);if(!r)return;n++;
@@ -1057,6 +1059,38 @@ function crModal(){
   return `<div class="cmodal" role="dialog" aria-label="${p.n}"><button class="cbk" data-crclose="1" aria-label="Cerrar"></button><div class="big">${crCromo(p,n)}</div>
    <div class="info">${n?`Tienes ${n}`:'No lo tienes'} · ${p.r}${n>1&&mine?` · repetido vale ${num(crVal(p.id))}`:''}</div>
    <div class="act">${n>1&&mine?`<button data-crsell="${p.id}|1">Vender 1 · +${num(crVal(p.id))}</button>`:''}<button data-crclose="1">Cerrar</button></div></div>`}
+// AVISOS (notificaciones push). El móvil se apunta en Supabase (porra_push) y una función programada (push-avisos, cada 10 min) manda los avisos:
+// sobre diario sin abrir (desde las 12:00) y porra pendiente (la víspera a las 19:00 y 1 hora antes del primer partido). Cada jugador elige cuáles quiere.
+const PUSH_OK='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+let pushSub=null,pushPrefs=null,pushOpen=false,pushMsg='',pushBusy=false;
+async function rpcGet(fn,body){const r=await fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:SB_RPC_H,body:JSON.stringify(body||{})});if(!r.ok)throw new Error(r.status);const t=await r.text();return t?JSON.parse(t):null}
+const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+async function pushInit(){if(!PUSH_OK)return;try{const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;pushSub=await reg.pushManager.getSubscription();
+  if(pushSub){const r=await rpcGet('push_estado',{p_endpoint:pushSub.endpoint});pushPrefs=r&&typeof r=='object'?r:null;if(!pushPrefs){await pushSub.unsubscribe();pushSub=null}}render()}catch(e){}}
+async function pushSave(prefs){const j=pushSub.toJSON();await rpcGet('push_guardar',{p_player:me,p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_prefs:{sobre:prefs.sobre,dia:prefs.dia,hora:prefs.hora}});pushPrefs={...prefs,player:me}}
+async function pushOn(){
+  if(me===null||pushBusy)return;pushBusy=true;pushMsg='';render();
+  try{
+    if(Notification.permission==='denied'){pushMsg='Las notificaciones están bloqueadas para esta web. Actívalas en los ajustes del navegador (candado junto a la dirección).';return}
+    const perm=await Notification.requestPermission();if(perm!=='granted'){pushMsg='No has dado permiso, así que no se pueden mandar avisos.';return}
+    const reg=await navigator.serviceWorker.ready;
+    if(!pushSub){const key=await rpcGet('push_clave');pushSub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)})}
+    await pushSave(pushPrefs||{sobre:true,dia:true,hora:true});pushMsg='Avisos activados en este móvil ✓'}
+  catch(e){pushMsg='No se pudo activar los avisos. Prueba otra vez ('+(e&&e.message||e)+').'}
+  finally{pushBusy=false;render()}}
+async function pushOff(){if(pushBusy)return;pushBusy=true;try{if(pushSub){const ep=pushSub.endpoint;await pushSub.unsubscribe();await rpcGet('push_quitar',{p_endpoint:ep})}pushSub=null;pushPrefs=null;pushMsg='Avisos desactivados en este móvil.'}catch(e){pushMsg='No se pudo desactivar ('+(e&&e.message||e)+').'}finally{pushBusy=false;render()}}
+async function pushPref(k){if(!pushSub||!pushPrefs)return;const n={...pushPrefs,[k]:!pushPrefs[k]};try{await pushSave(n)}catch(e){pushMsg='No se pudo guardar ('+(e&&e.message||e)+').'}render()}
+async function pushTest(){try{const reg=await navigator.serviceWorker.ready;await reg.showNotification('Le Porré',{body:'Así se verán los avisos. ¡Todo bien!',icon:'apple-touch-icon.png',tag:'prueba',data:{url:'./'}});pushMsg='Aviso de prueba enviado ✓'}catch(e){pushMsg='No se pudo mostrar el aviso de prueba.'}render()}
+function pushModal(){
+  if(!pushOpen||me===null)return '';
+  const on=!!(pushSub&&pushPrefs),mine=on&&pushPrefs.player===me,pr=pushPrefs||{};
+  const row=(k,t,d)=>`<label class="prow"><input type="checkbox" data-pref="${k}" ${mine&&pr[k]?'checked':''} ${mine?'':'disabled'}><span><b>${t}</b><small>${d}</small></span></label>`;
+  return `<div class="cmodal" role="dialog" aria-label="Avisos"><button class="cbk" data-pushclose="1" aria-label="Cerrar"></button>
+   <div class="card apanel"><h3>Avisos</h3>
+   <p class="sub" style="margin:0 0 10px">${on&&!mine?`Este móvil avisa ahora a <b>${P[pushPrefs.player]}</b>. Pulsa para que avise a <b>${P[me]}</b>.`:on?`Este móvil te avisa como <b>${P[me]}</b>.`:'Recibe avisos en este móvil aunque tengas la app cerrada.'}</p>
+   ${row('sobre','Sobre diario','Desde las 12:00 si aún no lo has abierto.')}${row('dia','Porra · la víspera','A las 19:00 del día anterior al primer partido, si te faltan porras.')}${row('hora','Porra · 1 hora antes','Una hora antes del primer partido, si te faltan porras.')}
+   ${pushMsg?`<p class="sub bmsg" style="margin:8px 0">${pushMsg}</p>`:''}
+   <div class="act">${mine?`<button data-pushtest="1">Probar aviso</button><button data-pushoff="1" ${pushBusy?'disabled':''}>Desactivar</button>`:`<button class="openb" data-pushon="1" ${pushBusy?'disabled':''}>${on?'Avisar a '+P[me]:'Activar avisos'}</button>`}<button data-pushclose="1">Cerrar</button></div></div></div>`}
 const views={
 // Pestaña PORRA: tus partidos de la jornada (primero los abiertos), contadores para tus goles y botones de exportar.
 porra(){const open=J[jor].map((_,i)=>i).filter(i=>!started(jor,i)),done=open.filter(i=>S.pred[jor+'.'+i+'.'+me]).length;
@@ -1112,7 +1146,7 @@ admin(){return head('Admin',mode=='pred'?'Añade o cambia la porra de cualquiera
 // ICONOS de la barra de pestañas (trazos simples; el nombre va en aria-label para lectores de pantalla).
 const NAVIC={jornada:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',tabla:'<path d="M3 20V11h5.5v9M8.5 20V4h7v16M15.5 20v-6H21v6"/>',porra:'<circle cx="12" cy="12" r="9"/><path d="m12 8 3.4 2.5-1.3 4H9.9l-1.3-4z"/><path d="M12 3v5M20.5 9.5l-5.1 1M17.4 19.6l-3.3-5.1M6.6 19.6l3.3-5.1M3.5 9.5l5.1 1"/>',apuestas:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/>',cromos:'<rect x="8" y="3" width="12" height="16" rx="2"/><path d="M5 7v12a2 2 0 0 0 2 2h10"/>'};
 const NAVT=[['jornada','Jornada'],['tabla','Tabla'],['porra','Porra'],['apuestas','Apuestas'],['cromos','Cromos']];
-function render(){try{localStorage.setItem(TAB_KEY,tab);localStorage.setItem(TSUB_KEY,tsub)}catch(e){}app.innerHTML=views[tab]();nav.innerHTML=NAVT.map(([k,l])=>`<button data-t="${k}" class="${k=='porra'?'mid':''}" aria-label="${l}" title="${l}" ${k==tab?'aria-current="page"':''}><svg width="${k=='porra'?30:26}" height="${k=='porra'?30:26}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAVIC[k]}</svg>${k=='cromos'&&(dailyInfo()||{}).listo?'<i class="ndot"></i>':''}</button>`).join('')}
+function render(){try{localStorage.setItem(TAB_KEY,tab);localStorage.setItem(TSUB_KEY,tsub)}catch(e){}app.innerHTML=views[tab]()+pushModal();nav.innerHTML=NAVT.map(([k,l])=>`<button data-t="${k}" class="${k=='porra'?'mid':''}" aria-label="${l}" title="${l}" ${k==tab?'aria-current="page"':''}><svg width="${k=='porra'?30:26}" height="${k=='porra'?30:26}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAVIC[k]}</svg>${k=='cromos'&&(dailyInfo()||{}).listo?'<i class="ndot"></i>':''}</button>`).join('')}
 // Los dos huecos del HTML que rellenamos.
 const app=document.getElementById('app'),nav=document.getElementById('nav');
 // CLICS. Un único oyente para todos los botones: según el botón (su id o sus data-…) hace una cosa u otra. Al final guarda y repinta.
@@ -1136,6 +1170,11 @@ if(d.t){
 if(d.tsub){tsub=d.tsub;render();scrollTo(0,0);return}
  // CROMOS: data-crsub (subpestaña), data-crpack (abrir sobre), data-crt (filtro tengo/faltan), data-cropen / data-crclose (ver un cromo), data-crmore (ver más), data-crsell y data-crsellall (vender).
  if(d.crsub){crSub=d.crsub;crOpen=null;crArm=false;render();scrollTo(0,0);return}
+ if(b.dataset.bell){pushOpen=true;pushMsg='';render();return}
+ if(b.dataset.pushclose){pushOpen=false;pushMsg='';render();return}
+ if(b.dataset.pushon){pushOn();return}
+ if(b.dataset.pushoff){pushOff();return}
+ if(b.dataset.pushtest){pushTest();return}
  if(d.crdaily){crOpenDaily();persist();render();if(lastPack&&!crMsg)scrollTo(0,0);return}
  if(d.crpack){crOpenPack(d.crpack);persist();render();if(lastPack&&!crMsg)scrollTo(0,0);return}
  if(d.crt){crQ.t=d.crt;crMore=60;render();return}
@@ -1162,6 +1201,7 @@ if(d.tsub){tsub=d.tsub;render();scrollTo(0,0);return}
  if(kind=='pred'&&tab=='admin'){const t=new Date();S.ed[k]=t.getDate()+'/'+(t.getMonth()+1);touch('set','ed',k,S.ed[k])}}
  // Guarda copia en el móvil, repinta y devuelve el foco al botón tocado (para poder tocar varias veces seguidas).
  persist();render();const f=d.s&&document.querySelector(`[data-s="${d.s}"]`);if(f)f.focus({preventScroll:true})});
+document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.pref){pushPref(e.target.dataset.pref)}});
 // Desplegables (jugador en Admin y jornada): al cambiar, se actualiza y se repinta.
 document.addEventListener('change',e=>{if(e.target.id=='who'){who=+e.target.value;render()}if(e.target.id=='jsel'){jor=+e.target.value;render()}if(e.target.id=='creq'){crQ.eq=e.target.value;crMore=60;render()}if(e.target.id=='crr'){crQ.r=e.target.value;crMore=60;render()}if(e.target.id=='cro'){crQ.o=e.target.value;crMore=60;render()}if(e.target.id=='crwho'){crWho=+e.target.value;crMore=60;render()}});
 // ARRANQUE: pinta la pantalla, envía lo que hubiera quedado pendiente y descarga lo último del servidor.
@@ -1170,6 +1210,7 @@ let crSyncMsg='';
 // Admin → "Sincronizar cartas": vuelve a descargar datos/cromos.json saltándose la copia guardada y repinta (rarezas, nombres, fotos).
 async function crSync(){crSyncMsg='Sincronizando…';render();try{const r=await fetch('datos/cromos.json?v='+Date.now(),{cache:'reload'});if(!r.ok)throw 0;const d=await r.json();CR=d;CRP=d.map(p=>({id:p.id,r:p.r}));CRB=Object.fromEntries(d.map(p=>[p.id,p]));crSyncMsg='✓ Cartas sincronizadas ('+d.length+' cromos)'}catch(e){crSyncMsg='No se pudo sincronizar. Prueba otra vez'}render();setTimeout(()=>{crSyncMsg='';if(tab=='admin')render()},4000)}
 const crLoad=fetch('datos/cromos.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{CR=d;CRP=d.map(p=>({id:p.id,r:p.r}));CRB=Object.fromEntries(d.map(p=>[p.id,p]));if(booted)render()});
+pushInit();
 Promise.race([crLoad,new Promise(r=>setTimeout(r,3000))]).catch(()=>{}).then(()=>{booted=true;render();paintSync();flush();pullRemote()});
 // Refresco automático cada 30 segundos mientras la app está a la vista.
 setInterval(()=>{if(!document.hidden)pullRemote()},30000);
