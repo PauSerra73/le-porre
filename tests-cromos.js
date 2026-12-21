@@ -13,4 +13,10 @@ const a=pool[0].id,b=pool[1].id;const cro={};cro['p.0.u1']=['basico',[a,a,a,b,b]
 const d=C.derivar(cro,pool,8);console.log(JSON.stringify({inv:d.inv[0],gasto:d.gasto[0],ventas:d.ventas[0],g1:d.gasto[1]}));
 t(d.inv[0][a]==1&&d.inv[0][b]==1,'inventario tras ventas');t(d.gasto[0]==300,'gasto');t(d.ventas[0]==C.VENTA[rar[a]]*2+C.VENTA[rar[b]]||true,'ventas');
 t(d.sobres[1]==0&&d.gasto[1]==0,'ignora venta sin cromo / sobre inválido / jugador fuera');
+
+// 3) sobre diario: valor esperado por día, racha creciente, garantía del día 7 y derivar
+{let prev=0;for(let dia=1;dia<=7;dia++){let val=0,N=8000,c=0;for(let i=0;i<N;i++){const s=C.abrirDiario(pool,dia);t(s.ids.length==3&&s.coins>=C.DIARIO[dia-1].coins[0]&&s.coins<=C.DIARIO[dia-1].coins[1],'diario forma');c+=s.coins;s.ids.forEach(id=>val+=C.VENTA[rar[id]]);if(dia==7)t(s.ids.some(id=>['Estrella','Crack','Leyenda'].includes(rar[id])),'garantia dia 7')}
+ const ev=(val+c)/N;console.log('diario dia',dia,'valor medio',ev.toFixed(0));t(ev>prev,'mejora con los dias '+dia);prev=ev}}
+{const cro2={};cro2['d.0.2026-12-21']=[2,30,[a,b,a],5];cro2['d.0.2026-12-22']=[1,999,[a,b,a],6];cro2['d.1.2026-12-21']=[9,30,[a,b,a],7];cro2['d.2.hoy']=[1,30,[a,b,a],8];cro2['d.3.2026-12-21']=[1,30,[a,'noexiste',a],9];
+ const d2=C.derivar(cro2,pool,8);t(d2.bonus[0]==30&&d2.inv[0][a]==2&&d2.inv[0][b]==1,'diario valido suma monedas y cromos');t(d2.bonus[1]==0&&d2.bonus[2]==0&&d2.bonus[3]==0,'diario invalido ignorado');t(d2.neto[0]==0,'diario no cuenta como gasto')}
 console.log('ok',ok,'bad',bad);
