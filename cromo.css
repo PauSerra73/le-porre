@@ -1,0 +1,37 @@
+/* Cromos de Le Porré. Uso: <div class="cromo r-estrella">…</div> generado por cromoHTML(p) en cromo.js */
+.cromo{container-type:inline-size;position:relative;width:100%;aspect-ratio:3/4}
+.cromo .ci{position:absolute;inset:0;border-radius:7cqw;overflow:hidden;
+  font-family:"Barlow Condensed","Arial Narrow","Roboto Condensed",system-ui,sans-serif;color:var(--tx,#fff);
+  background:var(--bg);box-shadow:0 0 0 .8cqw var(--bd) inset,0 1.4cqw 3cqw rgba(0,0,0,.35);isolation:isolate}
+.cromo .ci::before{content:"";position:absolute;inset:0;z-index:0;background:
+  radial-gradient(120% 70% at 50% 28%,var(--glow) 0,transparent 65%),
+  repeating-linear-gradient(115deg,rgba(255,255,255,.07) 0 3cqw,transparent 3cqw 7cqw)}
+.cromo .ci::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.28) 48%,transparent 60%);background-size:250% 100%;background-position:120% 0;transition:background-position .8s}
+.cromo:hover .ci::after{background-position:-20% 0}
+.cromo .ph{position:absolute;left:0;right:0;top:6%;bottom:19%;z-index:1;display:flex;align-items:flex-end;justify-content:center}
+.cromo .ph img{height:100%;width:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 1cqw 1.5cqw rgba(0,0,0,.35))}
+.cromo .ph svg{height:88%;opacity:.35}
+.cromo .dor{position:absolute;z-index:3;left:5.5cqw;top:4cqw;font-size:21cqw;line-height:.9;font-weight:800;text-shadow:0 .6cqw 0 rgba(0,0,0,.25)}
+.cromo .pos{position:absolute;z-index:3;left:5.5cqw;top:25cqw;font-size:7.6cqw;font-weight:700;letter-spacing:.3cqw;padding:.5cqw 2.4cqw;border-radius:2cqw;background:rgba(0,0,0,.38)}
+.cromo .esc{position:absolute;z-index:3;right:5cqw;top:4.5cqw;width:19cqw;height:19cqw;object-fit:contain;filter:drop-shadow(0 .6cqw .8cqw rgba(0,0,0,.4))}
+.cromo .tags{position:absolute;z-index:3;right:4.5cqw;top:26cqw;display:flex;flex-direction:column;gap:1.4cqw;align-items:flex-end}
+.cromo .tag{font-size:5.6cqw;font-weight:700;text-transform:uppercase;letter-spacing:.25cqw;padding:.6cqw 2.4cqw;border-radius:5cqw;background:var(--tagbg);color:var(--tagtx);box-shadow:0 .4cqw .8cqw rgba(0,0,0,.3)}
+.cromo .bar{position:absolute;z-index:3;left:0;right:0;bottom:0;height:20%;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  background:linear-gradient(180deg,rgba(0,0,0,.0),rgba(0,0,0,.55) 35%,rgba(0,0,0,.7))}
+.cromo .nom{font-size:8.4cqw;font-weight:800;text-transform:uppercase;letter-spacing:.2cqw;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;text-shadow:0 .6cqw 1cqw rgba(0,0,0,.5)}
+.cromo .sub{font-size:5.8cqw;font-weight:600;letter-spacing:.5cqw;text-transform:uppercase;opacity:.9}
+.cromo .sub b{color:var(--acc)}
+/* Rarezas */
+.r-cantera{--bg:linear-gradient(160deg,#a8734a,#6b4226 70%,#4a2c17);--bd:#d49a6a;--glow:rgba(255,200,150,.35);--acc:#ffcf9f;--tagbg:#3b2312;--tagtx:#ffd9b8}
+.r-titular{--bg:linear-gradient(160deg,#dfe5ea,#8f9aa5 65%,#5d6873);--bd:#fff;--glow:rgba(255,255,255,.6);--acc:#e8f1f8;--tx:#10171d;--tagbg:#2c3640;--tagtx:#e8f1f8}
+.r-titular .pos,.r-titular .bar{color:#fff}
+.r-titular .dor{text-shadow:0 .6cqw 0 rgba(255,255,255,.35)}
+.r-estrella{--bg:linear-gradient(160deg,#ffe58a,#e0a820 60%,#a56d0b);--bd:#fff3b8;--glow:rgba(255,248,200,.7);--acc:#fff0a8;--tx:#2b1b00;--tagbg:#4a2f00;--tagtx:#ffe9a0}
+.r-estrella .pos,.r-estrella .bar{color:#fff}
+.r-crack{--bg:linear-gradient(160deg,#a35cff,#5a1fc4 60%,#2b0b6e);--bd:#d9b8ff;--glow:rgba(210,170,255,.55);--acc:#e6ccff;--tagbg:#1c0846;--tagtx:#e6ccff}
+.r-leyenda{--bg:linear-gradient(135deg,#ff4d6d,#ff9f1c,#f9f871,#2ee6a6,#2f9bff,#b24dff,#ff4d6d);--bd:#fff;--glow:rgba(255,255,255,.6);--acc:#fff;--tx:#fff;--tagbg:#12081f;--tagtx:#fff}
+.r-leyenda .ci{background-size:300% 300%;animation:holo 6s linear infinite}
+@keyframes holo{to{background-position:300% 300%}}
+@media (prefers-reduced-motion:reduce){.r-leyenda .ci{animation:none}}
+.cromo.nuevo .ci{outline:0.8cqw solid #fff}
