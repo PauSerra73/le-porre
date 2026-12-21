@@ -1,0 +1,11 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cromos · Le Porré</title><link rel="stylesheet" href="cromo.css">
+<style>body{margin:0;background:#0f1420;color:#fff;font-family:system-ui}h2{margin:18px 12px 6px}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:12px}
+select{margin:12px;padding:8px;font-size:16px}</style>
+<select id="f"><option value="">Todos los equipos</option></select><select id="rr"><option value="">Todas las rarezas</option><option>Cantera</option><option>Titular</option><option>Estrella</option><option>Crack</option><option>Leyenda</option></select>
+<div class="g" id="g"></div><script src="cromo.js"></script><script>
+fetch('datos/cromos.json').then(r=>r.json()).then(D=>{
+ var eq=[...new Set(D.map(p=>p.eq))].sort();var f=document.getElementById('f');eq.forEach(e=>f.add(new Option(e,e)));
+ function draw(){var e=f.value,r=document.getElementById('rr').value;document.getElementById('g').innerHTML=D.filter(p=>(!e||p.eq==e)&&(!r||p.r==r)).slice(0,200).map(p=>cromoHTML(p)).join('')}
+ f.onchange=document.getElementById('rr').onchange=draw;draw()})
+</script></html>

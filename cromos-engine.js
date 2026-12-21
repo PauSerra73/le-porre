@@ -1,0 +1,40 @@
+/* Motor de cromos de Le Porré: sobres, inventario y ventas. Sin DOM, funciona en navegador y en Node.
+   Igual que las apuestas, NADA se guarda como "inventario": se guardan solo los EVENTOS en S.cro
+   y el inventario / gasto se calcula siempre a partir de ellos (así nunca se descuadra entre móviles).
+   Claves de S.cro (x = posición del jugador en P):
+     "p.<x>.<uid>" = [sobre, [id cromo, ...], ts]   → x abre un sobre (paga el precio del sobre)
+     "s.<x>.<uid>" = [id cromo, cantidad, ts]       → x vende repetidos (cobra cantidad × valor de su rareza)
+   uid = identificador único del evento. Un evento que no cuadra (vender un cromo que no tiene repetido, sobre que no existe…) se ignora. */
+(function(root){
+  var RAREZAS=['Cantera','Titular','Estrella','Crack','Leyenda'];
+  // Todo ajustable aquí. pesos = probabilidad relativa de cada rareza para cada cromo del sobre. min = rareza mínima garantizada en 1 cromo.
+  var SOBRES={
+    basico:{nombre:'Sobre básico',precio:300,n:5,pesos:{Cantera:50,Titular:30,Estrella:15,Crack:4.5,Leyenda:.5},min:null},
+    elite:{nombre:'Sobre élite',precio:1000,n:5,pesos:{Cantera:20,Titular:40,Estrella:28,Crack:10,Leyenda:2},min:'Estrella'}
+  };
+  // Lo que se cobra por vender un repetido (siempre queda al menos 1 de cada cromo). Más bajo que el coste esperado del sobre: no se puede "fabricar" monedas.
+  var VENTA={Cantera:10,Titular:25,Estrella:80,Crack:250,Leyenda:1000};
+  function rnd(){if(typeof crypto!=='undefined'&&crypto.getRandomValues){return crypto.getRandomValues(new Uint32Array(1))[0]/4294967296}return Math.random()}
+  function pick(pesos,min){var rs=RAREZAS.slice(Math.max(0,RAREZAS.indexOf(min||'Cantera')));var t=0,i;for(i=0;i<rs.length;i++)t+=pesos[rs[i]]||0;var u=rnd()*t;for(i=0;i<rs.length;i++){u-=pesos[rs[i]]||0;if(u<0)return rs[i]}return rs[rs.length-1]}
+  // pool: lista de cromos {id,r}. Devuelve los ids de un sobre nuevo.
+  function abrirSobre(pool,tipo){var s=SOBRES[tipo];if(!s)return null;var por={};pool.forEach(function(c){(por[c.r]=por[c.r]||[]).push(c.id)});
+    var out=[],g=s.min?Math.floor(rnd()*s.n):-1;
+    for(var i=0;i<s.n;i++){var r=pick(s.pesos,i===g?s.min:null);var l=por[r];if(!l||!l.length){l=pool.map(function(c){return c.id})}out.push(l[Math.floor(rnd()*l.length)])}
+    return out}
+  function uid(){return Date.now().toString(36)+Math.floor(rnd()*46656).toString(36)}
+  // cro: el objeto S.cro. pool: lista de cromos. nJug: nº de jugadores. Devuelve {inv[x]={id:n}, gasto[x], ventas[x], sobres[x]}.
+  function derivar(cro,pool,nJug){var rar={};pool.forEach(function(c){rar[c.id]=c.r});
+    var ev=[];for(var k in (cro||{})){var p=k.split('.'),v=cro[k],x=+p[1];if(!(x>=0&&x<nJug)||!Array.isArray(v))continue;
+      if(p[0]==='p'&&SOBRES[v[0]]&&Array.isArray(v[1])&&v[1].length===SOBRES[v[0]].n&&v[1].every(function(i){return rar[i]}))ev.push({t:'p',x:x,v:v,ts:+v[2]||0,k:k});
+      else if(p[0]==='s'&&rar[v[0]]&&v[1]>0&&v[1]%1===0)ev.push({t:'s',x:x,v:v,ts:+v[2]||0,k:k})}
+    ev.sort(function(a,b){return a.ts-b.ts||(a.k<b.k?-1:1)});
+    var inv=[],gasto=[],ventas=[],sobres=[];for(var i=0;i<nJug;i++){inv.push({});gasto.push(0);ventas.push(0);sobres.push(0)}
+    ev.forEach(function(e){var I=inv[e.x];
+      if(e.t==='p'){gasto[e.x]+=SOBRES[e.v[0]].precio;sobres[e.x]++;e.v[1].forEach(function(id){I[id]=(I[id]||0)+1})}
+      else{var id=e.v[0],n=Math.min(e.v[1],(I[id]||0)-1);if(n<=0)return;I[id]-=n;ventas[e.x]+=n*VENTA[rar[id]]}});
+    return{inv:inv,gasto:gasto,ventas:ventas,sobres:sobres,neto:gasto.map(function(g,i){return g-ventas[i]})}}
+  root.Cromos={RAREZAS:RAREZAS,SOBRES:SOBRES,VENTA:VENTA,abrirSobre:abrirSobre,derivar:derivar,uid:uid,
+    claveSobre:function(x,id){return'p.'+x+'.'+id},claveVenta:function(x,id){return's.'+x+'.'+id},
+    repetidos:function(inv){var o=[];for(var id in inv)if(inv[id]>1)o.push([id,inv[id]-1]);return o}};
+  if(typeof module!=='undefined')module.exports=root.Cromos;
+})(typeof window!=='undefined'?window:globalThis);
