@@ -12,9 +12,13 @@
   var RAREZAS=['Rotación','Titular','Estrella','Crack','Leyenda'];
   // Todo ajustable aquí. pesos = probabilidad relativa de cada rareza para cada cromo del sobre. min = rareza mínima garantizada en 1 cromo.
   var SOBRES={
-    basico:{nombre:'Sobre básico',precio:300,n:5,pesos:{Rotación:20,Titular:60,Estrella:15,Crack:4.5,Leyenda:.5},min:null},
-    elite:{nombre:'Sobre élite',precio:1000,n:5,pesos:{Rotación:8,Titular:52,Estrella:28,Crack:10,Leyenda:2},min:'Estrella'}
+    // n = cartas por sobre: n-1 jugadores (k vacío, con rareza) + 1 carta del combo Entrenador/Estadio/Escudo (COMBO; sin rareza, todas valen lo mismo).
+    // Otras colecciones de jugadores (mitos, históricos, jugador del mes…) llevan k propio y tendrán sus sobres aparte: no salen aquí.
+    basico:{nombre:'Sobre básico',precio:400,n:10,pesos:{Rotación:26,Titular:58,Estrella:12,Crack:3.5,Leyenda:.25},min:null},
+    elite:{nombre:'Sobre élite',precio:1500,n:10,pesos:{Rotación:8,Titular:52,Estrella:28,Crack:10,Leyenda:2},min:'Estrella'}
   };
+  // Los sobres de 5 cartas que ya se abrieron antes del cambio siguen valiendo (con su precio de entonces).
+  var ANTIGUO={basico:300,elite:1000},COMBO=['esc','est','ent'];
   // SOBRE DIARIO (gratis, una vez al día). dia = día de la racha (1-7; si faltas un día vuelve al 1). Da monedas (entre min y max) + 3 cromos; cuanto más larga la racha, mejores.
   // El día 7 garantiza 1 cromo Estrella o mejor.
   var DIARIO=[
@@ -26,15 +30,16 @@
     {coins:[75,150],pesos:{Rotación:12,Titular:45,Estrella:33,Crack:9,Leyenda:1}},
     {coins:[100,250],pesos:{Rotación:5,Titular:40,Estrella:40,Crack:13,Leyenda:2},min:'Estrella'}];
   // Lo que se cobra por vender un repetido (siempre queda al menos 1 de cada cromo). Más bajo que el coste esperado del sobre: no se puede "fabricar" monedas.
-  var VENTA={Rotación:10,Titular:25,Estrella:80,Crack:250,Leyenda:1000};
+  var VENTA={Rotación:10,Titular:25,Estrella:80,Crack:250,Leyenda:1000,Especial:25};
   function rnd(){if(typeof crypto!=='undefined'&&crypto.getRandomValues){return crypto.getRandomValues(new Uint32Array(1))[0]/4294967296}return Math.random()}
   function pick(pesos,min){var rs=RAREZAS.slice(Math.max(0,RAREZAS.indexOf(min||'Rotación')));var t=0,i;for(i=0;i<rs.length;i++)t+=pesos[rs[i]]||0;var u=rnd()*t;for(i=0;i<rs.length;i++){u-=pesos[rs[i]]||0;if(u<0)return rs[i]}return rs[rs.length-1]}
   // pool: lista de cromos {id,r}. Devuelve los ids de un sobre nuevo.
-  function abrirSobre(pool,tipo){var s=SOBRES[tipo];if(!s)return null;var por={};pool.forEach(function(c){(por[c.r]=por[c.r]||[]).push(c.id)});
-    var out=[],g=s.min?Math.floor(rnd()*s.n):-1;
-    for(var i=0;i<s.n;i++){var r=pick(s.pesos,i===g?s.min:null);var l=por[r];if(!l||!l.length){l=pool.map(function(c){return c.id})}out.push(l[Math.floor(rnd()*l.length)])}
+  function abrirSobre(pool,tipo){var s=SOBRES[tipo];if(!s)return null;var ext=pool.filter(function(c){return COMBO.indexOf(c.k)>=0});pool=pool.filter(function(c){return (c.k||'jug')==='jug'});var por={};pool.forEach(function(c){(por[c.r]=por[c.r]||[]).push(c.id)});
+    var nj=ext.length?s.n-1:s.n,out=[],g=s.min?Math.floor(rnd()*nj):-1;
+    for(var i=0;i<nj;i++){var r=pick(s.pesos,i===g?s.min:null);var l=por[r];if(!l||!l.length){l=pool.map(function(c){return c.id})}out.push(l[Math.floor(rnd()*l.length)])}
+    if(ext.length)out.push(ext[Math.floor(rnd()*ext.length)].id);
     return out}
-  function abrirDiario(pool,dia){var d=DIARIO[dia-1];if(!d)return null;var por={};pool.forEach(function(c){(por[c.r]=por[c.r]||[]).push(c.id)});
+  function abrirDiario(pool,dia){var d=DIARIO[dia-1];if(!d)return null;pool=pool.filter(function(c){return (c.k||'jug')==='jug'});var por={};pool.forEach(function(c){(por[c.r]=por[c.r]||[]).push(c.id)});
     var out=[],g=d.min?Math.floor(rnd()*3):-1;
     for(var i=0;i<3;i++){var r=pick(d.pesos,i===g?d.min:null);var l=por[r];if(!l||!l.length){l=pool.map(function(c){return c.id})}out.push(l[Math.floor(rnd()*l.length)])}
     return{coins:d.coins[0]+Math.floor(rnd()*(d.coins[1]-d.coins[0]+1)),ids:out}}
@@ -42,7 +47,7 @@
   // cro: el objeto S.cro. pool: lista de cromos. nJug: nº de jugadores. Devuelve {inv[x]={id:n}, gasto[x], ventas[x], sobres[x]}.
   function derivar(cro,pool,nJug){var rar={};pool.forEach(function(c){rar[c.id]=c.r});
     var ev=[],ofe={};for(var k in (cro||{})){var p=k.split('.'),v=cro[k],x=+p[1];if(!(x>=0&&x<nJug)||!Array.isArray(v))continue;
-      if(p[0]==='p'&&SOBRES[v[0]]&&Array.isArray(v[1])&&v[1].length===SOBRES[v[0]].n&&v[1].every(function(i){return rar[i]}))ev.push({t:'p',x:x,v:v,ts:+v[2]||0,k:k});
+      if(p[0]==='p'&&SOBRES[v[0]]&&Array.isArray(v[1])&&(v[1].length===SOBRES[v[0]].n||v[1].length===5)&&v[1].every(function(i){return rar[i]}))ev.push({t:'p',x:x,v:v,ts:+v[2]||0,k:k});
       else if(p[0]==='s'&&rar[v[0]]&&v[1]>0&&v[1]%1===0)ev.push({t:'s',x:x,v:v,ts:+v[2]||0,k:k});
       else if(p[0]==='t'&&p[2]&&(v[0]==='dar'||v[0]==='cambio'||v[0]==='venta')&&v[1]>=0&&v[1]<nJug&&v[1]%1===0&&v[1]!==x&&rar[v[2]]&&(v[0]==='dar'||(v[0]==='cambio'?!!rar[v[3]]:v[3]>=0&&v[3]<=1000000&&v[3]%1===0)))ev.push({t:'t',x:x,v:v,ts:+v[4]||0,k:k,uid:p[2]});
       else if(p[0]==='u'&&p[2]&&(v[0]==='ok'||v[0]==='no'||v[0]==='x')&&v[2]>=0&&v[2]<nJug)ev.push({t:'u',x:x,v:v,ts:+v[1]||0,k:k,uid:p[2]});
@@ -62,7 +67,7 @@
         if(o.tipo==='venta'){trato[o.to]-=o.extra;trato[o.from]+=o.extra}
         o.estado='aceptada';return}
       if(e.t==='d'){bonus[e.x]+=e.v[1];e.v[2].forEach(function(id){I[id]=(I[id]||0)+1});return}
-      if(e.t==='p'){gasto[e.x]+=SOBRES[e.v[0]].precio;sobres[e.x]++;e.v[1].forEach(function(id){I[id]=(I[id]||0)+1})}
+      if(e.t==='p'){gasto[e.x]+=e.v[1].length===5?ANTIGUO[e.v[0]]:SOBRES[e.v[0]].precio;sobres[e.x]++;e.v[1].forEach(function(id){I[id]=(I[id]||0)+1})}
       else{var id=e.v[0],n=Math.min(e.v[1],(I[id]||0)-1);if(n<=0)return;I[id]-=n;ventas[e.x]+=n*VENTA[rar[id]]}});
     return{inv:inv,gasto:gasto,ventas:ventas,sobres:sobres,bonus:bonus,trato:trato,ofertas:ofe,neto:gasto.map(function(g,i){return g-ventas[i]})}}
   root.Cromos={RAREZAS:RAREZAS,SOBRES:SOBRES,DIARIO:DIARIO,abrirDiario:abrirDiario,claveDiario:function(x,fecha){return'd.'+x+'.'+fecha},VENTA:VENTA,abrirSobre:abrirSobre,derivar:derivar,uid:uid,
