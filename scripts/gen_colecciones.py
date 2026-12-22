@@ -100,7 +100,7 @@ for id_, n, c, pos, dor, m in ESPECIALES2:
     if dor: e["d"] = dor
     d.append(e)
 # Leyendas que pasan a Mito: idolos de club. Se conserva su id leg-<id> para no romper cromos ya conseguidos.
-MITO_DE_LEYENDA = {"toquero", "aduriz", "valeron", "tamudo", "navas", "joaquin", "riquelme", "senna", "capdevila"}
+MITO_DE_LEYENDA = {"toquero", "aduriz", "valeron", "tamudo", "joaquin", "riquelme", "senna", "capdevila"}
 for id_, n, c, pos, dor in LEYENDAS:
     f = os.path.join(RAIZ, "cromos", "leg-" + id_ + ".webp")
     if not os.path.exists(f): continue
