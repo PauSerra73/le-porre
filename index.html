@@ -140,6 +140,7 @@ nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20
 /* CROMOS: pestaña de sobres y colección. El dibujo del cromo está en cromo.css. */
 .trd{display:flex;gap:8px;align-items:center;margin-bottom:8px}.trd>div{width:84px}.tform select,.tform input{width:100%;margin:6px 0}.tform input{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);font:600 15px var(--b)}.tform button[disabled],.sb button[disabled]{opacity:.45}
 .seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.seg3.s4{grid-template-columns:repeat(4,1fr);gap:6px}.seg3.s4 button{padding-left:4px;padding-right:4px;font-size:13px}
 .seg3 button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
 .pk{display:flex;gap:12px;align-items:center}
 .pk .pkimg{flex:none;width:64px;aspect-ratio:3/4;border-radius:10px;display:flex;align-items:center;justify-content:center;font:800 26px var(--d);color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.45),0 2px 6px rgba(0,0,0,.25)}
@@ -165,6 +166,14 @@ nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20
 .cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .cc{position:relative;display:block;width:100%;padding:0;border:0;background:none;min-height:0;border-radius:8px}
 .cc.falta .cromo{filter:grayscale(1) brightness(.55);opacity:.5}
+.lgh{margin:16px 0 8px;font-size:15px}.lgg{display:grid;gap:8px}
+.lg{display:flex;gap:10px;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px;opacity:.62}.lg.on{opacity:1}
+.lgi{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:#d5dad7;color:#8a938e}
+.lg.n1 .lgi{background:#b9815a;color:#fff}.lg.n2 .lgi{background:#a8b2bd;color:#fff}.lg.n3 .lgi{background:#e0ac2b;color:#fff}
+.lgt{min-width:0;flex:1}.lgt b{display:block;font-size:14px}.lgt small{display:block;color:var(--muted,#6a736e);font-size:12px;margin:1px 0 5px}
+.lgs{display:flex;align-items:center;gap:4px}.lgs i{width:16px;height:6px;border-radius:3px;background:#d5dad7}.lgs i.k1{background:#b9815a}.lgs i.k2{background:#a8b2bd}.lgs i.k3{background:#e0ac2b}
+.lgs em{margin-left:auto;font-style:normal;font-size:12px;color:var(--muted,#6a736e);font-variant-numeric:tabular-nums}
+.cromo.qq{display:grid;place-items:center;border-radius:8px;background:repeating-linear-gradient(135deg,#1b1e27 0 10px,#222634 10px 20px);border:1px dashed #4a5166;color:#8b93a7;font-size:26px;letter-spacing:2px;opacity:.85}
 .cn{position:absolute;z-index:8;right:4px;top:4px;background:var(--fg);color:var(--bg);font:800 12px var(--d);border-radius:10px;padding:1px 7px}
 .cmodal{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
 .cmodal .cbk{position:absolute;inset:0;width:100%;border:0;border-radius:0;background:rgba(0,0,0,.75);min-height:0}
@@ -174,6 +183,7 @@ nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20
 .flip>.fc,.flip>.bk{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .flip>.bk{transform:rotateY(180deg)}
 .flip[data-crflip]{cursor:pointer}
+.cmodal .cnav{position:relative;display:flex;align-items:center;gap:14px;color:#fff}.cmodal .cnav button{width:44px;min-height:40px;font-size:24px;line-height:1;padding:0}.cmodal .cnav button:disabled{opacity:.3}.cmodal .cnav span{min-width:60px;text-align:center;font-size:13px}
 .cmodal .act{position:relative;display:flex;gap:8px;width:min(86vw,340px)}
 .cmodal .act button{flex:1}
 .cmodal .info{position:relative;color:#fff;text-align:center;font-size:13px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
@@ -206,6 +216,7 @@ nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20
 <nav id="nav"></nav>
 <script src="cromos-engine.js"></script>
 <script src="cromo.js"></script>
+<script src="logros.js"></script>
 <script>
 // PANTALLA DE ERROR. Está en su propio bloque a propósito: si la app tuviera un fallo, este bloque seguiría funcionando y enseñaría el error en vez de dejar la página en blanco.
 (function(){
@@ -832,7 +843,7 @@ async function pullRemote(){
 
 // ESTADO DE LA PANTALLA (no se guarda): tab = pestaña activa · jor = jornada que se ve (empieza en la 17) · mode = Porras/Resultados en Admin · who = jugador elegido en Admin · mem = tabla de Miembros que se ve · evoMode = Posición/Puntos · wipeArm/resetArm = "toca otra vez para confirmar".
 /* Pestaña recordada: al recargar se vuelve a la última que se estaba viendo (Admin solo si eres el admin). */
-const TAB_KEY='porra-tab-v1',TSUB_KEY='porra-tsub-v1';let tab0='porra',tsub='clas';try{let s=localStorage.getItem(TAB_KEY);if(s==='miembros'||s==='evolucion'){tsub=s;s='tabla'}else{const t=localStorage.getItem(TSUB_KEY);if(['clas','miembros','evolucion'].includes(t))tsub=t}if(['porra','jornada','tabla','apuestas','cromos'].includes(s)||(s==='admin'&&me===ADMIN_IDX))tab0=s}catch(e){}
+const TAB_KEY='porra-tab-v1',TSUB_KEY='porra-tsub-v1';let tab0='porra',tsub='clas';try{let s=localStorage.getItem(TAB_KEY);if(s==='miembros'||s==='evolucion'){tsub=s;s='tabla'}else{const t=localStorage.getItem(TSUB_KEY);if(['clas','miembros','evolucion','logros'].includes(t))tsub=t}if(['porra','jornada','tabla','apuestas','cromos'].includes(s)||(s==='admin'&&me===ADMIN_IDX))tab0=s}catch(e){}
 try{const q=new URLSearchParams(location.search).get('t');if(['porra','jornada','tabla','apuestas','cromos'].includes(q)){tab0=q;history.replaceState(null,'',location.pathname)}}catch(e){}
 let tab=tab0,prevTab='porra',jor=L,mode='res',who=0,mem=me===null?0:me,evoMode='pos',wipeArm=false,resetArm=false;
 // PUNTOS. pts(porra, resultado): 5 = marcador exacto · 3 = mismo ganador (o empate) y misma diferencia de goles · 2 = solo acierta ganador o empate · 0 = nada. Quien no ha puesto porra cuenta como 0-0.
@@ -853,7 +864,7 @@ function matchCard(j,i,kind,x){const m=J[j][i],mk=j+'.'+i,k=kind=='res'?mk:mk+'.
 const rounds=()=>`<div class="round"><button data-j="-1" aria-label="Jornada anterior" ${jor==0?'disabled':''}>‹</button><select id="jsel" aria-label="Jornada">${J.map((_,j)=>`<option value="${j}" ${j==jor?'selected':''}>${label(j)}</option>`).join('')}</select><button data-j="1" aria-label="Jornada siguiente" ${jor==J.length-1?'disabled':''}>›</button></div>`;
 // head: la cabecera de cada pantalla (título, subtítulo, botón Entrar/tu nombre, Admin y estado de sincronización).
 // tsegs: las tres subpestañas de Tabla (Clasificación · Miembros · Evolución).
-const tsegs=()=>`<div class="seg3">${[['clas','Clasificación'],['miembros','Miembros'],['evolucion','Evolución']].map(([k,l])=>`<button data-tsub="${k}" aria-pressed="${tsub==k}">${l}</button>`).join('')}</div>`;
+const tsegs=()=>`<div class="seg3 s4">${[['clas','Clasificación'],['miembros','Miembros'],['evolucion','Evolución'],['logros','Logros']].map(([k,l])=>`<button data-tsub="${k}" aria-pressed="${tsub==k}">${l}</button>`).join('')}</div>`;
 const head=(t,s)=>`<header class="top"><h1>${t}</h1><div style="display:flex;gap:6px;flex:none">${me===null?'':`<button class="adm coinbtn" data-t="apuestas" aria-label="Tus monedas">${coinIcon}${num(econ().E[me].saldo)}</button>`}${me!==null&&PUSH_OK?`<button class="adm" data-bell="1" aria-label="Avisos" title="Avisos"><svg width="16" height="16" viewBox="0 0 24 24" fill="${pushPrefs&&pushPrefs.player===me?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></button>`:''}<button class="adm" id="switch-me">${me===null?'Entrar':P[me]}</button>${me===ADMIN_IDX?`<button class="adm" data-t="admin" aria-label="Admin" title="Admin" ${tab=='admin'?'aria-current="page"':''}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg></button>`:''}</div></header><p class="sub">${s}</p>${syncHtml()}${tab=='tabla'?tsegs():''}`;
 // tbl: construye una tabla de LaLiga (3 puntos por victoria, 1 por empate) a partir de unos marcadores. Desempata por diferencia de goles y goles a favor.
 function tbl(pick){const R={};TT.forEach(c=>R[c]={c,pj:0,gf:0,gc:0,pts:0});let n=0;
@@ -1028,7 +1039,7 @@ const CR_FTAGS=['Fichajazo','Promesa','Veterano','Canterano','Capitán'];
 const CR_SECS=[['jug','Jugadores'],['club','Club'],['esp','Especiales']];
 // Sección del álbum de cada carta: Club junta escudo+estadio+entrenador (una fila por club). Una carta con h:1 es un easter egg: no se ve ni cuenta en el álbum hasta que la consigues.
 const crSec=p=>({esc:'club',est:'club',ent:'club',mvp:'esp',esp:'esp',leg:'esp'}[p.k]||'jug')  // los ídolos (k ido) viven dentro de Jugadores;
-let crSub='sobres',crWho=null,crQ={eq:'',r:'',t:'todos',o:'eq',s:'jug'},crOpen=null,crBack=false,crMore=60,lastPack=null,crMsg='',crArm=false;
+let crSub='sobres',crWho=null,crQ={eq:'',r:'',t:'todos',o:'eq',s:'jug'},crOpen=null,crNav=[],crBack=false,crMore=60,lastPack=null,crMsg='',crArm=false;
 const crX=()=>crWho===null?(me===null?0:me):crWho;
 const rcls=r=>r.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const RCOL=['Rotación','Titular','Estrella','Crack','Ídolo'];
@@ -1071,14 +1082,14 @@ function crSobres(){
   else h+=`<p class="sub">Tu saldo: ${coinIcon}${num(saldo)}. Las monedas son las mismas que las de las apuestas. Puedes vender los repetidos en la pestaña Vender.</p>`;
   return h}
 function crColeccion(){
-  const x=crX(),inv=econ().C.inv[x],vis=p=>!p.h||inv[p.id],secs=CR_SECS.filter(([k])=>CR.some(p=>crSec(p)==k&&vis(p))),sk=secs.some(([k])=>k==crQ.s)?crQ.s:'jug',jug=sk=='jug',club=sk=='club',CS=CR.filter(p=>crSec(p)==sk&&vis(p)),own=CS.filter(p=>inv[p.id]).length,tot=CS.length;
+  const x=crX(),inv=econ().C.inv[x],vis=p=>true,secs=CR_SECS.filter(([k])=>CR.some(p=>crSec(p)==k&&vis(p))),sk=secs.some(([k])=>k==crQ.s)?crQ.s:'jug',jug=sk=='jug',club=sk=='club',CS=CR.filter(p=>crSec(p)==sk&&vis(p)),own=CS.filter(p=>inv[p.id]).length,tot=CS.length;
   let h=`<label class="sub" for="crwho">Álbum de</label><select id="crwho" aria-label="Álbum de">${P.map((p,i)=>`<option value="${i}" ${i==x?'selected':''}>${p}${i===me?' (tú)':''}</option>`).join('')}</select>`;
   if(secs.length>1)h+=`<div class="secs">${secs.map(([k,l])=>{const a=CR.filter(p=>crSec(p)==k&&vis(p));return `<button data-crsec="${k}" aria-pressed="${sk==k}">${l}<small>${a.filter(p=>inv[p.id]).length} / ${a.length}</small></button>`}).join('')}</div>`;
   h+=`<div class="card"><div class="meta"><span>Cromos distintos</span><b>${own} / ${tot}</b></div><div class="cprog"><i style="width:${tot?own/tot*100:0}%"></i></div><div class="rp">`
     +(jug?RCOL.map(r=>{const a=CS.filter(p=>p.r==r),o=a.filter(p=>inv[p.id]).length;return `<span class="o-${rcls(r)}" style="width:10px;height:10px;border-radius:50%;display:inline-block"></span><span>${r}</span><b>${o} / ${a.length}</b>`}).join(''):'')+'</div></div>';
   const eqs=[...new Map(CS.map(p=>[p.c,p.eq]))].sort((a,b)=>a[1].localeCompare(b[1]));
   // Ordenar: si ya filtras por equipo o por rareza, esa opción de orden no tiene sentido y se quita.
-  const ords=[['eq','Por equipo'],['az','A–Z'],['r','Por rareza'],['pos','Por posición']].filter(([k])=>!(k=='eq'&&crQ.eq)&&!(k=='pos'&&!jug)&&!(k=='r'&&!jug)&&!(k=='r'&&crQ.r&&!crQ.r.startsWith('t:')));
+  const ords=[['eq',crQ.eq?'Por dorsal':'Por equipo'],['r','Por rareza'],['pos','Por posición']].filter(([k])=>!(k=='pos'&&!jug)&&!(k=='r'&&!jug)&&!(k=='r'&&crQ.r&&!crQ.r.startsWith('t:')));
   if(!ords.some(([k])=>k==crQ.o))crQ.o=ords[0][0];
   // 4 desplegables en dos filas: arriba Todos/Tengo/Faltan + orden; abajo equipo + rareza o etiqueta (Promesa, Fichajazo…).
   if(club)h+=`<div class="crf crf1"><select id="crt" aria-label="Mostrar">${[['todos','Todos'],['tengo','Tengo'],['faltan','Faltan']].map(([k,l])=>`<option value="${k}" ${crQ.t==k?'selected':''}>${l}</option>`).join('')}</select></div>`;else h+=`<div class="crf crf2"><select id="crt" aria-label="Mostrar">${[['todos','Todos'],['tengo','Tengo'],['faltan','Faltan']].map(([k,l])=>`<option value="${k}" ${crQ.t==k?'selected':''}>${l}</option>`).join('')}</select>`
@@ -1086,13 +1097,14 @@ function crColeccion(){
    +`<div class="crf ${jug?'crf2':'crf1'}"><select id="creq" aria-label="Equipo"><option value="">Equipos</option>${eqs.map(([c,n])=>`<option value="${c}" ${crQ.eq==c?'selected':''}>${n}</option>`).join('')}</select>`
    +`${jug?`<select id="crr" aria-label="Rareza o etiqueta"><option value="">Rarezas</option><optgroup label="Rareza">${RCOL.map(r=>`<option value="${r}" ${crQ.r==r?'selected':''}>${r}</option>`).join('')}</optgroup>${jug?`<optgroup label="Etiqueta">${CR_FTAGS.map(t=>`<option value="t:${t}" ${crQ.r=='t:'+t?'selected':''}>${t}</option>`).join('')}</optgroup>`:''}</select>`:''}</div>`;
   const L=CS.filter(p=>(!crQ.eq||p.c==crQ.eq)&&(!crQ.r||(crQ.r.startsWith('t:')?p.t.includes(crQ.r.slice(2)):p.r==crQ.r))&&(crQ.t=='todos'||(crQ.t=='tengo')==!!inv[p.id]));
-  const POS=['POR','DEF','MED','DEL'],az=(a,b)=>a.n.localeCompare(b.n);
+  const POS=['POR','DEF','MED','DEL'],eqI=c=>eqs.findIndex(e=>e[0]==c),dn=p=>p.d&&+p.d>0?+p.d:999,az=(a,b)=>eqI(a.c)-eqI(b.c)||dn(a)-dn(b)||a.n.localeCompare(b.n); // dentro de un club: por dorsal (el 1, Sivera, primero)
   if(club){ // una fila por club: escudo, estadio, entrenador. Todos/Tengo/Faltan miran la fila entera.
     const KO={esc:0,est:1,ent:2},rows=eqs.map(([c,n])=>({n,l:CS.filter(p=>p.c==c).sort((a,b)=>KO[a.k]-KO[b.k])}))
       .filter(r=>crQ.t=='todos'||(crQ.t=='tengo'?r.l.some(p=>inv[p.id]):r.l.some(p=>!inv[p.id])));
     L.length=0;rows.forEach(r=>L.push(...r.l));
-  }else if(crQ.o=='az')L.sort(az);else if(crQ.o=='r')L.sort((a,b)=>RCOL.indexOf(b.r)-RCOL.indexOf(a.r)||az(a,b));else if(crQ.o=='pos')L.sort((a,b)=>POS.indexOf(a.pos)-POS.indexOf(b.pos)||az(a,b));
-  h+=`<p class="sub">${club?L.length/3+' club'+(L.length==3?'':'es'):L.length+' cromo'+(L.length==1?'':'s')}</p><div class="cgrid">`+L.slice(0,crMore).map(p=>`<button class="cc ${inv[p.id]?'':'falta'}" data-cropen="${p.id}" aria-label="${p.n}">${crCromo(p,inv[p.id])}${inv[p.id]>1?`<i class="cn">×${inv[p.id]}</i>`:''}</button>`).join('')+'</div>';
+  }else if(crQ.o=='eq')L.sort(az);else if(crQ.o=='r')L.sort((a,b)=>RCOL.indexOf(b.r)-RCOL.indexOf(a.r)||az(a,b));else if(crQ.o=='pos')L.sort((a,b)=>POS.indexOf(a.pos)-POS.indexOf(b.pos)||az(a,b));
+  crNav=L.filter(p=>inv[p.id]).map(p=>p.id);
+  h+=`<p class="sub">${club?L.length/3+' club'+(L.length==3?'':'es'):L.length+' cromo'+(L.length==1?'':'s')}</p><div class="cgrid">`+L.slice(0,crMore).map(p=>p.h&&!inv[p.id]?`<div class="cc" aria-label="Cromo secreto"><div class="cromo qq"><b>???</b></div></div>`:`<button class="cc ${inv[p.id]?'':'falta'}" data-cropen="${p.id}" aria-label="${p.n}">${crCromo(p,inv[p.id])}${inv[p.id]>1?`<i class="cn">×${inv[p.id]}</i>`:''}</button>`).join('')+'</div>';
   if(L.length>crMore)h+=`<button data-crmore="1" style="width:100%;margin-top:12px">Ver más (${L.length-crMore})</button>`;
   return h}
 // VENDER: dos modos. "A la tienda" (precio fijo por rareza, ver abajo) y "A otros jugadores" (dar, intercambiar o vender a un precio que pone el vendedor, incluso 0).
@@ -1146,13 +1158,19 @@ function crTienda(){
    +rep.map(([id,n])=>{const p=CRB[id];return `<div class="srow"><div>${cromoHTML(p,'',true)}</div><div><strong>${p.n}</strong><div class="sub">${p.r} · ${p.eq} · ${n} repetido${n==1?'':'s'}</div><div class="sb"><button data-crsell="${id}|1">Vender 1 · +${num(crVal(id))}</button>${n>1?`<button data-crsell="${id}|${n}">Vender ${n} · +${num(n*crVal(id))}</button>`:''}</div></div></div>`}).join('')+'</div>';
   return h}
 // Solo los jugadores normales tienen dorso (con sus datos). Clubes (escudo, estadio, entrenador) y especiales (MVP, Balón de Oro, Leyendas, Ídolo) no.
-// DORSO_ON = false: la función está CONGELADA (no se puede girar nada) hasta tener cantera y posición exacta de todos los jugadores. Para activarla basta con ponerlo en true.
-const DORSO_ON=false,conDorso=p=>DORSO_ON&&(!p.k||p.k==='jug');
+// DORSO_ON: al tocar un cromo de jugador se ve más grande y, al volver a tocarlo, su reverso (año de nacimiento, país, cantera, valor y posición exacta; datos de Transfermarkt en datos/reverso_tm.json). Clubes y especiales sin reverso.
+const DORSO_ON=true,conDorso=p=>DORSO_ON&&(!p.k||p.k==='jug');
+// Deslizar entre los cromos que tienes (en el orden y filtros del álbum): izquierda = siguiente, derecha = anterior.
+{let sx=0,sy=0,ok=false;
+ document.addEventListener('touchstart',e=>{ok=!!(crOpen&&e.target.closest&&e.target.closest('.cmodal')&&e.touches.length==1);if(ok){sx=e.touches[0].clientX;sy=e.touches[0].clientY}},{passive:true});
+ document.addEventListener('touchend',e=>{if(!ok)return;ok=false;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy)*1.5)return;
+  const b=document.querySelector(`.cmodal [data-crnav="${dx<0?1:-1}"]`);if(b&&!b.disabled){b.click()}},{passive:true});}
 function crModal(){
   if(!crOpen||!CRB[crOpen])return '';
-  const p=CRB[crOpen],x=crX(),n=econ().C.inv[x][p.id]||0,mine=x===me&&me!==null;
+  const p=CRB[crOpen],x=crX(),n=econ().C.inv[x][p.id]||0,mine=x===me&&me!==null,ni=crSub=='coleccion'?crNav.indexOf(p.id):-1,nav=ni>=0&&n>0&&crNav.length>1;
   return `<div class="cmodal" role="dialog" aria-label="${p.n}"><button class="cbk" data-crclose="1" aria-label="Cerrar"></button><div class="big">${n&&conDorso(p)?`<div class="flip ${crBack?'back':''}" data-crflip="1" role="button" aria-label="Girar la carta"><div class="fc">${crCromo(p,n)}</div><div class="bk">${cromoBack(p,'')}</div></div>`:crCromo(p,n)}</div>
    <div class="info">${n?`Tienes ${n}`:'No lo tienes'} · ${p.r}${n&&conDorso(p)?' · toca la carta para girarla':''}${n>1&&mine?` · repetido vale ${num(crVal(p.id))}`:''}</div>
+   ${nav?`<div class="cnav"><button data-crnav="-1" aria-label="Anterior" ${ni<=0?'disabled':''}>‹</button><span>${ni+1} / ${crNav.length}</span><button data-crnav="1" aria-label="Siguiente" ${ni>=crNav.length-1?'disabled':''}>›</button></div>`:''}
    <div class="act">${n>1&&mine?`<button data-crsell="${p.id}|1">Vender 1 · +${num(crVal(p.id))}</button>`:''}<button data-crclose="1">Cerrar</button></div></div>`}
 // AVISOS (notificaciones push). El móvil se apunta en Supabase (porra_push) y una función programada (push-avisos, cada 10 min) manda los avisos:
 // sobre diario sin abrir (desde las 12:00) y porra pendiente (la víspera a las 19:00 y 1 hora antes del primer partido). Cada jugador elige cuáles quiere.
@@ -1186,6 +1204,16 @@ function pushModal(){
    ${row('sobre','Sobre diario','Desde las 12:00 si aún no lo has abierto.')}${row('dia','Porra · la víspera','A las 19:00 del día anterior al primer partido, si te faltan porras.')}${row('hora','Porra · 1 hora antes','Una hora antes del primer partido, si te faltan porras.')}${row('apuesta','Apuestas · resultado','Cuando se resuelve un partido: lo que has ganado o perdido.')}${row('oferta','Cromos · ofertas','Cuando otro jugador te ofrece, te regala o te propone un cambio de cromo.')}
    ${pushMsg?`<p class="sub bmsg" style="margin:8px 0">${pushMsg}</p>`:''}
    <div class="act">${mine?`<button data-pushtest="1">Probar aviso</button><button data-pushoff="1" ${pushBusy?'disabled':''}>Desactivar</button>`:`<button class="openb" data-pushon="1" ${pushBusy?'disabled':''}>${on?'Avisar a '+P[me]:'Activar avisos'}</button>`}<button data-pushclose="1">Cerrar</button></div></div></div>`}
+// LOGROS: se calculan siempre a partir de lo que ya hay (porras, apuestas y cromos); ver logros.js.
+let lgWho=null;
+function lgCtx(){const E=econ(),partidos=[],jornadas=[];
+  J.forEach((ms,j)=>{const st=stats(j);ms.forEach((_,i)=>{const r=S.res[j+'.'+i];if(r)partidos.push({pts:P.map((_,x)=>pts(S.pred[j+'.'+i+'.'+x],r))})});
+    if(!ms.some((_,i)=>S.res[j+'.'+i]))return;
+    const a=awards(j),done=!!(a&&a.done);
+    jornadas.push({done,pts:st.map(o=>o.t),ex:st.map(o=>o.ex),mvp:done?a.m.map(o=>o.x):[],lvp:done?a.l.map(o=>o.x):[],pleno:P.map((_,x)=>done&&ms.every((_,i)=>pts(S.pred[j+'.'+i+'.'+x],S.res[j+'.'+i])>0))})});
+  const bets=E.bets.map(b=>{const r=E.res[b.k]||betResult(b);return{x:b.x,t:b.t,q:b.q,st:r.st,stake:r.stake,pay:r.pay}});
+  return{nP:P.length,partidos,jornadas,bets,C:E.C,pool:CR,cro:S.cro}}
+const LG_G=[['porra','Porra'],['cromos','Cromos'],['apuestas','Apuestas'],['clubes','Clubes']];
 const views={
 // Pestaña PORRA: tus partidos de la jornada (primero los abiertos), contadores para tus goles y botones de exportar.
 porra(){const open=J[jor].map((_,i)=>i).filter(i=>!started(jor,i)),done=open.filter(i=>S.pred[jor+'.'+i+'.'+me]).length;
@@ -1201,8 +1229,17 @@ jornada(){const a=awards(jor);let h=head('La jornada','Exacto +5 · ganador y di
   return '<h2>Clasificación de la jornada</h2><div>'+s.map((o,n)=>{if(n==0||o.t!=s[n-1].t)pos=n+1;return `<div class="rank"><span class="pos">${pos}</span><span class="name">${o.name}<br><small class="sub">${o.ex} exacto${o.ex==1?'':'s'}</small></span><span class="total">${o.t}</span></div>`}).join('')+'</div>'+(full(jor)?'':'<p class="sub">Provisional: aún quedan partidos por jugar.</p>')})();
  return h+mini+(mini?exportBlock('jornada','Exportar clasificación de la jornada'):'')+(mdDay(jor)?exportBlock('menu','Exportar menú del día'):'')+'<p class="sub">✎ Predicción editada por el admin. s.p. = sin porra: cuenta como 0-0.</p>'},
 // Pestaña TABLA: clasificación general sumando todas las jornadas (desempata por marcadores exactos).
-tabla(){return tsub=='miembros'?views.miembros():tsub=='evolucion'?views.evolucion():views.clas()},
+tabla(){return tsub=='miembros'?views.miembros():tsub=='evolucion'?views.evolucion():tsub=='logros'?views.logros():views.clas()},
 clas(){const all=allRows();return head('Clasificación','Todas las jornadas. Empates: más marcadores exactos.')+'<div>'+all.map((o,n)=>`<div class="rank ${n===0?'p1':n===1?'p2':n===2?'p3':n>=6?'rel':''}"><span class="pos">${n+1}</span><span class="name">${o.name}<br><small class="sub">${o.ex} exactos · ${o.m} MVP · ${o.l} LVP</small></span><span class="total">${o.t}</span></div>`).join('')+'</div>'+(lastPlayed()>=0?exportBlock('tabla','Exportar clasificación'):'')},
+// Pestaña LOGROS: insignias con nivel (bronce/plata/oro) y lo que falta para el siguiente.
+logros(){const x=lgWho===null?(me===null?0:me):lgWho,R=Logros.calcular(lgCtx())[x],tot=Logros.LISTA.length,ganados=R.l.filter(o=>o.nivel>0).length,max=R.l.reduce((s,o,i)=>s+Logros.LISTA[i].t.length,0),pun=R.l.reduce((s,o)=>s+o.nivel,0);
+ const nfmt=v=>v>=1000?num(v):String(v);
+ return head('Logros','Se consiguen solos con lo que haces en la porra, los cromos y las apuestas.')
+ +`<label class="sub" for="lgwho">Logros de</label><select id="lgwho" aria-label="Logros de">${P.map((p,i)=>`<option value="${i}" ${i==x?'selected':''}>${p}${i===me?' (tú)':''}</option>`).join('')}</select>`
+ +`<div class="card"><div class="meta"><span>Logros desbloqueados</span><b>${ganados} / ${tot}</b></div><div class="cprog"><i style="width:${pun/max*100}%"></i></div><p class="sub" style="margin:6px 0 0">${pun} de ${max} niveles</p></div>`
+ +LG_G.map(([g,gn])=>`<h3 class="lgh">${gn}</h3><div class="lgg">`+Logros.LISTA.map((d,i)=>[d,R.l[i]]).filter(([d])=>d.g==g).map(([d,o])=>{const full=o.nivel>=d.t.length,pct=o.sig?Math.min(100,o.valor/o.sig*100):100;
+   return `<div class="lg n${o.nivel} ${o.nivel?'on':''}"><div class="lgi" aria-hidden="true"><span>${o.nivel?'★':'☆'}</span></div><div class="lgt"><b>${d.n}</b><small>${d.d}</small>
+   <div class="lgs">${d.t.map((u,k)=>`<i class="${o.nivel>k?'k'+(k+1):''}" title="${nfmt(u)}"></i>`).join('')}<em>${full?'Completado':`${nfmt(o.valor)} / ${nfmt(o.sig)}`}</em></div></div></div>`}).join('')+'</div>').join('')},
 // Pestaña MIEMBROS: la tabla de LaLiga que saldría con las porras de cada jugador (o la real).
 miembros(){const sel=mem,t=table(sel),real=sel<0,fp=v=>v>0?'▲'+v:v<0?'▼'+-v:'=',sg=v=>v>0?'+'+v:v<0?'−'+-v:'0';
  return head('Miembros',real?'Tabla real de LaLiga con los resultados puestos en la app.':sel===me?'Así quedaría LaLiga con tus porras de los partidos ya jugados.':`Así quedaría LaLiga con las porras de ${P[sel]} en los partidos ya jugados.`)
@@ -1279,6 +1316,7 @@ if(d.tsub){tsub=d.tsub;render();scrollTo(0,0);return}
  if(d.crpack){crOpenPack(d.crpack);persist();render();if(lastPack&&!crMsg)scrollTo(0,0);return}
  if(d.crt){crQ.t=d.crt;crMore=60;render();return}
  if(d.crsec){crQ.s=d.crsec;crQ.eq='';crQ.r='';crMore=60;render();return}
+ if(d.crnav){const i=crNav.indexOf(crOpen)+ +d.crnav;if(i>=0&&i<crNav.length){crOpen=crNav[i];crBack=false;render()}return}
  if(d.cropen){crOpen=d.cropen;crBack=false;render();return}
  if(d.crflip){crBack=!crBack;const f=document.querySelector('.cmodal .flip');if(f)f.classList.toggle('back',crBack);return}
  if(d.crclose){crOpen=null;render();return}
@@ -1315,7 +1353,7 @@ document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.pre
 // Desplegables (jugador en Admin y jornada): al cambiar, se actualiza y se repinta.
 document.addEventListener('input',e=>{if(e.target.id=='txp')tx.price=e.target.value});
 document.addEventListener('change',e=>{const t=e.target;if(t.id=='txt'){tx.tipo=t.value;txMsg='';render();return}if(t.id=='txo'){tx.to=+t.value;txMsg='';render();return}if(t.id=='txg'){tx.give=t.value;render();return}if(t.id=='txw'){tx.want=t.value;render();return}if(t.id=='txp'){tx.price=t.value;return}if(t.dataset&&t.dataset.cer){const c=CRB[t.dataset.cer];if(c)ceSave(c.id,t.value,c.t);return}if(t.id=='ceq'){ceQ.q=t.value;ceMore=40;render();return}if(t.id=='ceeq'){ceQ.eq=t.value;ceMore=40;render();return}if(t.id=='cerf'){ceQ.r=t.value;ceMore=40;render();return}
-if(e.target.id=='who'){who=+e.target.value;render()}if(e.target.id=='jsel'){jor=+e.target.value;render()}if(e.target.id=='crt'){crQ.t=e.target.value;crMore=60;render()}if(e.target.id=='creq'){crQ.eq=e.target.value;crMore=60;render()}if(e.target.id=='crr'){crQ.r=e.target.value;crMore=60;render()}if(e.target.id=='cro'){crQ.o=e.target.value;crMore=60;render()}if(e.target.id=='crwho'){crWho=+e.target.value;crMore=60;render()}});
+if(e.target.id=='who'){who=+e.target.value;render()}if(e.target.id=='lgwho'){lgWho=+e.target.value;render()}if(e.target.id=='jsel'){jor=+e.target.value;render()}if(e.target.id=='crt'){crQ.t=e.target.value;crMore=60;render()}if(e.target.id=='creq'){crQ.eq=e.target.value;crMore=60;render()}if(e.target.id=='crr'){crQ.r=e.target.value;crMore=60;render()}if(e.target.id=='cro'){crQ.o=e.target.value;crMore=60;render()}if(e.target.id=='crwho'){crWho=+e.target.value;crMore=60;render()}});
 // ARRANQUE: pinta la pantalla, envía lo que hubiera quedado pendiente y descarga lo último del servidor.
 // Los cromos (datos/cromos.json) se cargan antes del primer pintado (máximo 3 s) para que el saldo cuente bien los sobres ya abiertos.
 let crSyncMsg='';
