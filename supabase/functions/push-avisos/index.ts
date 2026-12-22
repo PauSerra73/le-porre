@@ -2,6 +2,7 @@
 //  · "sobre": a partir de las 12:00 (Madrid), si aún no has abierto el sobre diario de hoy.
 //  · "dia":   la víspera del primer partido pendiente de la jornada (19:00), si te faltan porras.
 //  · "apuesta": cuando un partido con tu apuesta ya tiene resultado: "Has ganado X monedas" / "Has perdido X monedas" (solo partidos de las últimas 24 h).
+//  · "oferta": cuando otro jugador te ofrece un cromo (regalo, cambio o venta) y aún no has respondido (últimas 48 h).
 //  · "hora":  1 hora antes de ese primer partido, si aún te faltan porras.
 // Cada aviso se manda una sola vez (tabla porra_push_log). ?dry=1&now=2026-12-23T18:30:00Z → solo enseña qué mandaría, sin enviar ni apuntar nada.
 import webpush from "npm:web-push@3.6.7";
@@ -26,6 +27,7 @@ const madParts = (t: Date) => {
   return { day: f.slice(0, 10), hm: f.slice(11, 16), h: +f.slice(11, 13) };
 };
 const EQ: Record<string, string> = { ALA: "Alavés", ATH: "Athletic", ATM: "Atlético", BAR: "Barcelona", BET: "Betis", CEL: "Celta", DEP: "Deportivo", ELC: "Elche", ESP: "Espanyol", GET: "Getafe", LEV: "Levante", MGA: "Málaga", OSA: "Osasuna", RAC: "Racing", RAY: "Rayo", RMA: "Real Madrid", RSO: "Real Sociedad", SEV: "Sevilla", VAL: "Valencia", VIL: "Villarreal" };
+const PLAYERS = ["AaronBTA", "Gloomy", "Metriqueo", "NRK", "Panto VI", "Pautist", "Sati", "Shettou"];
 const dayShift = (d: string, n: number) => { const t = new Date(d + "T12:00:00Z"); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
 
 Deno.serve(async (req) => {
@@ -66,6 +68,7 @@ Deno.serve(async (req) => {
     // jornada "activa": la primera que aún tiene partidos abiertos
     const act = jornadas.find((jr) => openOf(jr).length);
     const neto = netoApuestas(data.bet, res);
+    const answered = new Set(Object.keys(cro).filter((k) => k.startsWith("u.")).map((k) => k.split(".").slice(2).join(".")));
     for (const sub of subs) {
       const pr = sub.prefs || {}, x = sub.player;
       // 0) apuestas ya repartidas
@@ -78,6 +81,16 @@ Deno.serve(async (req) => {
         if (r.neto > 0) plan.push({ sub, kind: "apuesta", ref: m, title: "¡Apuesta ganada!", body: `${partido}: has ganado ${fmt(n)} monedas.`, url: "?t=apuestas" });
         else if (r.neto < 0) plan.push({ sub, kind: "apuesta", ref: m, title: "Apuesta perdida", body: `${partido}: has perdido ${fmt(n)} monedas.`, url: "?t=apuestas" });
         else if (r.devuelto) plan.push({ sub, kind: "apuesta", ref: m, title: "Apuesta devuelta", body: `${partido}: nadie acertó el 1X2, te devolvemos tus monedas.`, url: "?t=apuestas" });
+      }
+      // 0b) ofertas de cromos pendientes (t.<x>.<uid> = [tipo, y, da, pide|precio, ts]; sin ningún u.*.<uid> = sin responder)
+      if (pr.oferta !== false) for (const k in cro) {
+        const p = k.split("."); if (p[0] !== "t" || p.length < 3) continue;
+        const v = cro[k], uid = p.slice(2).join("."), from = +p[1];
+        if (!Array.isArray(v) || +v[1] !== x || from === x || answered.has(uid) || sent.has(`${x}|oferta|${uid}`)) continue;
+        const ts = +v[4] || 0; if (!ts || now.getTime() - ts > 48 * 3600000 || ts > now.getTime() + 3600000) continue;
+        const quien = PLAYERS[from] || "Alguien";
+        const body = v[0] === "dar" ? `${quien} te quiere regalar un cromo.` : v[0] === "cambio" ? `${quien} te propone un cambio de cromos.` : `${quien} te ofrece un cromo por ${(+v[3]).toLocaleString("es-ES")} monedas.`;
+        plan.push({ sub, kind: "oferta", ref: uid, title: "Nueva oferta de cromo", body, url: "?t=cromos" });
       }
       // 1) sobre diario
       if (pr.sobre !== false && today.h >= 12 && !cro[`d.${x}.${today.day}`] && !sent.has(`${x}|sobre|${today.day}`))
