@@ -1156,8 +1156,8 @@ function crTienda(){
    +rep.map(([id,n])=>{const p=CRB[id];return `<div class="srow"><div>${cromoHTML(p,'',true)}</div><div><strong>${p.n}</strong><div class="sub">${p.r} · ${p.eq} · ${n} repetido${n==1?'':'s'}</div><div class="sb"><button data-crsell="${id}|1">Vender 1 · +${num(crVal(id))}</button>${n>1?`<button data-crsell="${id}|${n}">Vender ${n} · +${num(n*crVal(id))}</button>`:''}</div></div></div>`}).join('')+'</div>';
   return h}
 // Solo los jugadores normales tienen dorso (con sus datos). Clubes (escudo, estadio, entrenador) y especiales (MVP, Balón de Oro, Leyendas, Ídolo) no.
-// DORSO_ON = false: la función está CONGELADA (no se puede girar nada) hasta tener cantera y posición exacta de todos los jugadores. Para activarla basta con ponerlo en true.
-const DORSO_ON=false,conDorso=p=>DORSO_ON&&(!p.k||p.k==='jug');
+// DORSO_ON: al tocar un cromo de jugador se ve más grande y, al volver a tocarlo, su reverso (año de nacimiento, país, cantera, valor y posición exacta; datos de Transfermarkt en datos/reverso_tm.json). Clubes y especiales sin reverso.
+const DORSO_ON=true,conDorso=p=>DORSO_ON&&(!p.k||p.k==='jug');
 function crModal(){
   if(!crOpen||!CRB[crOpen])return '';
   const p=CRB[crOpen],x=crX(),n=econ().C.inv[x][p.id]||0,mine=x===me&&me!==null;

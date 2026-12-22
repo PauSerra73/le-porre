@@ -84,6 +84,13 @@ for c in d:
             c["b"] = int(r["nacimiento"]); c["pa"] = r["pais"]
             if r["valor_meur"]: c["v"] = float(r["valor_meur"])
             if "Canterano" in c.get("t", []): c["can"] = c["eq"]
+# Datos de Transfermarkt (scripts/reverso_tm.py → datos/reverso_tm.json): pisan los del CSV (año, país, valor) y añaden posición exacta y cantera (último club juvenil antes del debut con el primer equipo).
+TM = json.load(open(os.path.join(RAIZ, "datos", "reverso_tm.json"), encoding="utf-8")) if os.path.exists(os.path.join(RAIZ, "datos", "reverso_tm.json")) else {}
+for c in d:
+    t = TM.get(c["id"])
+    if t and c.get("k") in (None, "jug"):
+        for k in ("b", "pa", "v", "pe", "can"):
+            if k in t: c[k] = t[k]
 # Especiales (MVP, Balón de Oro, Ídolo) de jugadores actuales: copian los datos de su ficha normal.
 BASE = {"mvp-raphinha": "bar-raphinha", "mvp-mbappe": "rma-kylian-mbappe", "mvp-zabiri": "rac-yassir-zabiri", "esp-rodri": "bar-rodri", "esp-vinicius": "rma-vinicius-junior", "ido-sadiq": "val-umar-sadiq"}
 PE = {"mvp-raphinha": "Extremo derecho", "mvp-mbappe": "Delantero centro", "esp-rodri": "Pivote", "esp-vinicius": "Extremo izquierdo", "ido-sadiq": "Delantero centro"}
@@ -107,6 +114,8 @@ for c in d:
     if i in BASE and BASE[i] in fila:
         r = fila[BASE[i]]; c["b"] = int(r["nacimiento"]); c["pa"] = r["pais"]
         if r["valor_meur"]: c["v"] = float(r["valor_meur"])
+        for k, v in TM.get(BASE[i], {}).items():
+            if k in ("b", "pa", "v", "pe", "can"): c[k] = v
         if i in PE: c["pe"] = PE[i]
         if i in CAN: c["can"] = CAN[i]
     else:
