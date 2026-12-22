@@ -68,11 +68,44 @@ LEYENDAS = [
     ("villa", "David Villa", "VAL", "DEL", "7"), ("riquelme", "Riquelme", "VIL", "MED", "8"), ("tamudo", "Raúl Tamudo", "ESP", "DEL", "9"),
     ("valeron", "Valerón", "DEP", "MED", "21"), ("munitis", "Munitis", "RAC", "DEL", ""), ("navas", "Jesús Navas", "SEV", "DEL", "16"), ("joaquin", "Joaquín", "BET", "DEL", "17"),
     ("griezmann", "Griezmann", "ATM", "DEL", "7"),
+    ("senna", "Marcos Senna", "VIL", "MED", "8"), ("capdevila", "Joan Capdevila", "VIL", "DEF", "3"), ("falcao", "Radamel Falcao", "ATM", "DEL", "9"),
+    ("silva", "David Silva", "VAL", "MED", "21"), ("busquets", "Sergio Busquets", "BAR", "MED", "5"), ("lewandowski", "Lewandowski", "BAR", "DEL", "9"),
+    ("roberto-carlos", "Roberto Carlos", "RMA", "DEF", "3"),
 ]
+T.update({"LEG": "Leganés", "BRA": "Brasil"})  # escudos extra solo para cartas especiales (no son equipos de la porra)
+# Mitos: subrango de las leyendas (k leg, m Mito, tema morado y plata). Se añaden si existe cromos/mito-<id>.webp.
+MITOS = [
+    ("juanfran", "Juanfran", "ATM", "DEF", "20"), ("jordi-alba", "Jordi Alba", "BAR", "DEF", "18"), ("javi-martinez", "Javi Martínez", "ATH", "MED", "8"),
+    ("punal", "Puñal", "OSA", "MED", "10"), ("nino", "Nino", "ELC", "MED", ""), ("duda", "Duda", "MGA", "MED", ""), ("godin", "Diego Godín", "ATM", "DEF", "2"),
+    ("casemiro", "Casemiro", "RMA", "MED", "14"), ("manu-garcia", "Manu García", "ALA", "MED", ""), ("pedro", "Pedro", "BAR", "DEL", "17"),
+    ("xabi-alonso", "Xabi Alonso", "RMA", "MED", "14"), ("soldado", "Roberto Soldado", "VAL", "DEL", "9"),
+]
+for id_, n, c, pos, dor in MITOS:
+    f = os.path.join(RAIZ, "cromos", "mito-" + id_ + ".webp")
+    if not os.path.exists(f): continue
+    e = {"id": "mito-" + id_, "n": n, "eq": T[c], "c": c.lower(), "pos": pos, "r": "Ídolo", "t": [], "k": "leg", "m": "Mito", "th": "mito", "f": "cromos/mito-" + id_ + ".webp"}
+    if dor: e["d"] = dor
+    d.append(e)
+# Especiales con foto recortada (k esp, tema rosa). (id sin prefijo, nombre, club, posición, dorsal, texto de la barra)
+ESPECIALES2 = [
+    ("aupa-athletic", "Aupa Athletic", "ATH", "MED", "", "Especial"), ("llorente-sol", "Llorente", "ATM", "MED", "", "Tomando el sol"),
+    ("alves-predicador", "Dani Alves", "BAR", "DEF", "2", "Predicador"), ("charlie-kirk", "Charlie Kirk", "BRA", "MED", "", "Especial"),
+    ("greenwood", "Greenwood", "GET", "DEL", "", "Especial"), ("ruben-castro", "Rubén Castro", "BET", "DEL", "9", "Especial"),
+    ("morata-sueno", "Morata", "LEG", "DEL", "", "Cumpliendo su sueño"),
+]
+for id_, n, c, pos, dor, m in ESPECIALES2:
+    f = os.path.join(RAIZ, "cromos", "esp-" + id_ + ".webp")
+    if not os.path.exists(f): continue
+    e = {"id": "esp-" + id_, "n": n, "eq": T[c], "c": c.lower(), "pos": pos, "r": "Ídolo", "t": [], "k": "esp", "m": m, "th": "rosa", "f": "cromos/esp-" + id_ + ".webp"}
+    if dor: e["d"] = dor
+    d.append(e)
+# Leyendas que pasan a Mito: idolos de club. Se conserva su id leg-<id> para no romper cromos ya conseguidos.
+MITO_DE_LEYENDA = {"toquero", "aduriz", "valeron", "tamudo", "joaquin", "riquelme", "senna", "capdevila"}
 for id_, n, c, pos, dor in LEYENDAS:
     f = os.path.join(RAIZ, "cromos", "leg-" + id_ + ".webp")
     if not os.path.exists(f): continue
     e = {"id": "leg-" + id_, "n": n, "eq": T[c], "c": c.lower(), "pos": pos, "r": "Ídolo", "t": [], "k": "leg", "m": "Leyenda", "th": "plata", "f": "cromos/leg-" + id_ + ".webp"}
+    if id_ in MITO_DE_LEYENDA: e["m"], e["th"] = "Mito", "mito"  # mismo id (no se tocan los inventarios), solo cambia el rango
     if dor: e["d"] = dor
     d.append(e)
 
