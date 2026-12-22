@@ -43,13 +43,13 @@ ESPECIALES = [
     ("esp-bdo-benzema", "Karim Benzema", "RMA", "DEL", "9", "esp", "Balón de Oro", "oro"),
     ("esp-bdo-modric", "Luka Modric", "RMA", "MED", "10", "esp", "Balón de Oro", "oro"),
     ("esp-bdo-dembele", "Ousmane Dembélé", "BAR", "DEL", "7", "esp", "Balón de Oro", "oro"),
-    ("ido-sadiq", "Umar Sadiq", "VAL", "DEL", "", "ido", "Ídolo", "rosa"),
+    ("ido-sadiq", "Umar Sadiq", "VAL", "DEL", "", "esp", "Ídolo", "rosa"),
     ("esp-vinicius", "Vinícius Jr", "RMA", "DEL", "7", "esp", "Balón de Playa", "rosa"),
 ]
 for id_, n, c, pos, dor, k, m, th in ESPECIALES:
     e = {"id": id_, "n": n, "eq": T[c], "c": c.lower(), "pos": pos, "r": "Ídolo", "t": [], "k": k, "m": m, "th": th}
-    if id_ == "esp-vinicius": e["h"] = 1  # easter egg: oculta en el álbum hasta que se consigue
-    if id_ == "ido-sadiq": e["h"] = 1  # colección Ídolos congelada: oculta y fuera de los sobres hasta que exista el sobre ídolo
+    if id_ == "esp-vinicius": e["h"] = 1  # easter egg: en el álbum sale como ??? hasta que se consigue
+    if id_ == "ido-sadiq": e["h"] = 1  # especial oculto como Vinícius: en el álbum sale como ??? hasta que se consigue
     if dor: e["d"] = dor
     if os.path.exists(os.path.join(RAIZ, "cromos", id_ + ".webp")): e["f"] = "cromos/" + id_ + ".webp"
     d.append(e)

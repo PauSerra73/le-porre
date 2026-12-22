@@ -22,7 +22,7 @@
   // Los sobres de 5 cartas que ya se abrieron antes del cambio siguen valiendo (con su precio de entonces).
   var ANTIGUO={basico:90,elite:300},COMBO=['esc','est','ent'];
   // Cartas de jugador de colecciones especiales (MVP del mes, especiales…): no tienen sobre propio, entran en la ranura de rareza Ídolo de cualquier sobre y pesan igual que cada Ídolo.
-  // 'ido' (Umar Sadiq) está congelado: la rareza máxima se llama ahora Ídolo y esa carta se queda sin categoría; no sale en ningún sobre.
+  // Umar Sadiq (id ido-sadiq) es ahora un especial más (k esp), oculto como el Vinícius: sale en los sobres y en el álbum aparece como ??? hasta conseguirlo.
   // ESPECIALES: de donde sale la carta garantizada del sobre especial (mvp, esp o leg) y, además, cualquier jugador de rareza Ídolo. Todas pesan igual.
   var ESPJ=['mvp','esp'],ESPECIALES=['mvp','esp','leg'];function esJug(c){return !c.k||c.k==='jug'||ESPJ.indexOf(c.k)>=0}
   // SOBRE DIARIO (gratis, una vez al día). dia = día de la racha (1-7; si faltas un día vuelve al 1). Da monedas (entre min y max) + 3 cromos; cuanto más larga la racha, mejores.

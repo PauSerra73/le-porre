@@ -165,6 +165,7 @@ nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20
 .cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .cc{position:relative;display:block;width:100%;padding:0;border:0;background:none;min-height:0;border-radius:8px}
 .cc.falta .cromo{filter:grayscale(1) brightness(.55);opacity:.5}
+.cromo.qq{display:grid;place-items:center;border-radius:8px;background:repeating-linear-gradient(135deg,#1b1e27 0 10px,#222634 10px 20px);border:1px dashed #4a5166;color:#8b93a7;font-size:26px;letter-spacing:2px;opacity:.85}
 .cn{position:absolute;z-index:8;right:4px;top:4px;background:var(--fg);color:var(--bg);font:800 12px var(--d);border-radius:10px;padding:1px 7px}
 .cmodal{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
 .cmodal .cbk{position:absolute;inset:0;width:100%;border:0;border-radius:0;background:rgba(0,0,0,.75);min-height:0}
@@ -1071,7 +1072,7 @@ function crSobres(){
   else h+=`<p class="sub">Tu saldo: ${coinIcon}${num(saldo)}. Las monedas son las mismas que las de las apuestas. Puedes vender los repetidos en la pestaña Vender.</p>`;
   return h}
 function crColeccion(){
-  const x=crX(),inv=econ().C.inv[x],vis=p=>!p.h||inv[p.id],secs=CR_SECS.filter(([k])=>CR.some(p=>crSec(p)==k&&vis(p))),sk=secs.some(([k])=>k==crQ.s)?crQ.s:'jug',jug=sk=='jug',club=sk=='club',CS=CR.filter(p=>crSec(p)==sk&&vis(p)),own=CS.filter(p=>inv[p.id]).length,tot=CS.length;
+  const x=crX(),inv=econ().C.inv[x],vis=p=>true,secs=CR_SECS.filter(([k])=>CR.some(p=>crSec(p)==k&&vis(p))),sk=secs.some(([k])=>k==crQ.s)?crQ.s:'jug',jug=sk=='jug',club=sk=='club',CS=CR.filter(p=>crSec(p)==sk&&vis(p)),own=CS.filter(p=>inv[p.id]).length,tot=CS.length;
   let h=`<label class="sub" for="crwho">Álbum de</label><select id="crwho" aria-label="Álbum de">${P.map((p,i)=>`<option value="${i}" ${i==x?'selected':''}>${p}${i===me?' (tú)':''}</option>`).join('')}</select>`;
   if(secs.length>1)h+=`<div class="secs">${secs.map(([k,l])=>{const a=CR.filter(p=>crSec(p)==k&&vis(p));return `<button data-crsec="${k}" aria-pressed="${sk==k}">${l}<small>${a.filter(p=>inv[p.id]).length} / ${a.length}</small></button>`}).join('')}</div>`;
   h+=`<div class="card"><div class="meta"><span>Cromos distintos</span><b>${own} / ${tot}</b></div><div class="cprog"><i style="width:${tot?own/tot*100:0}%"></i></div><div class="rp">`
@@ -1092,7 +1093,7 @@ function crColeccion(){
       .filter(r=>crQ.t=='todos'||(crQ.t=='tengo'?r.l.some(p=>inv[p.id]):r.l.some(p=>!inv[p.id])));
     L.length=0;rows.forEach(r=>L.push(...r.l));
   }else if(crQ.o=='az')L.sort(az);else if(crQ.o=='r')L.sort((a,b)=>RCOL.indexOf(b.r)-RCOL.indexOf(a.r)||az(a,b));else if(crQ.o=='pos')L.sort((a,b)=>POS.indexOf(a.pos)-POS.indexOf(b.pos)||az(a,b));
-  h+=`<p class="sub">${club?L.length/3+' club'+(L.length==3?'':'es'):L.length+' cromo'+(L.length==1?'':'s')}</p><div class="cgrid">`+L.slice(0,crMore).map(p=>`<button class="cc ${inv[p.id]?'':'falta'}" data-cropen="${p.id}" aria-label="${p.n}">${crCromo(p,inv[p.id])}${inv[p.id]>1?`<i class="cn">×${inv[p.id]}</i>`:''}</button>`).join('')+'</div>';
+  h+=`<p class="sub">${club?L.length/3+' club'+(L.length==3?'':'es'):L.length+' cromo'+(L.length==1?'':'s')}</p><div class="cgrid">`+L.slice(0,crMore).map(p=>p.h&&!inv[p.id]?`<div class="cc" aria-label="Cromo secreto"><div class="cromo qq"><b>???</b></div></div>`:`<button class="cc ${inv[p.id]?'':'falta'}" data-cropen="${p.id}" aria-label="${p.n}">${crCromo(p,inv[p.id])}${inv[p.id]>1?`<i class="cn">×${inv[p.id]}</i>`:''}</button>`).join('')+'</div>';
   if(L.length>crMore)h+=`<button data-crmore="1" style="width:100%;margin-top:12px">Ver más (${L.length-crMore})</button>`;
   return h}
 // VENDER: dos modos. "A la tienda" (precio fijo por rareza, ver abajo) y "A otros jugadores" (dar, intercambiar o vender a un precio que pone el vendedor, incluso 0).
