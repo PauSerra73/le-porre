@@ -156,7 +156,12 @@ nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20
 .rev{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .stage{display:grid;justify-items:center;align-content:center;gap:10px;width:100%;min-height:400px;margin:4px 0;padding:10px;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--mvp) 22%,transparent),transparent 70%);border:0;border-radius:14px;cursor:pointer}
 .stage .stg{font:800 13px var(--d);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}.stage .tap{color:var(--muted)}
-.stage .stk .rc{position:relative;width:min(56vw,225px);animation:pop .45s cubic-bezier(.2,1.3,.4,1) both}
+.stage .stk{position:relative;display:grid}
+.stage .stk .rc{position:relative;z-index:1;width:min(56vw,225px);animation:rise .28s ease-out both}
+.stage .stk .rc.out{animation:slideout .3s ease-in forwards}.stage .stk .rc.out2{animation:slideout2 .3s ease-in forwards}
+.stb{position:absolute;inset:0;border-radius:12px;transform:translate(7px,7px) rotate(3deg);background:repeating-linear-gradient(135deg,#1b3a2b 0 10px,#235139 10px 20px);border:2px solid #2f6b4a;box-shadow:0 4px 14px rgba(0,0,0,.25)}.stb.rd{border-radius:50%}
+@keyframes rise{from{transform:scale(.93) translateY(10px);opacity:.4}to{transform:none;opacity:1}}
+@keyframes slideout{to{transform:translateX(125%) rotate(16deg);opacity:0}}@keyframes slideout2{to{transform:translateX(-125%) rotate(-16deg);opacity:0}}
 .stage .rc.coinp{width:auto;display:grid;place-items:center;padding:34px 40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe27a,#e0a526);color:#5a3b00;box-shadow:0 8px 24px rgba(224,165,38,.5)}.stage .rc.coinp b{font:900 46px/1 var(--d)}.stage .rc.coinp span{font-weight:800;text-transform:uppercase;font-size:12px}
 .stage .rc[data-r=Crack],.stage .rc[data-r=Ídolo]{filter:drop-shadow(0 0 14px rgba(255,200,60,.8))}
 .rev[hidden]{display:none}
@@ -164,7 +169,7 @@ nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20
 .rev .nw{position:absolute;z-index:7;left:50%;bottom:-9px;transform:translateX(-50%);background:var(--accent);color:var(--on);font:800 11px var(--d);letter-spacing:.06em;padding:2px 8px;border-radius:10px;text-transform:uppercase}
 .rev .nw.dup{background:var(--muted)}
 @keyframes pop{from{opacity:0;transform:scale(.6) rotate(-6deg)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.rev .rc{animation:none}}
+@media (prefers-reduced-motion:reduce){.rev .rc,.stage .stk .rc{animation:none}}
 .cprog{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0 10px}
 .cprog i{display:block;height:100%;background:var(--accent)}
 .rp{display:grid;grid-template-columns:auto 1fr auto;gap:2px 8px;font-size:13px;align-items:center}
@@ -1081,7 +1086,7 @@ function crStage(lp){
   const st=lp.steps[lp.si],n=lp.steps.length;
   const body=st.coins!=null?`<div class="rc coinp"><b>+${st.coins}</b><span>monedas</span></div>`:`<div class="rc big" data-r="${CRB[st.card.id].r}"><span class="nw ${st.card.nuevo?'':'dup'}">${st.card.nuevo?'¡Nuevo!':'Repetido'}</span>${cromoHTML(CRB[st.card.id],'',true)}</div>`;
   const etq=st.coins!=null?'Monedas':crEtq(CRB[st.card.id]);
-  return `<button class="stage" data-crstep="1" aria-label="Siguiente"><small class="stg">${etq} · ${lp.si+1} / ${n}</small><div class="stk" key="${lp.si}">${body}</div><small class="tap">${lp.si<n-1?'Toca para continuar':'Toca para ver el resumen'}</small></button><div style="text-align:center"><button class="link" data-crskip="1">Saltar</button></div>`}
+  return `<button class="stage" data-crstep="1" aria-label="Siguiente"><small class="stg">${etq}</small><div class="stk"><div class="stb ${st.coins!=null?'rd':''}"></div>${body}</div><small class="tap">Toca para continuar</small></button><div style="text-align:center"><button class="link" data-crskip="1">Saltar</button></div>`}
 function crSobres(){
   let h='';
   if(lastPack){h+=`<div class="card"><div class="meta"><span>${lastPack.tipo=='diario'?'Sobre diario · día '+lastPack.dia+' · +'+lastPack.coins+' monedas':Cromos.SOBRES[lastPack.tipo].nombre}</span><span>${lastPack.cards.filter(c=>c.nuevo).length} nuevos · <button class="link" data-crlastx="1">Cerrar</button></span></div>${lastPack.si<lastPack.steps.length?crStage(lastPack):''}<div class="rev" ${lastPack.si<lastPack.steps.length?'hidden':''}>`
@@ -1364,7 +1369,8 @@ if(d.t){lastPack=null;
 if(d.tsub){tsub=d.tsub;render();scrollTo(0,0);return}
  // CROMOS: data-crsub (subpestaña), data-crpack (abrir sobre), data-crt (filtro tengo/faltan), data-cropen / data-crclose (ver un cromo), data-crmore (ver más), data-crsell y data-crsellall (vender).
  if(d.crlastx){lastPack=null;render();return}
- if(d.crstep){lastPack.si++;render();return}
+ if(d.crstep){if(lastPack.busy)return;const r=document.querySelector('.stk .rc'),lp=lastPack;
+  if(r&&!matchMedia('(prefers-reduced-motion:reduce)').matches){lp.busy=1;r.classList.add(lp.si%2?'out2':'out');setTimeout(()=>{lp.busy=0;if(lastPack===lp){lp.si++;render()}},300)}else{lp.si++;render()}return}
  if(d.crskip){lastPack.si=lastPack.steps.length;render();return}
  if(d.crsub){crSub=d.crsub;crOpen=null;crArm=false;lastPack=null;render();scrollTo(0,0);return}
  if(b.dataset.menu){menuOpen=true;render();return}
