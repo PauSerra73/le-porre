@@ -104,6 +104,7 @@ nav button.mid[aria-current=page]{color:var(--on);box-shadow:0 3px 10px rgba(0,0
 .crf{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px}.crf2{grid-template-columns:1fr 1fr}.crf1{grid-template-columns:1fr}.crf2 select{font-size:14px}.crf select{margin:0;padding:0 4px;font-size:13px;min-width:0;text-overflow:ellipsis}
 .pk .pkimg.d{background:linear-gradient(160deg,#5fd98a,#0f7a3d)}.dstreak{display:flex;gap:6px;margin:0 0 10px}.dstreak i{flex:1;text-align:center;font:700 13px var(--b);font-style:normal;padding:6px 0;border-radius:8px;background:var(--line);color:var(--muted)}.dstreak i.on{background:var(--accent);color:var(--on)}.dstreak i.now{outline:2px solid var(--accent);color:var(--fg)}
 nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20px);width:11px;height:11px;border-radius:50%;background:var(--shame);border:2px solid var(--card)}
+.adm[data-menu]{position:relative}.lgdot{position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:#e5334b;border:2px solid #fff}.lgpop .lgg{display:grid;gap:8px;margin-bottom:12px}.ndot2{color:#e5334b;font-weight:800}.lgnew{display:inline-block;vertical-align:middle;margin-left:4px;padding:1px 7px;border-radius:9px;background:#e5334b;color:#fff;font:800 10px var(--d);letter-spacing:.06em;text-transform:uppercase}.lgpop h3{text-align:center;margin:0 0 10px}.lgpop .act{display:flex;gap:8px}.lgpop .act button{flex:1}
 .mitem{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:0 0 8px;padding:10px 12px}.mitem .mic{font-size:20px;width:26px;text-align:center}.mitem span:nth-child(2){flex:1}.mitem b{display:block}.mitem small{display:block;font-weight:500;opacity:.7;font-size:12px}.mitem i{font-style:normal;opacity:.5;font-size:20px}
 .apanel{position:relative;width:min(92vw,380px)}.apanel h3{margin:0 0 6px}.prow{display:flex;gap:10px;align-items:flex-start;margin:0 0 10px;font:600 15px var(--b)}.prow small{display:block;font-weight:400;color:var(--muted);font-size:13px}.prow input{flex:none;width:22px;height:22px;margin-top:2px;accent-color:var(--accent)}.apanel .act{display:flex;gap:8px;flex-wrap:wrap}.apanel .act button{flex:1}
 .sync{display:block;margin:6px 0 14px;font-size:12px;color:var(--muted)}
@@ -880,7 +881,7 @@ const rounds=()=>`<div class="round"><button data-j="-1" aria-label="Jornada ant
 // head: la cabecera de cada pantalla (título, subtítulo, botón Entrar/tu nombre, Admin y estado de sincronización).
 // tsegs: las tres subpestañas de Tabla (Clasificación · Miembros · Evolución).
 const tsegs=()=>`<div class="seg3">${[['clas','Clasificación'],['miembros','Miembros'],['evolucion','Evolución']].map(([k,l])=>`<button data-tsub="${k}" aria-pressed="${tsub==k}">${l}</button>`).join('')}</div>`;
-const head=(t,s)=>`<header class="top"><h1>${t}</h1><div style="display:flex;gap:6px;flex:none">${me===null?'':`<button class="adm coinbtn" data-t="apuestas" aria-label="Tus monedas">${coinIcon}${num(econ().E[me].saldo)}</button>`}${me===null?'<button class="adm" id="switch-me">Entrar</button>':`<button class="adm" data-menu="1" aria-haspopup="dialog" aria-label="Menú de ${P[me]}">${P[me]} <span aria-hidden="true" style="font-size:10px">▾</span></button>`}${me===ADMIN_IDX?`<button class="adm" data-t="admin" aria-label="Admin" title="Admin" ${tab=='admin'?'aria-current="page"':''}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg></button>`:''}</div></header>${syncHtml()}${tab=='tabla'&&tsub!='logros'?tsegs():tab=='tabla'?'<button class="adm" data-tsub="clas" style="margin:0 0 8px">‹ Clasificación</button>':''}`;
+const head=(t,s)=>`<header class="top"><h1>${t}</h1><div style="display:flex;gap:6px;flex:none">${me===null?'':`<button class="adm coinbtn" data-t="apuestas" aria-label="Tus monedas">${coinIcon}${num(econ().E[me].saldo)}</button>`}${me===null?'<button class="adm" id="switch-me">Entrar</button>':`<button class="adm" data-menu="1" aria-haspopup="dialog" aria-label="Menú de ${P[me]}">${P[me]} <span aria-hidden="true" style="font-size:10px">▾</span>${LGS&&LGS.nw.length?'<i class="lgdot" aria-hidden="true"></i>':''}</button>`}${me===ADMIN_IDX?`<button class="adm" data-t="admin" aria-label="Admin" title="Admin" ${tab=='admin'?'aria-current="page"':''}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg></button>`:''}</div></header>${syncHtml()}${tab=='tabla'&&tsub!='logros'?tsegs():tab=='tabla'?'<button class="adm" data-tsub="clas" style="margin:0 0 8px">‹ Clasificación</button>':''}`;
 // tbl: construye una tabla de LaLiga (3 puntos por victoria, 1 por empate) a partir de unos marcadores. Desempata por diferencia de goles y goles a favor.
 function tbl(pick){const R={};TT.forEach(c=>R[c]={c,pj:0,gf:0,gc:0,pts:0});let n=0;
  J.forEach((ms,j)=>ms.forEach((m,i)=>{const r=pick(j+'.'+i);if(!r)return;n++;
@@ -1239,9 +1240,25 @@ function menuModal(){
   const it=(k,ic,t,d)=>`<button class="mitem" data-menugo="${k}"><span class="mic" aria-hidden="true">${ic}</span><span><b>${t}</b><small>${d}</small></span><i aria-hidden="true">›</i></button>`;
   return `<div class="cmodal" role="dialog" aria-label="Menú de ${P[me]}"><button class="cbk" data-menuclose="1" aria-label="Cerrar"></button>
    <div class="card apanel"><h3>${P[me]}</h3>
-   ${PUSH_OK?it('avisos','🔔','Avisos',on?'Activados en este móvil':'Desactivados'):''}${it('logros','🏆','Logros',lg?lg+' desbloqueados':'Tus insignias')}${it('cambiar','👤','Cambiar de jugador','Entrar con otro nombre')}
+   ${PUSH_OK?it('avisos','🔔','Avisos',on?'Activados en este móvil':'Desactivados'):''}${it('logros','🏆','Logros',(LGS&&LGS.nw.length?`<span class="ndot2">${LGS.nw.length} nuevo${LGS.nw.length>1?'s':''}</span> · `:'')+(lg?lg+' desbloqueados':'Tus insignias'))}${it('cambiar','👤','Cambiar de jugador','Entrar con otro nombre')}
    <div class="act"><button data-menuclose="1">Cerrar</button></div></div></div>`}
 // LOGROS: se calculan siempre a partir de lo que ya hay (porras, apuestas y cromos); ver logros.js.
+// AVISO DE LOGROS NUEVOS (por móvil y jugador): 'pop' = niveles ya anunciados en cartel; 'seen' = niveles ya vistos en la pantalla de Logros (punto rojo y etiqueta NUEVO).
+const lgK=k=>'porra-lg-'+k+'-'+me,lgGet=k=>{try{return JSON.parse(localStorage.getItem(lgK(k)))}catch(e){return null}},lgPut=(k,v)=>{try{localStorage.setItem(lgK(k),JSON.stringify(v))}catch(e){}};
+let LGS=null,lgSnap=null;
+function lgState(){
+  if(me===null||!lastPull||!CR.length)return null;
+  let R;try{R=Logros.calcular(lgCtx())[me]}catch(e){return null}
+  const lv={};R.l.forEach(o=>{lv[o.id]=o.nivel});
+  let pop=lgGet('pop'),seen=lgGet('seen');
+  if(!pop||!seen){pop=seen=lv;lgPut('pop',lv);lgPut('seen',lv)} // primera vez en este móvil: lo que ya tenías no se avisa
+  const up=m=>Logros.LISTA.filter(d=>lv[d.id]>(m[d.id]||0));
+  return{lv,pop:up(pop),nw:up(seen)}}
+const lgNivel=(d,n)=>d.t.length==1?'Completado':['','Bronce','Plata','Oro'][Math.min(n,3)];
+function lgPopup(){
+  if(!LGS||!LGS.pop.length||menuOpen||crOpen||(lastPack&&lastPack.si<lastPack.steps.length))return '';
+  const rows=LGS.pop.map(d=>{const n=LGS.lv[d.id],cl=d.t.length==1?3:n;return `<div class="lg n${cl} on"><div class="lgi ${d.g=='clubes'?'club':''}" aria-hidden="true">${lgIco(d)}</div><div class="lgt"><b>${d.n}</b><small>${d.d}</small><div class="lgs"><em>${lgNivel(d,n)}</em></div></div></div>`}).join('');
+  return `<div class="cmodal" role="dialog" aria-label="Logros nuevos"><button class="cbk" data-lgok="1" aria-label="Cerrar"></button><div class="card apanel lgpop"><h3>${LGS.pop.length>1?'¡Logros desbloqueados!':'¡Logro desbloqueado!'}</h3><div class="lgg">${rows}</div><div class="act"><button data-lgok="1">Genial</button><button data-lgver="1">Ver logros</button></div></div></div>`}
 let lgWho=null;
 function lgCtx(){const E=econ(),partidos=[],jornadas=[];
   J.forEach((ms,j)=>{const st=stats(j);ms.forEach((_,i)=>{const r=S.res[j+'.'+i];if(r)partidos.push({pts:P.map((_,x)=>pts(S.pred[j+'.'+i+'.'+x],r))})});
@@ -1307,13 +1324,13 @@ jornada(){const a=awards(jor);let h=head('La jornada','Exacto +5 · ganador y di
 tabla(){return tsub=='miembros'?views.miembros():tsub=='evolucion'?views.evolucion():tsub=='logros'?views.logros():views.clas()},
 clas(){const all=allRows();return head('Clasificación','Todas las jornadas. Empates: más marcadores exactos.')+'<div>'+all.map((o,n)=>`<div class="rank ${n===0?'p1':n===1?'p2':n===2?'p3':n>=6?'rel':''}"><span class="pos">${n+1}</span><span class="name">${o.name}<br><small class="sub">${o.ex} exactos · ${o.m} MVP · ${o.l} LVP</small></span><span class="total">${o.t}</span></div>`).join('')+'</div>'+(lastPlayed()>=0?exportBlock('tabla','Exportar clasificación'):'')},
 // Pestaña LOGROS: insignias con nivel (bronce/plata/oro) y lo que falta para el siguiente.
-logros(){const x=lgWho===null?(me===null?0:me):lgWho,R=Logros.calcular(lgCtx())[x],tot=Logros.LISTA.length,ganados=R.l.filter(o=>o.nivel>0).length,max=R.l.reduce((s,o,i)=>s+Logros.LISTA[i].t.length,0),pun=R.l.reduce((s,o)=>s+o.nivel,0);
+logros(){const x=lgWho===null?(me===null?0:me):lgWho,R=Logros.calcular(lgCtx())[x];if(x===me&&LGS&&lgSnap===null){lgSnap=new Set(LGS.nw.map(d=>d.id));lgPut('seen',LGS.lv);lgPut('pop',LGS.lv);LGS.nw=[];LGS.pop=[]}const tot=Logros.LISTA.length,ganados=R.l.filter(o=>o.nivel>0).length,max=R.l.reduce((s,o,i)=>s+Logros.LISTA[i].t.length,0),pun=R.l.reduce((s,o)=>s+o.nivel,0);
  const nfmt=v=>v>=1000?num(v):String(v);
  return head('Logros','Se consiguen solos con lo que haces en la porra, los cromos y las apuestas.')
  +`<label class="sub" for="lgwho">Logros de</label><select id="lgwho" aria-label="Logros de">${P.map((p,i)=>`<option value="${i}" ${i==x?'selected':''}>${p}${i===me?' (tú)':''}</option>`).join('')}</select>`
  +`<div class="card"><div class="meta"><span>Logros desbloqueados</span><b>${ganados} / ${tot}</b></div><div class="cprog"><i style="width:${pun/max*100}%"></i></div><p class="sub" style="margin:6px 0 0">${pun} de ${max} niveles</p></div>`
  +LG_G.map(([g,gn])=>`<h3 class="lgh">${gn}</h3><div class="lgg">`+Logros.LISTA.map((d,i)=>[d,R.l[i]]).filter(([d])=>d.g==g).map(([d,o])=>{const full=o.nivel>=d.t.length,pct=o.sig?Math.min(100,o.valor/o.sig*100):100;
-   const cl=d.t.length==1&&o.nivel?3:o.nivel;return `<div class="lg n${cl} ${o.nivel?'on':''}"><div class="lgi ${d.g=='clubes'?'club':''}" aria-hidden="true">${lgIco(d)}</div><div class="lgt"><b>${d.n}</b><small>${d.d}</small>
+   const cl=d.t.length==1&&o.nivel?3:o.nivel;return `<div class="lg n${cl} ${o.nivel?'on':''}"><div class="lgi ${d.g=='clubes'?'club':''}" aria-hidden="true">${lgIco(d)}</div><div class="lgt"><b>${d.n}${lgSnap&&x===me&&lgSnap.has(d.id)?' <span class="lgnew">Nuevo</span>':''}</b><small>${d.d}</small>
    <div class="lgs">${d.t.map((u,k)=>`<i class="${o.nivel>k?'k'+(k+1):''}" title="${nfmt(u)}"></i>`).join('')}<em>${full?'Completado':`${nfmt(o.valor)} / ${nfmt(o.sig)}`}</em></div></div></div>`}).join('')+'</div>').join('')},
 // Pestaña MIEMBROS: la tabla de LaLiga que saldría con las porras de cada jugador (o la real).
 miembros(){const sel=mem,t=table(sel),real=sel<0,fp=v=>v>0?'▲'+v:v<0?'▼'+-v:'=',sg=v=>v>0?'+'+v:v<0?'−'+-v:'0';
@@ -1358,7 +1375,7 @@ admin(){return head('Admin',mode=='cards'?'Cambia la rareza o las etiquetas de c
 // ICONOS de la barra de pestañas (trazos simples; el nombre va en aria-label para lectores de pantalla).
 const NAVIC={jornada:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',tabla:'<path d="M3 20V11h5.5v9M8.5 20V4h7v16M15.5 20v-6H21v6"/>',porra:'<circle cx="12" cy="12" r="9"/><path d="m12 8 3.4 2.5-1.3 4H9.9l-1.3-4z"/><path d="M12 3v5M20.5 9.5l-5.1 1M17.4 19.6l-3.3-5.1M6.6 19.6l3.3-5.1M3.5 9.5l5.1 1"/>',apuestas:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/>',cromos:'<rect x="8" y="3" width="12" height="16" rx="2"/><path d="M5 7v12a2 2 0 0 0 2 2h10"/>'};
 const NAVT=[['jornada','Jornada'],['tabla','Tabla'],['porra','Porra'],['apuestas','Apuestas'],['cromos','Cromos']];
-function render(){try{localStorage.setItem(TAB_KEY,tab);localStorage.setItem(TSUB_KEY,tsub)}catch(e){}app.innerHTML=views[tab]()+pushModal()+menuModal();nav.innerHTML=NAVT.map(([k,l])=>`<button data-t="${k}" class="${k=='porra'?'mid':''}" aria-label="${l}" title="${l}" ${k==tab?'aria-current="page"':''}><svg width="${k=='porra'?30:26}" height="${k=='porra'?30:26}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAVIC[k]}</svg>${k=='cromos'&&(dailyInfo()||{}).listo?'<i class="ndot"></i>':''}</button>`).join('')}
+function render(){try{localStorage.setItem(TAB_KEY,tab);localStorage.setItem(TSUB_KEY,tsub)}catch(e){}LGS=lgState();app.innerHTML=views[tab]()+pushModal()+menuModal()+lgPopup();nav.innerHTML=NAVT.map(([k,l])=>`<button data-t="${k}" class="${k=='porra'?'mid':''}" aria-label="${l}" title="${l}" ${k==tab?'aria-current="page"':''}><svg width="${k=='porra'?30:26}" height="${k=='porra'?30:26}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAVIC[k]}</svg>${k=='cromos'&&(dailyInfo()||{}).listo?'<i class="ndot"></i>':''}</button>`).join('')}
 // Los dos huecos del HTML que rellenamos.
 const app=document.getElementById('app'),nav=document.getElementById('nav');
 // CLICS. Un único oyente para todos los botones: según el botón (su id o sus data-…) hace una cosa u otra. Al final guarda y repinta.
@@ -1370,7 +1387,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,[data-crf
 // Botón Entrar / tu nombre.
 if(b.id==='switch-me'){askPin();return}
 // Cambio de pestaña (data-t). Admin solo para el admin; si ya estás en Admin, el botón vuelve a la pestaña anterior.
-if(d.t){lastPack=null;
+if(d.t){lastPack=null;lgSnap=null;
   if(d.t==='admin'){
     if(me!==ADMIN_IDX){alert('Solo Pautist puede entrar en Admin');return}
     if(tab==='admin'){tab=prevTab||'porra';render();scrollTo(0,0);return}
@@ -1387,10 +1404,11 @@ if(d.tsub){tsub=d.tsub;render();scrollTo(0,0);return}
  if(d.crskip){lastPack.si=lastPack.steps.length;render();return}
  if(d.crsub){crSub=d.crsub;crOpen=null;crArm=false;lastPack=null;render();scrollTo(0,0);return}
  if(b.dataset.menu){menuOpen=true;render();return}
+if(d.lgok||d.lgver){if(LGS)lgPut('pop',LGS.lv);if(d.lgver){tab='tabla';tsub='logros';lgWho=null;lgSnap=null;lastPack=null}render();scrollTo(0,0);return}
 if(b.dataset.menuclose){menuOpen=false;render();return}
 if(b.dataset.menugo){const g=b.dataset.menugo;menuOpen=false;
   if(g==='avisos'){pushOpen=true;pushMsg='';render()}
-  else if(g==='logros'){tab='tabla';tsub='logros';lgWho=null;lastPack=null;render();scrollTo(0,0)}
+  else if(g==='logros'){tab='tabla';tsub='logros';lgWho=null;lgSnap=null;lastPack=null;render();scrollTo(0,0)}
   else{render();askPin()}
   return}
 if(b.dataset.bell){pushOpen=true;pushMsg='';render();return}
