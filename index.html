@@ -1213,7 +1213,7 @@ function lgCtx(){const E=econ(),partidos=[],jornadas=[];
     jornadas.push({done,pts:st.map(o=>o.t),ex:st.map(o=>o.ex),mvp:done?a.m.map(o=>o.x):[],lvp:done?a.l.map(o=>o.x):[],pleno:P.map((_,x)=>done&&ms.every((_,i)=>pts(S.pred[j+'.'+i+'.'+x],S.res[j+'.'+i])>0))})});
   const bets=E.bets.map(b=>{const r=E.res[b.k]||betResult(b);return{x:b.x,t:b.t,q:b.q,st:r.st,stake:r.stake,pay:r.pay}});
   return{nP:P.length,partidos,jornadas,bets,C:E.C,pool:CR,cro:S.cro}}
-const LG_G=[['porra','Porra'],['cromos','Cromos'],['apuestas','Apuestas']];
+const LG_G=[['porra','Porra'],['cromos','Cromos'],['apuestas','Apuestas'],['clubes','Clubes']];
 const views={
 // Pestaña PORRA: tus partidos de la jornada (primero los abiertos), contadores para tus goles y botones de exportar.
 porra(){const open=J[jor].map((_,i)=>i).filter(i=>!started(jor,i)),done=open.filter(i=>S.pred[jor+'.'+i+'.'+me]).length;

@@ -11,6 +11,8 @@
      cro        S.cro tal cual (para el sobre diario del día 7)
    Salida: Logros.calcular(ctx) → [ por jugador: {m:{métrica:valor}, l:[{id, nivel, valor, sig}] } ] */
 (function(root){
+  // Un logro por club: consigue su escudo, su estadio, su entrenador y a su capitán (4 cromos). [código del club, mote, nombre]
+  var CLUBES=[['ala','Babazorro','Alavés'],['ath','León','Athletic'],['atm','Colchonero','Atlético'],['bar','Culer','Barcelona'],['bet','Bético','Betis'],['cel','Celeste','Celta'],['dep','Blanquiazul','Deportivo'],['elc','Franjiverde','Elche'],['esp','Perico','Espanyol'],['get','Azulón','Getafe'],['lev','Granota','Levante'],['mga','Boquerón','Málaga'],['osa','Rojillo','Osasuna'],['rac','Racinguista','Racing'],['ray','Franjirrojo','Rayo'],['rma','Merengue','Real Madrid'],['rso','Txuri-urdin','Real Sociedad'],['sev','Sevillista','Sevilla'],['val','Che','Valencia'],['vil','Groguet','Villarreal']];
   var LISTA=[
     // ---- Porra
     {id:'exactos',g:'porra',n:'Francotirador',d:'Marcadores exactos acertados',m:'exactos',t:[1,10,30]},
@@ -38,7 +40,7 @@
     {id:'exacta',g:'apuestas',n:'Marcador clavado',d:'Apuestas ganadas al marcador exacto',m:'exactas',t:[1,3]},
     {id:'cuota',g:'apuestas',n:'Sorpresa',d:'Apuestas ganadas con cuota de 4,00 o más',m:'cuotaAlta',t:[1,3]},
     {id:'tiburon',g:'apuestas',n:'Tiburón',d:'Beneficio total en apuestas (monedas)',m:'beneficio',t:[300,1500,6000]}
-  ];
+  ].concat(CLUBES.map(function(c){return{id:'club-'+c[0],g:'clubes',n:c[1],d:'Escudo, estadio, entrenador y capitán del '+c[2],m:'club-'+c[0],t:[4]}}));
   var NIV=['','Bronce','Plata','Oro'];
   function nivelDe(def,v){var n=0;def.t.forEach(function(u){if(v>=u)n++});
     // un logro de 1 o 2 umbrales cuenta el último como "oro" visualmente (se muestra con el mismo nº de niveles que umbrales)
@@ -46,6 +48,8 @@
   function calcular(ctx){var nP=ctx.nP,out=[],C=ctx.C,pool=ctx.pool||[];
     // clubes: jugadores "normales" de cada club (sin especiales ni cartas de club)
     var porClub={};pool.forEach(function(c){if(c.k&&c.k!=='jug')return;(porClub[c.c]=porClub[c.c]||[]).push(c.id)});
+    // piezas de cada club: escudo, estadio, entrenador y capitán
+    var piezas={};pool.forEach(function(c){if(c.k==='esc'||c.k==='est'||c.k==='ent'||(c.t&&c.t.indexOf('Capitán')>=0&&(!c.k||c.k==='jug')))(piezas[c.c]=piezas[c.c]||[]).push(c.id)});
     var rarOf={},kOf={},hOf={};pool.forEach(function(c){rarOf[c.id]=c.r;kOf[c.id]=c.k||'jug';hOf[c.id]=!!c.h});
     for(var x=0;x<nP;x++){var m={exactos:0,puntos:0,exJor:0,racha:0,pleno:0,mvp:0,mvpRacha:0,lider:0,lvp:0,
         sobres:0,distintos:0,equipos:0,idolos:0,especiales:0,secretos:0,tratos:0,ventas:0,dia7:0,apuestas:0,ganadas:0,exactas:0,cuotaAlta:0,beneficio:0};
@@ -69,9 +73,10 @@
       // apuestas
       (ctx.bets||[]).forEach(function(b){if(b.x!==x||b.st==='pend')return;m.apuestas++;m.beneficio+=b.pay-b.stake;
         if(b.st==='win'){m.ganadas++;if(b.t==='e')m.exactas++;if(b.t==='r'&&b.q>=4)m.cuotaAlta++}});
+      CLUBES.forEach(function(c){var inv2=inv;m['club-'+c[0]]=(piezas[c[0]]||[]).filter(function(id){return inv2[id]>0}).length});
       var lg=LISTA.map(function(d){var v=m[d.m],n=nivelDe(d,v);return{id:d.id,nivel:n,valor:v,sig:n<d.t.length?d.t[n]:null}});
       out.push({m:m,l:lg})}
     return out}
-  root.Logros={LISTA:LISTA,NIV:NIV,calcular:calcular}
+  root.Logros={LISTA:LISTA,CLUBES:CLUBES,NIV:NIV,calcular:calcular}
   if(typeof module!=='undefined')module.exports=root.Logros
 })(typeof window!=='undefined'?window:this);
