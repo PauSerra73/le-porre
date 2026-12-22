@@ -1171,7 +1171,7 @@ function crModal(){
   if(!crOpen||!CRB[crOpen])return '';
   const p=CRB[crOpen],x=crX(),n=econ().C.inv[x][p.id]||0,mine=x===me&&me!==null,ni=crSub=='coleccion'?crNav.indexOf(p.id):-1,nav=ni>=0&&n>0&&crNav.length>1;
   return `<div class="cmodal" role="dialog" aria-label="${p.n}"><button class="cbk" data-crclose="1" aria-label="Cerrar"></button><div class="big">${n&&conDorso(p)?`<div class="flip ${crBack?'back':''}" data-crflip="1" role="button" aria-label="Girar la carta"><div class="fc">${crCromo(p,n)}</div><div class="bk">${cromoBack(p,'')}</div></div>`:crCromo(p,n)}</div>
-   <div class="info">${n?`Tienes ${n}`:'No lo tienes'} · ${p.r}${n&&conDorso(p)?' · toca la carta para girarla':''}${n>1&&mine?` · repetido vale ${num(crVal(p.id))}`:''}</div>
+   <div class="info">${n?`Tienes ${n}`:'No lo tienes'} · ${p.m||p.r}${n&&conDorso(p)?' · toca la carta para girarla':''}${n>1&&mine?` · repetido vale ${num(crVal(p.id))}`:''}</div>
    ${nav?`<div class="cnav"><button data-crnav="-1" aria-label="Anterior" ${ni<=0?'disabled':''}>‹</button><span>${ni+1} / ${crNav.length}</span><button data-crnav="1" aria-label="Siguiente" ${ni>=crNav.length-1?'disabled':''}>›</button></div>`:''}
    <div class="act">${n>1&&mine?`<button data-crsell="${p.id}|1">Vender 1 · +${num(crVal(p.id))}</button>`:''}<button data-crclose="1">Cerrar</button></div></div>`}
 // AVISOS (notificaciones push). El móvil se apunta en Supabase (porra_push) y una función programada (push-avisos, cada 10 min) manda los avisos:
