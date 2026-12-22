@@ -43,7 +43,7 @@ ESPECIALES = [
     ("esp-bdo-benzema", "Karim Benzema", "RMA", "DEL", "9", "esp", "Balón de Oro", "oro"),
     ("esp-bdo-modric", "Luka Modric", "RMA", "MED", "10", "esp", "Balón de Oro", "oro"),
     ("esp-bdo-dembele", "Ousmane Dembélé", "BAR", "DEL", "7", "esp", "Balón de Oro", "oro"),
-    ("ido-sadiq", "Umar Sadiq", "VAL", "DEL", "", "esp", "Ídolo", "rosa"),
+    ("ido-sadiq", "O'Rei Sadiq", "VAL", "DEL", "", "esp", "Ídolo", "rosa"),
     ("esp-vinicius", "Vinícius Jr", "RMA", "DEL", "7", "esp", "Balón de Playa", "rosa"),
 ]
 for id_, n, c, pos, dor, k, m, th in ESPECIALES:
