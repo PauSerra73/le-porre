@@ -103,6 +103,7 @@ nav button.mid[aria-current=page]{color:var(--on);box-shadow:0 3px 10px rgba(0,0
 .crf{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px}.crf2{grid-template-columns:1fr 1fr}.crf1{grid-template-columns:1fr}.crf2 select{font-size:14px}.crf select{margin:0;padding:0 4px;font-size:13px;min-width:0;text-overflow:ellipsis}
 .pk .pkimg.d{background:linear-gradient(160deg,#5fd98a,#0f7a3d)}.dstreak{display:flex;gap:6px;margin:0 0 10px}.dstreak i{flex:1;text-align:center;font:700 13px var(--b);font-style:normal;padding:6px 0;border-radius:8px;background:var(--line);color:var(--muted)}.dstreak i.on{background:var(--accent);color:var(--on)}.dstreak i.now{outline:2px solid var(--accent);color:var(--fg)}
 nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20px);width:11px;height:11px;border-radius:50%;background:var(--shame);border:2px solid var(--card)}
+.mitem{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:0 0 8px;padding:10px 12px}.mitem .mic{font-size:20px;width:26px;text-align:center}.mitem span:nth-child(2){flex:1}.mitem b{display:block}.mitem small{display:block;font-weight:500;opacity:.7;font-size:12px}.mitem i{font-style:normal;opacity:.5;font-size:20px}
 .apanel{position:relative;width:min(92vw,380px)}.apanel h3{margin:0 0 6px}.prow{display:flex;gap:10px;align-items:flex-start;margin:0 0 10px;font:600 15px var(--b)}.prow small{display:block;font-weight:400;color:var(--muted);font-size:13px}.prow input{flex:none;width:22px;height:22px;margin-top:2px;accent-color:var(--accent)}.apanel .act{display:flex;gap:8px;flex-wrap:wrap}.apanel .act button{flex:1}
 .sync{display:block;margin:6px 0 14px;font-size:12px;color:var(--muted)}
 .sync.err{background:var(--shame);color:var(--on);border-radius:8px;padding:8px 10px;font-weight:600;font-size:13px}
@@ -865,7 +866,7 @@ const rounds=()=>`<div class="round"><button data-j="-1" aria-label="Jornada ant
 // head: la cabecera de cada pantalla (título, subtítulo, botón Entrar/tu nombre, Admin y estado de sincronización).
 // tsegs: las tres subpestañas de Tabla (Clasificación · Miembros · Evolución).
 const tsegs=()=>`<div class="seg3 s4">${[['clas','Clasificación'],['miembros','Miembros'],['evolucion','Evolución'],['logros','Logros']].map(([k,l])=>`<button data-tsub="${k}" aria-pressed="${tsub==k}">${l}</button>`).join('')}</div>`;
-const head=(t,s)=>`<header class="top"><h1>${t}</h1><div style="display:flex;gap:6px;flex:none">${me===null?'':`<button class="adm coinbtn" data-t="apuestas" aria-label="Tus monedas">${coinIcon}${num(econ().E[me].saldo)}</button>`}${me!==null&&PUSH_OK?`<button class="adm" data-bell="1" aria-label="Avisos" title="Avisos"><svg width="16" height="16" viewBox="0 0 24 24" fill="${pushPrefs&&pushPrefs.player===me?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></button>`:''}<button class="adm" id="switch-me">${me===null?'Entrar':P[me]}</button>${me===ADMIN_IDX?`<button class="adm" data-t="admin" aria-label="Admin" title="Admin" ${tab=='admin'?'aria-current="page"':''}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg></button>`:''}</div></header><p class="sub">${s}</p>${syncHtml()}${tab=='tabla'?tsegs():''}`;
+const head=(t,s)=>`<header class="top"><h1>${t}</h1><div style="display:flex;gap:6px;flex:none">${me===null?'':`<button class="adm coinbtn" data-t="apuestas" aria-label="Tus monedas">${coinIcon}${num(econ().E[me].saldo)}</button>`}${me===null?'<button class="adm" id="switch-me">Entrar</button>':`<button class="adm" data-menu="1" aria-haspopup="dialog" aria-label="Menú de ${P[me]}">${P[me]} <span aria-hidden="true" style="font-size:10px">▾</span></button>`}${me===ADMIN_IDX?`<button class="adm" data-t="admin" aria-label="Admin" title="Admin" ${tab=='admin'?'aria-current="page"':''}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg></button>`:''}</div></header><p class="sub">${s}</p>${syncHtml()}${tab=='tabla'?tsegs():''}`;
 // tbl: construye una tabla de LaLiga (3 puntos por victoria, 1 por empate) a partir de unos marcadores. Desempata por diferencia de goles y goles a favor.
 function tbl(pick){const R={};TT.forEach(c=>R[c]={c,pj:0,gf:0,gc:0,pts:0});let n=0;
  J.forEach((ms,j)=>ms.forEach((m,i)=>{const r=pick(j+'.'+i);if(!r)return;n++;
@@ -1204,6 +1205,17 @@ function pushModal(){
    ${row('sobre','Sobre diario','Desde las 12:00 si aún no lo has abierto.')}${row('dia','Porra · la víspera','A las 19:00 del día anterior al primer partido, si te faltan porras.')}${row('hora','Porra · 1 hora antes','Una hora antes del primer partido, si te faltan porras.')}${row('apuesta','Apuestas · resultado','Cuando se resuelve un partido: lo que has ganado o perdido.')}${row('oferta','Cromos · ofertas','Cuando otro jugador te ofrece, te regala o te propone un cambio de cromo.')}
    ${pushMsg?`<p class="sub bmsg" style="margin:8px 0">${pushMsg}</p>`:''}
    <div class="act">${mine?`<button data-pushtest="1">Probar aviso</button><button data-pushoff="1" ${pushBusy?'disabled':''}>Desactivar</button>`:`<button class="openb" data-pushon="1" ${pushBusy?'disabled':''}>${on?'Avisar a '+P[me]:'Activar avisos'}</button>`}<button data-pushclose="1">Cerrar</button></div></div></div>`}
+// MENÚ DE USUARIO (al pulsar tu nombre): Avisos, Logros y cambiar de jugador.
+let menuOpen=false;
+function menuModal(){
+  if(!menuOpen||me===null)return '';
+  let lg='';try{if(CR.length){const R=Logros.calcular(lgCtx())[me];lg=`${R.l.filter(o=>o.nivel>0).length} / ${Logros.LISTA.length}`}}catch(e){}
+  const on=!!(pushSub&&pushPrefs&&pushPrefs.player===me);
+  const it=(k,ic,t,d)=>`<button class="mitem" data-menugo="${k}"><span class="mic" aria-hidden="true">${ic}</span><span><b>${t}</b><small>${d}</small></span><i aria-hidden="true">›</i></button>`;
+  return `<div class="cmodal" role="dialog" aria-label="Menú de ${P[me]}"><button class="cbk" data-menuclose="1" aria-label="Cerrar"></button>
+   <div class="card apanel"><h3>${P[me]}</h3>
+   ${PUSH_OK?it('avisos','🔔','Avisos',on?'Activados en este móvil':'Desactivados'):''}${it('logros','🏆','Logros',lg?lg+' desbloqueados':'Tus insignias')}${it('cambiar','👤','Cambiar de jugador','Entrar con otro nombre')}
+   <div class="act"><button data-menuclose="1">Cerrar</button></div></div></div>`}
 // LOGROS: se calculan siempre a partir de lo que ya hay (porras, apuestas y cromos); ver logros.js.
 let lgWho=null;
 function lgCtx(){const E=econ(),partidos=[],jornadas=[];
@@ -1282,7 +1294,7 @@ admin(){return head('Admin',mode=='cards'?'Cambia la rareza o las etiquetas de c
 // ICONOS de la barra de pestañas (trazos simples; el nombre va en aria-label para lectores de pantalla).
 const NAVIC={jornada:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',tabla:'<path d="M3 20V11h5.5v9M8.5 20V4h7v16M15.5 20v-6H21v6"/>',porra:'<circle cx="12" cy="12" r="9"/><path d="m12 8 3.4 2.5-1.3 4H9.9l-1.3-4z"/><path d="M12 3v5M20.5 9.5l-5.1 1M17.4 19.6l-3.3-5.1M6.6 19.6l3.3-5.1M3.5 9.5l5.1 1"/>',apuestas:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/>',cromos:'<rect x="8" y="3" width="12" height="16" rx="2"/><path d="M5 7v12a2 2 0 0 0 2 2h10"/>'};
 const NAVT=[['jornada','Jornada'],['tabla','Tabla'],['porra','Porra'],['apuestas','Apuestas'],['cromos','Cromos']];
-function render(){try{localStorage.setItem(TAB_KEY,tab);localStorage.setItem(TSUB_KEY,tsub)}catch(e){}app.innerHTML=views[tab]()+pushModal();nav.innerHTML=NAVT.map(([k,l])=>`<button data-t="${k}" class="${k=='porra'?'mid':''}" aria-label="${l}" title="${l}" ${k==tab?'aria-current="page"':''}><svg width="${k=='porra'?30:26}" height="${k=='porra'?30:26}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAVIC[k]}</svg>${k=='cromos'&&(dailyInfo()||{}).listo?'<i class="ndot"></i>':''}</button>`).join('')}
+function render(){try{localStorage.setItem(TAB_KEY,tab);localStorage.setItem(TSUB_KEY,tsub)}catch(e){}app.innerHTML=views[tab]()+pushModal()+menuModal();nav.innerHTML=NAVT.map(([k,l])=>`<button data-t="${k}" class="${k=='porra'?'mid':''}" aria-label="${l}" title="${l}" ${k==tab?'aria-current="page"':''}><svg width="${k=='porra'?30:26}" height="${k=='porra'?30:26}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAVIC[k]}</svg>${k=='cromos'&&(dailyInfo()||{}).listo?'<i class="ndot"></i>':''}</button>`).join('')}
 // Los dos huecos del HTML que rellenamos.
 const app=document.getElementById('app'),nav=document.getElementById('nav');
 // CLICS. Un único oyente para todos los botones: según el botón (su id o sus data-…) hace una cosa u otra. Al final guarda y repinta.
@@ -1307,7 +1319,14 @@ if(d.tsub){tsub=d.tsub;render();scrollTo(0,0);return}
  // CROMOS: data-crsub (subpestaña), data-crpack (abrir sobre), data-crt (filtro tengo/faltan), data-cropen / data-crclose (ver un cromo), data-crmore (ver más), data-crsell y data-crsellall (vender).
  if(d.crlastx){lastPack=null;render();return}
  if(d.crsub){crSub=d.crsub;crOpen=null;crArm=false;lastPack=null;render();scrollTo(0,0);return}
- if(b.dataset.bell){pushOpen=true;pushMsg='';render();return}
+ if(b.dataset.menu){menuOpen=true;render();return}
+if(b.dataset.menuclose){menuOpen=false;render();return}
+if(b.dataset.menugo){const g=b.dataset.menugo;menuOpen=false;
+  if(g==='avisos'){pushOpen=true;pushMsg='';render()}
+  else if(g==='logros'){tab='tabla';tsub='logros';lgWho=null;lastPack=null;render();scrollTo(0,0)}
+  else{render();askPin()}
+  return}
+if(b.dataset.bell){pushOpen=true;pushMsg='';render();return}
  if(b.dataset.pushclose){pushOpen=false;pushMsg='';render();return}
  if(b.dataset.pushon){pushOn();return}
  if(b.dataset.pushoff){pushOff();return}
