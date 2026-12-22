@@ -1,5 +1,6 @@
 /* Render de cromos. Datos: datos/cromos.json (id,n,eq,c,pos,d,r,t,f). Escudos: escudos/<c>.png */
 (function(w){
+  var CV='?v=20261222c';  // sube este valor cuando cambies una foto, para que los móviles no usen la copia vieja
   // Etiquetas del lateral: Fichajazo manda sobre Promesa y Veterano, que mandan sobre Canterano; Canterano solo sale si no hay ninguna de las dos. Goleador sigue congelado (irá en una colección aparte).
   var SHOW=['Promesa','Veterano'];
   // Fichajazo (fichaje del último mercado de verano) va por encima de Promesa y Veterano: si lo tiene, sale solo.
@@ -19,7 +20,7 @@
     return '--bg:linear-gradient(160deg,'+f(40)+','+f(29)+' 58%,'+f(14)+');--bd:'+f(70)+';--glow:hsla('+H+','+Math.round(S)+'%,72%,.42);--acc:'+f(86,Math.min(S,70))+';--tx:#fff'}
   // MVP del mes, especiales e ídolos: carta de jugador recortada sobre el color del tema. p.th = tema (mvp granate y negro, oro, rosa); p.m = texto de la barra.
   function especialJug(p,base){
-    var foto=p.f?'<img src="'+base+esc_(p.f)+'" alt="" decoding="async">':SIL;  // MVP: jugador recortado; el resto: foto a sangre
+    var foto=p.f?'<img src="'+base+esc_(p.f)+CV+'" alt="" decoding="async">':SIL;  // MVP: jugador recortado; el resto: foto a sangre
     return '<div class="cromo r-'+esc_(p.th||'mvp')+' k-'+p.k+'" data-id="'+esc_(p.id)+'"><div class="ci">'
       +'<div class="ph">'+foto+'</div>'
       +(p.d?'<div class="dor">'+esc_(p.d)+'</div>':'')
@@ -29,11 +30,11 @@
   function especial(p,base,rc){
     var ent=p.k==='ent',esc=p.k==='esc';
     if(ent)return '<div class="cromo '+rc+' k-ent" style="'+tema(p.col)+'" data-id="'+esc_(p.id)+'"><div class="ci">'
-      +'<div class="ph">'+(p.f?'<img src="'+base+esc_(p.f)+'" alt="" decoding="async">':SIL)+'</div>'
+      +'<div class="ph">'+(p.f?'<img src="'+base+esc_(p.f)+CV+'" alt="" decoding="async">':SIL)+'</div>'
       +'<img class="esc" src="'+base+'escudos/'+esc_(p.c)+'.png" alt="'+esc_(p.eq)+'">'
       +'<div class="bar"><div class="nom">'+esc_(p.n)+'</div><div class="sub"><b>Entrenador</b></div></div>'
       +'</div></div>';
-    var art=esc?'<img class="big" src="'+base+'escudos/'+esc_(p.c)+'.png" alt="">':p.f?'<img class="draw" src="'+base+esc_(p.f)+'" alt="" decoding="async">':estadio(p.col||'#8899aa');
+    var art=esc?'<img class="big" src="'+base+'escudos/'+esc_(p.c)+'.png" alt="">':p.f?'<img class="draw" src="'+base+esc_(p.f)+CV+'" alt="" decoding="async">':estadio(p.col||'#8899aa');
     return '<div class="cromo '+rc+' k-'+p.k+'" style="'+tema(p.col)+'" data-id="'+esc_(p.id)+'"><div class="ci">'
       +'<div class="ph art">'+art+'</div>'
       +(p.y?'<div class="dor yr">'+esc_(p.y)+'</div>':'')
@@ -63,7 +64,7 @@
     if(p.k==='mvp'||p.k==='esp'||p.k==='ido'||p.k==='leg')return especialJug(p,base);
     if(p.k==='esc'||p.k==='est'||p.k==='ent')return especial(p,base,'r-'+p.r.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''));
     var rc='r-'+p.r.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-    var foto=p.f?'<img src="'+base+esc(p.f)+'" alt="" decoding="async"'+(lazy?' loading="lazy"':'')+'>':SIL;
+    var foto=p.f?'<img src="'+base+esc(p.f)+CV+'" alt="" decoding="async"'+(lazy?' loading="lazy"':'')+'>':SIL;
     var cap=p.t.indexOf('Capitán')>=0;
     var rest=p.t.filter(function(t){return SHOW.indexOf(t)>=0});
     if(p.t.indexOf('Fichajazo')>=0)rest=['Fichajazo'];
