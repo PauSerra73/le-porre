@@ -99,10 +99,13 @@ for id_, n, c, pos, dor, m in ESPECIALES2:
     e = {"id": "esp-" + id_, "n": n, "eq": T[c], "c": c.lower(), "pos": pos, "r": "Ídolo", "t": [], "k": "esp", "m": m, "th": "rosa", "f": "cromos/esp-" + id_ + ".webp"}
     if dor: e["d"] = dor
     d.append(e)
+# Leyendas que pasan a Mito: idolos de club. Se conserva su id leg-<id> para no romper cromos ya conseguidos.
+MITO_DE_LEYENDA = {"toquero", "aduriz", "valeron", "tamudo", "navas", "joaquin", "riquelme", "senna", "capdevila"}
 for id_, n, c, pos, dor in LEYENDAS:
     f = os.path.join(RAIZ, "cromos", "leg-" + id_ + ".webp")
     if not os.path.exists(f): continue
     e = {"id": "leg-" + id_, "n": n, "eq": T[c], "c": c.lower(), "pos": pos, "r": "Ídolo", "t": [], "k": "leg", "m": "Leyenda", "th": "plata", "f": "cromos/leg-" + id_ + ".webp"}
+    if id_ in MITO_DE_LEYENDA: e["m"], e["th"] = "Mito", "mito"  # mismo id (no se tocan los inventarios), solo cambia el rango
     if dor: e["d"] = dor
     d.append(e)
 
