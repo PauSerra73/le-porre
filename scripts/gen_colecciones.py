@@ -52,6 +52,7 @@ for id_, n, c, pos, dor, k, m, th in ESPECIALES:
     if id_ == "esp-vinicius": e["h"] = 1  # easter egg: en el álbum sale como ??? hasta que se consigue
     if id_ == "esp-arbeloa-cono": e["h"] = 1  # también oculto (???) hasta conseguirlo
     if id_ == "ido-sadiq": e["h"] = 1  # especial oculto como Vinícius: en el álbum sale como ??? hasta que se consigue
+    if th == "rosa": e["h"] = 1  # todos los especiales sin categoría (tema rosa) salen como ??? hasta conseguirlos
     if dor: e["d"] = dor
     if os.path.exists(os.path.join(RAIZ, "cromos", id_ + ".webp")): e["f"] = "cromos/" + id_ + ".webp"
     d.append(e)
@@ -96,7 +97,7 @@ ESPECIALES2 = [
 for id_, n, c, pos, dor, m in ESPECIALES2:
     f = os.path.join(RAIZ, "cromos", "esp-" + id_ + ".webp")
     if not os.path.exists(f): continue
-    e = {"id": "esp-" + id_, "n": n, "eq": T[c], "c": c.lower(), "pos": pos, "r": "Ídolo", "t": [], "k": "esp", "m": m, "th": "rosa", "f": "cromos/esp-" + id_ + ".webp"}
+    e = {"id": "esp-" + id_, "n": n, "eq": T[c], "c": c.lower(), "pos": pos, "r": "Ídolo", "t": [], "k": "esp", "m": m, "th": "rosa", "h": 1, "f": "cromos/esp-" + id_ + ".webp"}
     if dor: e["d"] = dor
     d.append(e)
 # Leyendas que pasan a Mito: idolos de club. Se conserva su id leg-<id> para no romper cromos ya conseguidos.
