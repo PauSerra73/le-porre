@@ -169,6 +169,8 @@ nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20
 .lgh{margin:16px 0 8px;font-size:15px}.lgg{display:grid;gap:8px}
 .lg{display:flex;gap:10px;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px;opacity:.62}.lg.on{opacity:1}
 .lgi{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:#d5dad7;color:#8a938e}
+.lgi.club{background:#fff!important;border:3px solid #d5dad7}.lgi.club img{width:26px;height:26px;object-fit:contain;filter:grayscale(1) opacity(.45)}.lg.on .lgi.club img{filter:none}
+.lg.n1 .lgi.club{border-color:#b9815a}.lg.n2 .lgi.club{border-color:#a8b2bd}.lg.n3 .lgi.club{border-color:#e0ac2b}
 .lg.n1 .lgi{background:#b9815a;color:#fff}.lg.n2 .lgi{background:#a8b2bd;color:#fff}.lg.n3 .lgi{background:#e0ac2b;color:#fff}
 .lgt{min-width:0;flex:1}.lgt b{display:block;font-size:14px}.lgt small{display:block;color:var(--muted,#6a736e);font-size:12px;margin:1px 0 5px}
 .lgs{display:flex;align-items:center;gap:4px}.lgs i{width:16px;height:6px;border-radius:3px;background:#d5dad7}.lgs i.k1{background:#b9815a}.lgs i.k2{background:#a8b2bd}.lgs i.k3{background:#e0ac2b}
@@ -1169,7 +1171,7 @@ function crModal(){
   if(!crOpen||!CRB[crOpen])return '';
   const p=CRB[crOpen],x=crX(),n=econ().C.inv[x][p.id]||0,mine=x===me&&me!==null,ni=crSub=='coleccion'?crNav.indexOf(p.id):-1,nav=ni>=0&&n>0&&crNav.length>1;
   return `<div class="cmodal" role="dialog" aria-label="${p.n}"><button class="cbk" data-crclose="1" aria-label="Cerrar"></button><div class="big">${n&&conDorso(p)?`<div class="flip ${crBack?'back':''}" data-crflip="1" role="button" aria-label="Girar la carta"><div class="fc">${crCromo(p,n)}</div><div class="bk">${cromoBack(p,'')}</div></div>`:crCromo(p,n)}</div>
-   <div class="info">${n?`Tienes ${n}`:'No lo tienes'} · ${p.r}${n&&conDorso(p)?' · toca la carta para girarla':''}${n>1&&mine?` · repetido vale ${num(crVal(p.id))}`:''}</div>
+   <div class="info">${n?`Tienes ${n}`:'No lo tienes'} · ${p.m||p.r}${n&&conDorso(p)?' · toca la carta para girarla':''}${n>1&&mine?` · repetido vale ${num(crVal(p.id))}`:''}</div>
    ${nav?`<div class="cnav"><button data-crnav="-1" aria-label="Anterior" ${ni<=0?'disabled':''}>‹</button><span>${ni+1} / ${crNav.length}</span><button data-crnav="1" aria-label="Siguiente" ${ni>=crNav.length-1?'disabled':''}>›</button></div>`:''}
    <div class="act">${n>1&&mine?`<button data-crsell="${p.id}|1">Vender 1 · +${num(crVal(p.id))}</button>`:''}<button data-crclose="1">Cerrar</button></div></div>`}
 // AVISOS (notificaciones push). El móvil se apunta en Supabase (porra_push) y una función programada (push-avisos, cada 10 min) manda los avisos:
@@ -1224,6 +1226,34 @@ function lgCtx(){const E=econ(),partidos=[],jornadas=[];
     jornadas.push({done,pts:st.map(o=>o.t),ex:st.map(o=>o.ex),mvp:done?a.m.map(o=>o.x):[],lvp:done?a.l.map(o=>o.x):[],pleno:P.map((_,x)=>done&&ms.every((_,i)=>pts(S.pred[j+'.'+i+'.'+x],S.res[j+'.'+i])>0))})});
   const bets=E.bets.map(b=>{const r=E.res[b.k]||betResult(b);return{x:b.x,t:b.t,q:b.q,st:r.st,stake:r.stake,pay:r.pay}});
   return{nP:P.length,partidos,jornadas,bets,C:E.C,pool:CR,cro:S.cro}}
+// Dibujo propio de cada logro (SVG de trazo, 24x24); los de club usan su escudo.
+const LG_ICO={
+exactos:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><path d="M12 12L20 4M17 4h3v3"/>',
+puntos:'<path d="M13 2L4.5 13.5H11L10 22l9-12h-6.5z" fill="currentColor" fill-opacity=".25"/>',
+trio:'<rect x="3" y="6" width="9" height="13" rx="1.6" transform="rotate(-14 7.5 12.5)"/><rect x="8" y="5" width="9" height="13" rx="1.6"/><rect x="13" y="6" width="9" height="13" rx="1.6" transform="rotate(14 17.5 12.5)" fill="currentColor" fill-opacity=".2"/><path d="M12.5 9.5l1 2h2l-1.6 1.3.6 2-2-1.2-2 1.2.6-2L9.5 11.5h2z" fill="currentColor" stroke-width="1"/>',
+racha:'<path d="M12 2.500c.8 3.500 5.500 6 5.500 11a5.500 5.500 0 0 1-11 0c0-2.200 1-3.800 2.300-5 .2 1.800 1 2.600 1.900 2.800C10.200 8.500 10.500 5 12 2.500z" fill="currentColor" fill-opacity=".3"/><path d="M12 21a2.600 2.600 0 0 1-2.600-2.600c0-1.600 1.600-2.400 2.600-4 1 1.600 2.600 2.400 2.600 4A2.600 2.600 0 0 1 12 21z"/>',
+pleno:'<circle cx="12" cy="12" r="9.5"/><path d="M7.5 12.500l3 3 6-7"/><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2" stroke-width="1.400"/>',
+mvp:'<path d="M7 3h10v6a5 5 0 0 1-10 0z" fill="currentColor" fill-opacity=".25"/><path d="M7 5H4v2a3 3 0 0 0 3 3M17 5h3v2a3 3 0 0 1-3 3M12 14v4M8 21h8M9.500 18h5"/>',
+mvp2:'<path d="M0-5.500l1.600 3.400 3.700.5-2.700 2.600.7 3.700L0 2.900l-3.300 1.800.7-3.700-2.700-2.600 3.700-.5z" transform="translate(8 9.500) scale(1.150)" fill="currentColor" fill-opacity=".3"/><path d="M0-5.500l1.600 3.400 3.700.5-2.700 2.600.7 3.700L0 2.900l-3.300 1.800.7-3.700-2.700-2.600 3.700-.5z" transform="translate(16.500 16) scale(1.150)"/>',
+lider:'<path d="M3 8l4.500 4L12 5l4.500 7L21 8l-2 11H5z" fill="currentColor" fill-opacity=".25"/><path d="M5 21.500h14"/>',
+lvp:'<path d="M9 3h6M12 3v2"/><path d="M8 7h8l1.500 3.500v5L16 19H8l-1.500-3.500v-5z" fill="currentColor" fill-opacity=".25"/><path d="M9.500 19v2h5v-2M12 10v6M9 12.500h6" stroke-width="1.400"/>',
+sobres:'<rect x="4" y="3" width="16" height="18" rx="2" fill="currentColor" fill-opacity=".2"/><path d="M4 7l2 1-2 1 2 1-2 1M20 7l-2 1 2 1-2 1 2 1" stroke-width="1.400"/><circle cx="12" cy="13" r="3.200"/><path d="M12 11.300v3.400M10.300 13h3.400" stroke-width="1.400"/>',
+album:'<path d="M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2z" fill="currentColor" fill-opacity=".15"/><path d="M5 19a2 2 0 0 1 2-2h12"/><rect x="8.500" y="6" width="3.500" height="4.500" rx=".6"/><rect x="13.500" y="6" width="3.500" height="4.500" rx=".6" fill="currentColor" fill-opacity=".4"/>',
+equipo:'<path d="M12 2.500l8 3v6c0 5-3.500 8.500-8 10-4.500-1.500-8-5-8-10v-6z" fill="currentColor" fill-opacity=".2"/><path d="M8.500 12l2.500 2.500 4.500-5"/>',
+idolo:'<path d="M12 2.500l2.800 5.800 6.200.8-4.600 4.300 1.200 6.200L12 16.500 6.400 19.600l1.200-6.200L3 9.100l6.200-.8z" fill="currentColor" fill-opacity=".3"/><path d="M19.500 2v3M18 3.500h3M4.500 18v3M3 19.500h3" stroke-width="1.400"/>',
+especial:'<path d="M6 3h12l4 6-10 12L2 9z" fill="currentColor" fill-opacity=".2"/><path d="M2 9h20M9 3l-2 6 5 12 5-12-2-6" stroke-width="1.400"/>',
+secreto:'<circle cx="12" cy="12" r="9.500" stroke-dasharray="3 2.200"/><path d="M9.200 9.300a2.900 2.900 0 1 1 4.200 2.600c-.9.500-1.400 1.100-1.400 2.100"/><circle cx="12" cy="17.300" r=".9" fill="currentColor"/>',
+trato:'<path d="M4 8h14M14.500 4.500L18 8l-3.500 3.500"/><path d="M20 16H6M9.500 12.500L6 16l3.500 3.500"/>',
+ventas:'<ellipse cx="9" cy="17" rx="6" ry="2.800" fill="currentColor" fill-opacity=".2"/><path d="M3 17v-3.500c0 1.500 2.700 2.800 6 2.800s6-1.300 6-2.800V17"/><ellipse cx="15" cy="9" rx="6" ry="2.800" fill="currentColor" fill-opacity=".3"/><path d="M9 9v3c1 .5 2.700.9 4.500.9M21 9v5c0 1.500-2.700 2.800-6 2.800"/>',
+dia7:'<rect x="3.500" y="5" width="17" height="15.500" rx="2.200" fill="currentColor" fill-opacity=".15"/><path d="M3.500 10h17M8 3v4M16 3v4"/><path d="M9 13h5.500l-3 5.500" stroke-width="2"/>',
+apostador:'<rect x="3.500" y="3.500" width="17" height="17" rx="3.500" fill="currentColor" fill-opacity=".15"/><circle cx="8.500" cy="8.500" r="1.300" fill="currentColor"/><circle cx="15.500" cy="8.500" r="1.300" fill="currentColor"/><circle cx="12" cy="12" r="1.300" fill="currentColor"/><circle cx="8.500" cy="15.500" r="1.300" fill="currentColor"/><circle cx="15.500" cy="15.500" r="1.300" fill="currentColor"/>',
+ojo:'<path d="M1.500 12S5.500 5 12 5s10.500 7 10.500 7-4 7-10.500 7S1.500 12 1.500 12z" fill="currentColor" fill-opacity=".15"/><circle cx="12" cy="12" r="3.500"/><circle cx="12" cy="12" r="1.200" fill="currentColor"/>',
+exacta:'<circle cx="12" cy="12" r="9.500"/><path d="M12 7.500l3.700 2.700-1.400 4.400H9.700l-1.400-4.400z" fill="currentColor" fill-opacity=".3"/><path d="M12 2.500v5M20.500 9l-4.800 1.200M17.500 19.500l-3.200-4.900M6.500 19.500l3.200-4.900M3.500 9l4.800 1.200" stroke-width="1.400"/>',
+sorpresa:'<path d="M12 2l2.200 4.800L19 5l-1.300 5L22 12l-4.300 2 1.300 5-4.800-1.800L12 22l-2.200-4.800L5 19l1.300-5L2 12l4.300-2L5 5l4.800 1.800z" fill="currentColor" fill-opacity=".2"/><path d="M12 8v5" stroke-width="2.200"/><circle cx="12" cy="16" r="1" fill="currentColor"/>',
+tiburon:'<path d="M2 19c3-1 6-1 8 0 1.500-5 5-11 9-15 0 5 1 9 3 13-3-1-5-1-8 .5-3-1.500-8-1.500-12 1.500z" fill="currentColor" fill-opacity=".25"/><path d="M2 21.500c2 .8 3.500-.8 5.500 0s3.500-.8 5.500 0 3.500-.8 5.500 0 2.500-.5 3.500 0" stroke-width="1.400"/>'
+};
+const LG_ID={"exactos": "exactos", "puntos": "puntos", "trio": "trio", "racha": "racha", "pleno": "pleno", "mvp": "mvp", "mvp2": "mvp2", "lider": "lider", "lvp": "lvp", "sobres": "sobres", "album": "album", "equipo": "equipo", "idolo": "idolo", "especial": "especial", "secreto": "secreto", "trato": "trato", "ventas": "ventas", "dia7": "dia7", "apostador": "apostador", "ganadas": "ojo", "exacta": "exacta", "cuota": "sorpresa", "tiburon": "tiburon"};
+const lgIco=(d)=>d.g=='clubes'?`<img src="escudos/${d.id.slice(5)}.png" alt="">`:`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LG_ICO[LG_ID[d.id]]||''}</svg>`;
 const LG_G=[['porra','Porra'],['cromos','Cromos'],['apuestas','Apuestas'],['clubes','Clubes']];
 const views={
 // Pestaña PORRA: tus partidos de la jornada (primero los abiertos), contadores para tus goles y botones de exportar.
@@ -1249,7 +1279,7 @@ logros(){const x=lgWho===null?(me===null?0:me):lgWho,R=Logros.calcular(lgCtx())[
  +`<label class="sub" for="lgwho">Logros de</label><select id="lgwho" aria-label="Logros de">${P.map((p,i)=>`<option value="${i}" ${i==x?'selected':''}>${p}${i===me?' (tú)':''}</option>`).join('')}</select>`
  +`<div class="card"><div class="meta"><span>Logros desbloqueados</span><b>${ganados} / ${tot}</b></div><div class="cprog"><i style="width:${pun/max*100}%"></i></div><p class="sub" style="margin:6px 0 0">${pun} de ${max} niveles</p></div>`
  +LG_G.map(([g,gn])=>`<h3 class="lgh">${gn}</h3><div class="lgg">`+Logros.LISTA.map((d,i)=>[d,R.l[i]]).filter(([d])=>d.g==g).map(([d,o])=>{const full=o.nivel>=d.t.length,pct=o.sig?Math.min(100,o.valor/o.sig*100):100;
-   return `<div class="lg n${o.nivel} ${o.nivel?'on':''}"><div class="lgi" aria-hidden="true"><span>${o.nivel?'★':'☆'}</span></div><div class="lgt"><b>${d.n}</b><small>${d.d}</small>
+   const cl=d.t.length==1&&o.nivel?3:o.nivel;return `<div class="lg n${cl} ${o.nivel?'on':''}"><div class="lgi ${d.g=='clubes'?'club':''}" aria-hidden="true">${lgIco(d)}</div><div class="lgt"><b>${d.n}</b><small>${d.d}</small>
    <div class="lgs">${d.t.map((u,k)=>`<i class="${o.nivel>k?'k'+(k+1):''}" title="${nfmt(u)}"></i>`).join('')}<em>${full?'Completado':`${nfmt(o.valor)} / ${nfmt(o.sig)}`}</em></div></div></div>`}).join('')+'</div>').join('')},
 // Pestaña MIEMBROS: la tabla de LaLiga que saldría con las porras de cada jugador (o la real).
 miembros(){const sel=mem,t=table(sel),real=sel<0,fp=v=>v>0?'▲'+v:v<0?'▼'+-v:'=',sg=v=>v>0?'+'+v:v<0?'−'+-v:'0';
