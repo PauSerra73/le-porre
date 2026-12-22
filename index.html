@@ -1116,7 +1116,8 @@ function crColeccion(){
   if(secs.length>1)h+=`<div class="secs">${secs.map(([k,l])=>{const a=CR.filter(p=>crSec(p)==k&&vis(p));return `<button data-crsec="${k}" aria-pressed="${sk==k}">${l}<small>${a.filter(p=>inv[p.id]).length} / ${a.length}</small></button>`}).join('')}</div>`;
   h+=`<div class="card"><div class="meta"><span>Cromos distintos</span><b>${own} / ${tot}</b></div><div class="cprog"><i style="width:${tot?own/tot*100:0}%"></i></div><div class="rp">`
     +(jug?RCOL.map(r=>{const a=CS.filter(p=>p.r==r),o=a.filter(p=>inv[p.id]).length;return `<span class="o-${rcls(r)}" style="width:10px;height:10px;border-radius:50%;display:inline-block"></span><span>${r}</span><b>${o} / ${a.length}</b>`}).join(''):'')+'</div></div>';
-  const eqs=[...new Map(CS.map(p=>[p.c,p.eq]))].sort((a,b)=>a[1].localeCompare(b[1]));
+  const eqs=[...new Map(CS.filter(p=>p.c!='bra'&&p.c!='leg').map(p=>[p.c,p.eq]))]  // Brasil y Leganés solo son escudos de especiales (Kirk, Morata), no equipos de la liga
+  .sort((a,b)=>a[1].localeCompare(b[1]));
   // Ordenar: si ya filtras por equipo o por rareza, esa opción de orden no tiene sentido y se quita.
   const ords=[['eq',crQ.eq?'Por dorsal':'Por equipo'],['r','Por rareza'],['pos','Por posición']].filter(([k])=>!(k=='pos'&&!jug)&&!(k=='r'&&club)&&!(k=='r'&&crQ.r&&!crQ.r.startsWith('t:')));
   if(!ords.some(([k])=>k==crQ.o))crQ.o=ords[0][0];
