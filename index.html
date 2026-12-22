@@ -1162,7 +1162,7 @@ async function rpcGet(fn,body){const r=await fetch(`${SB_URL}/rest/v1/rpc/${fn}`
 const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
 async function pushInit(){if(!PUSH_OK)return;try{const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;pushSub=await reg.pushManager.getSubscription();
   if(pushSub){const r=await rpcGet('push_estado',{p_endpoint:pushSub.endpoint});pushPrefs=r&&typeof r=='object'?r:null;if(!pushPrefs){await pushSub.unsubscribe();pushSub=null}}render()}catch(e){}}
-async function pushSave(prefs){const j=pushSub.toJSON();await rpcGet('push_guardar',{p_player:me,p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_prefs:{sobre:prefs.sobre,dia:prefs.dia,hora:prefs.hora,apuesta:prefs.apuesta!==false}});pushPrefs={...prefs,player:me}}
+async function pushSave(prefs){const j=pushSub.toJSON();await rpcGet('push_guardar',{p_player:me,p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_prefs:{sobre:prefs.sobre,dia:prefs.dia,hora:prefs.hora,apuesta:prefs.apuesta!==false,oferta:prefs.oferta!==false}});pushPrefs={...prefs,player:me}}
 async function pushOn(){
   if(me===null||pushBusy)return;pushBusy=true;pushMsg='';render();
   try{
@@ -1170,7 +1170,7 @@ async function pushOn(){
     const perm=await Notification.requestPermission();if(perm!=='granted'){pushMsg='No has dado permiso, así que no se pueden mandar avisos.';return}
     const reg=await navigator.serviceWorker.ready;
     if(!pushSub){const key=await rpcGet('push_clave');pushSub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)})}
-    await pushSave(pushPrefs||{sobre:true,dia:true,hora:true,apuesta:true});pushMsg='Avisos activados en este móvil ✓'}
+    await pushSave(pushPrefs||{sobre:true,dia:true,hora:true,apuesta:true,oferta:true});pushMsg='Avisos activados en este móvil ✓'}
   catch(e){pushMsg='No se pudo activar los avisos. Prueba otra vez ('+(e&&e.message||e)+').'}
   finally{pushBusy=false;render()}}
 async function pushOff(){if(pushBusy)return;pushBusy=true;try{if(pushSub){const ep=pushSub.endpoint;await pushSub.unsubscribe();await rpcGet('push_quitar',{p_endpoint:ep})}pushSub=null;pushPrefs=null;pushMsg='Avisos desactivados en este móvil.'}catch(e){pushMsg='No se pudo desactivar ('+(e&&e.message||e)+').'}finally{pushBusy=false;render()}}
@@ -1183,7 +1183,7 @@ function pushModal(){
   return `<div class="cmodal" role="dialog" aria-label="Avisos"><button class="cbk" data-pushclose="1" aria-label="Cerrar"></button>
    <div class="card apanel"><h3>Avisos</h3>
    <p class="sub" style="margin:0 0 10px">${on&&!mine?`Este móvil avisa ahora a <b>${P[pushPrefs.player]}</b>. Pulsa para que avise a <b>${P[me]}</b>.`:on?`Este móvil te avisa como <b>${P[me]}</b>.`:'Recibe avisos en este móvil aunque tengas la app cerrada.'}</p>
-   ${row('sobre','Sobre diario','Desde las 12:00 si aún no lo has abierto.')}${row('dia','Porra · la víspera','A las 19:00 del día anterior al primer partido, si te faltan porras.')}${row('hora','Porra · 1 hora antes','Una hora antes del primer partido, si te faltan porras.')}${row('apuesta','Apuestas · resultado','Cuando se resuelve un partido: lo que has ganado o perdido.')}
+   ${row('sobre','Sobre diario','Desde las 12:00 si aún no lo has abierto.')}${row('dia','Porra · la víspera','A las 19:00 del día anterior al primer partido, si te faltan porras.')}${row('hora','Porra · 1 hora antes','Una hora antes del primer partido, si te faltan porras.')}${row('apuesta','Apuestas · resultado','Cuando se resuelve un partido: lo que has ganado o perdido.')}${row('oferta','Cromos · ofertas','Cuando otro jugador te ofrece, te regala o te propone un cambio de cromo.')}
    ${pushMsg?`<p class="sub bmsg" style="margin:8px 0">${pushMsg}</p>`:''}
    <div class="act">${mine?`<button data-pushtest="1">Probar aviso</button><button data-pushoff="1" ${pushBusy?'disabled':''}>Desactivar</button>`:`<button class="openb" data-pushon="1" ${pushBusy?'disabled':''}>${on?'Avisar a '+P[me]:'Activar avisos'}</button>`}<button data-pushclose="1">Cerrar</button></div></div></div>`}
 const views={
