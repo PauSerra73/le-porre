@@ -1108,6 +1108,8 @@ function crSobres(){
   if(me===null)h+='<p class="sub">Entra con tu nombre (arriba) para abrir sobres.</p>';
   else h+=`<p class="sub">Tu saldo: ${coinIcon}${num(saldo)}. Las monedas son las mismas que las de las apuestas. Puedes vender los repetidos en la pestaña Vender.</p>`;
   return h}
+// Orden por rareza en Especiales: MVP, Mito, Leyenda, Balón de Oro y Especial.
+function crRangoEsp(p){return p.k=='mvp'?0:p.k=='leg'?(p.m=='Mito'?1:2):p.th=='oro'?3:4}
 function crColeccion(){
   const x=crX(),inv=econ().C.inv[x],vis=p=>true,secs=CR_SECS.filter(([k])=>CR.some(p=>crSec(p)==k&&vis(p))),sk=secs.some(([k])=>k==crQ.s)?crQ.s:'jug',jug=sk=='jug',club=sk=='club',CS=CR.filter(p=>crSec(p)==sk&&vis(p)),own=CS.filter(p=>inv[p.id]).length,tot=CS.length;
   let h=`<label class="sub" for="crwho">Álbum de</label><select id="crwho" aria-label="Álbum de">${P.map((p,i)=>`<option value="${i}" ${i==x?'selected':''}>${p}${i===me?' (tú)':''}</option>`).join('')}</select>`;
@@ -1116,7 +1118,7 @@ function crColeccion(){
     +(jug?RCOL.map(r=>{const a=CS.filter(p=>p.r==r),o=a.filter(p=>inv[p.id]).length;return `<span class="o-${rcls(r)}" style="width:10px;height:10px;border-radius:50%;display:inline-block"></span><span>${r}</span><b>${o} / ${a.length}</b>`}).join(''):'')+'</div></div>';
   const eqs=[...new Map(CS.map(p=>[p.c,p.eq]))].sort((a,b)=>a[1].localeCompare(b[1]));
   // Ordenar: si ya filtras por equipo o por rareza, esa opción de orden no tiene sentido y se quita.
-  const ords=[['eq',crQ.eq?'Por dorsal':'Por equipo'],['r','Por rareza'],['pos','Por posición']].filter(([k])=>!(k=='pos'&&!jug)&&!(k=='r'&&!jug)&&!(k=='r'&&crQ.r&&!crQ.r.startsWith('t:')));
+  const ords=[['eq',crQ.eq?'Por dorsal':'Por equipo'],['r','Por rareza'],['pos','Por posición']].filter(([k])=>!(k=='pos'&&!jug)&&!(k=='r'&&club)&&!(k=='r'&&crQ.r&&!crQ.r.startsWith('t:')));
   if(!ords.some(([k])=>k==crQ.o))crQ.o=ords[0][0];
   // 4 desplegables en dos filas: arriba Todos/Tengo/Faltan + orden; abajo equipo + rareza o etiqueta (Promesa, Fichajazo…).
   if(club)h+=`<div class="crf crf1"><select id="crt" aria-label="Mostrar">${[['todos','Todos'],['tengo','Tengo'],['faltan','Faltan']].map(([k,l])=>`<option value="${k}" ${crQ.t==k?'selected':''}>${l}</option>`).join('')}</select></div>`;else h+=`<div class="crf crf2"><select id="crt" aria-label="Mostrar">${[['todos','Todos'],['tengo','Tengo'],['faltan','Faltan']].map(([k,l])=>`<option value="${k}" ${crQ.t==k?'selected':''}>${l}</option>`).join('')}</select>`
@@ -1129,7 +1131,7 @@ function crColeccion(){
     const KO={esc:0,est:1,ent:2},rows=eqs.map(([c,n])=>({n,l:CS.filter(p=>p.c==c).sort((a,b)=>KO[a.k]-KO[b.k])}))
       .filter(r=>crQ.t=='todos'||(crQ.t=='tengo'?r.l.some(p=>inv[p.id]):r.l.some(p=>!inv[p.id])));
     L.length=0;rows.forEach(r=>L.push(...r.l));
-  }else if(crQ.o=='eq')L.sort(az);else if(crQ.o=='r')L.sort((a,b)=>RCOL.indexOf(b.r)-RCOL.indexOf(a.r)||az(a,b));else if(crQ.o=='pos')L.sort((a,b)=>POS.indexOf(a.pos)-POS.indexOf(b.pos)||az(a,b));
+  }else if(crQ.o=='eq')L.sort(az);else if(crQ.o=='r')L.sort(jug?(a,b)=>RCOL.indexOf(b.r)-RCOL.indexOf(a.r)||az(a,b):(a,b)=>crRangoEsp(a)-crRangoEsp(b)||az(a,b));else if(crQ.o=='pos')L.sort((a,b)=>POS.indexOf(a.pos)-POS.indexOf(b.pos)||az(a,b));
   crNav=L.filter(p=>inv[p.id]).map(p=>p.id);
   h+=`<p class="sub">${club?L.length/3+' club'+(L.length==3?'':'es'):L.length+' cromo'+(L.length==1?'':'s')}</p><div class="cgrid">`+L.slice(0,crMore).map(p=>p.h&&!inv[p.id]?`<div class="cc" aria-label="Cromo secreto"><div class="cromo qq"><b>???</b></div></div>`:`<button class="cc ${inv[p.id]?'':'falta'}" data-cropen="${p.id}" aria-label="${p.n}">${crCromo(p,inv[p.id])}${inv[p.id]>1?`<i class="cn">×${inv[p.id]}</i>`:''}</button>`).join('')+'</div>';
   if(L.length>crMore)h+=`<button data-crmore="1" style="width:100%;margin-top:12px">Ver más (${L.length-crMore})</button>`;
