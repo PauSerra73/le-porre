@@ -1090,7 +1090,7 @@ function crStage(lp){
   return `<button class="stage" data-crstep="1" aria-label="Siguiente"><small class="stg">${etq}</small><div class="stk"><div class="stb ${st.coins!=null?'rd':''}"></div>${body}</div><small class="tap">Toca para continuar</small></button><div style="text-align:center"><button class="link" data-crskip="1">Saltar</button></div>`}
 function crSobres(){
   let h='';
-  if(lastPack){h+=`<div class="card"><div class="meta"><span>${lastPack.tipo=='diario'?'Sobre diario · día '+lastPack.dia+' · +'+lastPack.coins+' monedas':Cromos.SOBRES[lastPack.tipo].nombre}</span><span>${lastPack.cards.filter(c=>c.nuevo).length} nuevos · <button class="link" data-crlastx="1">Cerrar</button></span></div>${lastPack.si<lastPack.steps.length?crStage(lastPack):''}<div class="rev" ${lastPack.si<lastPack.steps.length?'hidden':''}>`
+  if(lastPack){h+=`<div class="card"><div class="meta"><span>${lastPack.tipo=='diario'?'Sobre diario · día '+lastPack.dia+' · +'+lastPack.coins+' monedas':Cromos.SOBRES[lastPack.tipo].nombre}</span><span>${lastPack.si<lastPack.steps.length?'':lastPack.cards.filter(c=>c.nuevo).length+' nuevos · '}<button class="link" data-crlastx="1">Cerrar</button></span></div>${lastPack.si<lastPack.steps.length?crStage(lastPack):''}<div class="rev" ${lastPack.si<lastPack.steps.length?'hidden':''}>`
     +lastPack.cards.map((c,i)=>`<div class="rc" style="--i:${i}"><span class="nw ${c.nuevo?'':'dup'}">${c.nuevo?'¡Nuevo!':'Repetido'}</span>${cromoHTML(CRB[c.id],'',true)}</div>`).join('')+'</div></div>'}
   if(crMsg)h+=`<p class="sub bmsg" style="color:var(--shame)">${crMsg}</p>`;
   const saldo=me===null?0:econ().E[me].saldo,di=dailyInfo();
