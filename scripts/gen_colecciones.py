@@ -74,8 +74,8 @@ LEYENDAS = [
     ("senna", "Marcos Senna", "VIL", "MED", "8"), ("capdevila", "Joan Capdevila", "VIL", "DEF", "3"), ("falcao", "Radamel Falcao", "ATM", "DEL", "9"),
     ("silva", "David Silva", "VAL", "MED", "21"), ("busquets", "Sergio Busquets", "BAR", "MED", "5"), ("lewandowski", "Lewandowski", "BAR", "DEL", "9"),
     ("roberto-carlos", "Roberto Carlos", "RMA", "DEF", "3"),
-    ("etoo", "Samuel Eto'o", "BAR", "DEL", "9"), ("henry", "Thierry Henry", "BAR", "DEL", "14"), ("hierro", "Fernando Hierro", "RMA", "DEF", "4"),
-    ("beckham", "David Beckham", "RMA", "MED", "23"), ("marcelo", "Marcelo", "RMA", "DEF", "12"), ("valdes", "Víctor Valdés", "BAR", "POR", "1"),
+    ("etoo", "Samuel Eto'o", "BAR", "DEL", "9"), ("hierro", "Fernando Hierro", "RMA", "DEF", "4"),
+    ("beckham", "David Beckham", "RMA", "MED", "23"), ("marcelo", "Marcelo", "RMA", "DEF", "12"), 
     ("figo", "Luís Figo", "BAR", "MED", "7"),
 ]
 T.update({"LEG": "Leganés", "BRA": "Brasil"})  # escudos extra solo para cartas especiales (no son equipos de la porra)
@@ -87,7 +87,7 @@ MITOS = [
     ("xabi-alonso", "Xabi Alonso", "RMA", "MED", "14"), ("soldado", "Roberto Soldado", "VAL", "DEL", "9"),
     ("bale", "Gareth Bale", "RMA", "DEL", "11"), ("cazorla", "Santi Cazorla", "MGA", "MED", "8"), ("canizares", "Cañizares", "VAL", "POR", "1"),
     ("gabi", "Gabi", "ATM", "MED", "14"), ("kameni", "Carlos Kameni", "ESP", "POR", "1"), ("kanoute", "Kanouté", "SEV", "DEL", "4"),
-    ("mata", "Juan Mata", "VAL", "MED", "10"), ("mendieta", "Gaizka Mendieta", "VAL", "MED", "8"),
+    ("mata", "Juan Mata", "VAL", "MED", "10"), ("henry", "Thierry Henry", "BAR", "DEL", "14"), ("valdes", "Víctor Valdés", "BAR", "POR", "1"), ("mendieta", "Gaizka Mendieta", "VAL", "MED", "8"),
 ]
 for id_, n, c, pos, dor in MITOS:
     f = os.path.join(RAIZ, "cromos", "mito-" + id_ + ".webp")
