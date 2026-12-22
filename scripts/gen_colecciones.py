@@ -77,8 +77,8 @@ T.update({"LEG": "Leganés", "BRA": "Brasil"})  # escudos extra solo para cartas
 # Mitos: subrango de las leyendas (k leg, m Mito, tema morado y plata). Se añaden si existe cromos/mito-<id>.webp.
 MITOS = [
     ("juanfran", "Juanfran", "ATM", "DEF", "20"), ("jordi-alba", "Jordi Alba", "BAR", "DEF", "18"), ("javi-martinez", "Javi Martínez", "ATH", "MED", "8"),
-    ("punal", "Puñal", "OSA", "MED", "10"), ("nino", "Nino", "ELC", "MED", ""), ("duda", "Duda", "MGA", "MED", ""), ("godin", "Diego Godín", "ATM", "DEF", "2"),
-    ("casemiro", "Casemiro", "RMA", "MED", "14"), ("manu-garcia", "Manu García", "ALA", "MED", ""), ("pedro", "Pedro", "BAR", "DEL", "17"),
+    ("punal", "Puñal", "OSA", "MED", "10"), ("nino", "Nino", "ELC", "MED", "7"), ("duda", "Duda", "MGA", "MED", "14"), ("godin", "Diego Godín", "ATM", "DEF", "2"),
+    ("casemiro", "Casemiro", "RMA", "MED", "14"), ("manu-garcia", "Manu García", "ALA", "MED", "19"), ("pedro", "Pedro", "BAR", "DEL", "17"),
     ("xabi-alonso", "Xabi Alonso", "RMA", "MED", "14"), ("soldado", "Roberto Soldado", "VAL", "DEL", "9"),
 ]
 for id_, n, c, pos, dor in MITOS:
@@ -89,10 +89,10 @@ for id_, n, c, pos, dor in MITOS:
     d.append(e)
 # Especiales con foto recortada (k esp, tema rosa). (id sin prefijo, nombre, club, posición, dorsal, texto de la barra)
 ESPECIALES2 = [
-    ("aupa-athletic", "Aupa Athletic", "ATH", "MED", "", "Especial"), ("llorente-sol", "Llorente", "ATM", "MED", "", "Tomando el sol"),
-    ("alves-predicador", "Dani Alves", "BAR", "DEF", "2", "Predicador"), ("charlie-kirk", "Charlie Kirk", "BRA", "MED", "", "Especial"),
-    ("greenwood", "Greenwood", "GET", "DEL", "", "Especial"), ("ruben-castro", "Rubén Castro", "BET", "DEL", "9", "Especial"),
-    ("morata-sueno", "Morata", "LEG", "DEL", "", "Cumpliendo su sueño"),
+    ("aupa-athletic", "Aupa Athletic", "ATH", "MED", "2", "Especial"), ("llorente-sol", "Llorente", "ATM", "MED", "14", "Tomando el sol"),
+    ("alves-predicador", "Dani Alves", "BAR", "DEF", "2", "Predicador"), ("charlie-kirk", "Charlie Kirk", "BRA", "MED", "10", "Especial"),
+    ("greenwood", "Greenwood", "GET", "DEL", "12", "Especial"), ("ruben-castro", "Rubén Castro", "BET", "DEL", "9", "Especial"),
+    ("morata-sueno", "Morata", "LEG", "DEL", "21", "Cumpliendo su sueño"),
 ]
 for id_, n, c, pos, dor, m in ESPECIALES2:
     f = os.path.join(RAIZ, "cromos", "esp-" + id_ + ".webp")
