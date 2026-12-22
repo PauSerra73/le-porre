@@ -50,6 +50,7 @@ ESPECIALES = [
 for id_, n, c, pos, dor, k, m, th in ESPECIALES:
     e = {"id": id_, "n": n, "eq": T[c], "c": c.lower(), "pos": pos, "r": "Ídolo", "t": [], "k": k, "m": m, "th": th}
     if id_ == "esp-vinicius": e["h"] = 1  # easter egg: en el álbum sale como ??? hasta que se consigue
+    if id_ == "esp-arbeloa-cono": e["h"] = 1  # también oculto (???) hasta conseguirlo
     if id_ == "ido-sadiq": e["h"] = 1  # especial oculto como Vinícius: en el álbum sale como ??? hasta que se consigue
     if dor: e["d"] = dor
     if os.path.exists(os.path.join(RAIZ, "cromos", id_ + ".webp")): e["f"] = "cromos/" + id_ + ".webp"
