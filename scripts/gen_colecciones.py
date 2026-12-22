@@ -43,6 +43,8 @@ ESPECIALES = [
     ("esp-bdo-benzema", "Karim Benzema", "RMA", "DEL", "9", "esp", "Balón de Oro", "oro"),
     ("esp-bdo-modric", "Luka Modric", "RMA", "MED", "10", "esp", "Balón de Oro", "oro"),
     ("esp-bdo-dembele", "Ousmane Dembélé", "BAR", "DEL", "7", "esp", "Balón de Oro", "oro"),
+    ("esp-bdo-figo", "Luís Figo", "RMA", "MED", "10", "esp", "Balón de Oro", "oro"),
+    ("esp-bdo-ronaldo", "Ronaldo Nazário", "RMA", "DEL", "9", "esp", "Balón de Oro", "oro"),
     ("ido-sadiq", "O'Rei Sadiq", "VAL", "DEL", "", "esp", "Especial", "rosa"),
     ("esp-vinicius", "Vinícius Jr", "RMA", "DEL", "7", "esp", "Balón de Playa", "rosa"),
     ("esp-arbeloa-cono", "Arbeloa Cono", "RMA", "DEF", "", "esp", "Especial", "rosa"),
@@ -72,6 +74,9 @@ LEYENDAS = [
     ("senna", "Marcos Senna", "VIL", "MED", "8"), ("capdevila", "Joan Capdevila", "VIL", "DEF", "3"), ("falcao", "Radamel Falcao", "ATM", "DEL", "9"),
     ("silva", "David Silva", "VAL", "MED", "21"), ("busquets", "Sergio Busquets", "BAR", "MED", "5"), ("lewandowski", "Lewandowski", "BAR", "DEL", "9"),
     ("roberto-carlos", "Roberto Carlos", "RMA", "DEF", "3"),
+    ("etoo", "Samuel Eto'o", "BAR", "DEL", "9"), ("henry", "Thierry Henry", "BAR", "DEL", "14"), ("hierro", "Fernando Hierro", "RMA", "DEF", "4"),
+    ("beckham", "David Beckham", "RMA", "MED", "23"), ("marcelo", "Marcelo", "RMA", "DEF", "12"), ("valdes", "Víctor Valdés", "BAR", "POR", "1"),
+    ("figo", "Luís Figo", "BAR", "MED", "7"),
 ]
 T.update({"LEG": "Leganés", "BRA": "Brasil"})  # escudos extra solo para cartas especiales (no son equipos de la porra)
 # Mitos: subrango de las leyendas (k leg, m Mito, tema morado y plata). Se añaden si existe cromos/mito-<id>.webp.
@@ -80,6 +85,9 @@ MITOS = [
     ("punal", "Puñal", "OSA", "MED", "10"), ("nino", "Nino", "ELC", "MED", "7"), ("duda", "Duda", "MGA", "MED", "14"), ("godin", "Diego Godín", "ATM", "DEF", "2"),
     ("casemiro", "Casemiro", "RMA", "MED", "14"), ("manu-garcia", "Manu García", "ALA", "MED", "19"), ("pedro", "Pedro", "BAR", "DEL", "17"),
     ("xabi-alonso", "Xabi Alonso", "RMA", "MED", "14"), ("soldado", "Roberto Soldado", "VAL", "DEL", "9"),
+    ("bale", "Gareth Bale", "RMA", "DEL", "11"), ("cazorla", "Santi Cazorla", "MGA", "MED", "8"), ("canizares", "Cañizares", "VAL", "POR", "1"),
+    ("gabi", "Gabi", "ATM", "MED", "14"), ("kameni", "Carlos Kameni", "ESP", "POR", "1"), ("kanoute", "Kanouté", "SEV", "DEL", "4"),
+    ("mata", "Juan Mata", "VAL", "MED", "10"), ("mendieta", "Gaizka Mendieta", "VAL", "MED", "8"),
 ]
 for id_, n, c, pos, dor in MITOS:
     f = os.path.join(RAIZ, "cromos", "mito-" + id_ + ".webp")
@@ -93,6 +101,7 @@ ESPECIALES2 = [
     ("alves-predicador", "Dani Alves", "BAR", "DEF", "2", "Predicador"), ("charlie-kirk", "Charlie Kirk", "BRA", "MED", "10", "Especial"),
     ("greenwood", "Greenwood", "GET", "DEL", "12", "Especial"), ("ruben-castro", "Rubén Castro", "BET", "DEL", "9", "Especial"),
     ("morata-sueno", "Morata", "LEG", "DEL", "21", "Cumpliendo su sueño"),
+    ("figo-traidor", "Luís Figo", "RMA", "MED", "10", "El traidor"), ("xavi-camara", "Xavi Hernández", "BAR", "MED", "6", "Mirando a cámara"),
 ]
 for id_, n, c, pos, dor, m in ESPECIALES2:
     f = os.path.join(RAIZ, "cromos", "esp-" + id_ + ".webp")
