@@ -102,7 +102,7 @@ nav button.mid{justify-self:center;width:62px;height:62px;min-height:0;margin-to
 nav button.mid[aria-current=page]{color:var(--on);box-shadow:0 3px 10px rgba(0,0,0,.28),0 0 0 3px color-mix(in srgb,var(--accent) 45%,transparent)}
 /* AVISOS DE SINCRONIZACIÓN con el servidor: gris = normal, rojo = hay cambios sin guardar. */
 .crf{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px}.crf2{grid-template-columns:1fr 1fr}.crf1{grid-template-columns:1fr}.crf2 select{font-size:14px}.crf select{margin:0;padding:0 4px;font-size:13px;min-width:0;text-overflow:ellipsis}
-.pk .pkimg.d{background:linear-gradient(160deg,#5fd98a,#0f7a3d)}.dstreak{display:flex;gap:6px;margin:0 0 10px}.dstreak i{flex:1;text-align:center;font:700 13px var(--b);font-style:normal;padding:6px 0;border-radius:8px;background:var(--line);color:var(--muted)}.dstreak i.on{background:var(--accent);color:var(--on)}.dstreak i.now{outline:2px solid var(--accent);color:var(--fg)}
+.pk .pkimg,.pkt .pkimg.d{background:linear-gradient(160deg,#5fd98a,#0f7a3d)}.dstreak{display:flex;gap:6px;margin:0 0 10px}.dstreak i{flex:1;text-align:center;font:700 13px var(--b);font-style:normal;padding:6px 0;border-radius:8px;background:var(--line);color:var(--muted)}.dstreak i.on{background:var(--accent);color:var(--on)}.dstreak i.now{outline:2px solid var(--accent);color:var(--fg)}
 nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20px);width:11px;height:11px;border-radius:50%;background:var(--shame);border:2px solid var(--card)}
 .adm[data-menu]{position:relative}.lgdot{position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:#e5334b;border:2px solid #fff}.lgpop .lgg{display:grid;gap:8px;margin-bottom:12px}.ndot2{color:#e5334b;font-weight:800}.lgnew{display:inline-block;vertical-align:middle;margin-left:4px;padding:1px 7px;border-radius:9px;background:#e5334b;color:#fff;font:800 10px var(--d);letter-spacing:.06em;text-transform:uppercase}.lgpop h3{text-align:center;margin:0 0 10px}.lgpop .act{display:flex;gap:8px}.lgpop .act button{flex:1}
 .mitem{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:0 0 8px;padding:10px 12px}.mitem .mic{font-size:20px;width:26px;text-align:center}.mitem span:nth-child(2){flex:1}.mitem b{display:block}.mitem small{display:block;font-weight:500;opacity:.7;font-size:12px}.mitem i{font-style:normal;opacity:.5;font-size:20px}
@@ -145,9 +145,12 @@ nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20
 .seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
 .seg3 button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
 .pk{display:flex;gap:12px;align-items:center}
-.pk .pkimg{flex:none;width:64px;aspect-ratio:3/4;border-radius:10px;display:flex;align-items:center;justify-content:center;font:800 26px var(--d);color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.45),0 2px 6px rgba(0,0,0,.25)}
-.pk .pkimg.b{background:linear-gradient(160deg,#8f9aa5,#4b5560)}.pk .pkimg.m{background:linear-gradient(160deg,#9b6bff,#2b1466);box-shadow:inset 0 0 0 2px #d3dae4,0 2px 6px rgba(0,0,0,.3)}
-.pk .pkimg.e{background:linear-gradient(160deg,#4fd5ff,#1250b8)}.pk .pkimg.s{background:linear-gradient(160deg,#c42a55,#2a0a12)}.pk .pkimg.t{background:linear-gradient(160deg,#ffcf5a,#b8741a)}.secs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:12px 0}.secs button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 1px;line-height:1.15;font-size:12.5px;min-width:0}.secs button small{font:600 12px var(--b);opacity:.8}.secs button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.pk .pkimg,.pkt .pkimg{flex:none;width:64px;aspect-ratio:3/4;border-radius:10px;display:flex;align-items:center;justify-content:center;font:800 26px var(--d);color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.45),0 2px 6px rgba(0,0,0,.25)}
+.pk .pkimg,.pkt .pkimg.b{background:linear-gradient(160deg,#8f9aa5,#4b5560)}.pk .pkimg,.pkt .pkimg.m{background:linear-gradient(160deg,#9b6bff,#2b1466);box-shadow:inset 0 0 0 2px #d3dae4,0 2px 6px rgba(0,0,0,.3)}
+.pk .pkimg,.pkt .pkimg.e{background:linear-gradient(160deg,#4fd5ff,#1250b8)}.pk .pkimg,.pkt .pkimg.s{background:linear-gradient(160deg,#c42a55,#2a0a12)}.pk .pkimg,.pkt .pkimg.t{background:linear-gradient(160deg,#ffcf5a,#b8741a)}.secs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:12px 0}.secs button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 1px;line-height:1.15;font-size:12.5px;min-width:0}.secs button small{font:600 12px var(--b);opacity:.8}.secs button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.pkgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;align-items:start}.pkt{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 10px 10px;display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}.pkt .pkimg{width:56px}.pkt h3{margin:8px 0 0;font:800 16px/1.1 var(--d);text-transform:uppercase}.pkt .pkp{margin:2px 0 0;font-size:12px;color:var(--muted)}.pkt .openb{margin-top:8px}
+.pki{position:absolute;top:2px;right:2px;width:34px;height:30px;padding:0;border:0;background:none;font:800 20px/1 var(--b);color:var(--muted);letter-spacing:1px}.pkt.op .pki{color:var(--accent)}
+.pkinfo{width:100%;text-align:left;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}.pkinfo[hidden]{display:none}.pkinfo p{margin:0 0 6px;font-size:12px;color:var(--muted)}.pkinfo .odds{grid-template-columns:repeat(3,1fr);margin:6px 0 0}.pkinfo .dstreak{gap:3px;margin:6px 0 0}.pkinfo .dstreak i{font-size:11px;padding:5px 0}
 .pk h3{margin:0;font:800 22px/1.1 var(--d);text-transform:uppercase}
 .pk p{margin:2px 0 0;font-size:12px;color:var(--muted)}
 .odds{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:10px 0 2px;font-size:11px;text-align:center}
@@ -1096,18 +1099,19 @@ function crSobres(){
     +lastPack.cards.map((c,i)=>`<div class="rc" style="--i:${i}"><span class="nw ${c.nuevo?'':'dup'}">${c.nuevo?'¡Nuevo!':'Repetido'}</span>${cromoHTML(CRB[c.id],'',true)}</div>`).join('')+'</div></div>'}
   if(crMsg)h+=`<p class="sub bmsg" style="color:var(--shame)">${crMsg}</p>`;
   const saldo=me===null?0:econ().E[me].saldo,di=dailyInfo();
+  h+='<div class="pkgrid">';
   if(di){const D=Cromos.DIARIO[di.dia-1];
-    h+=`<div class="card"><div class="pk"><div class="pkimg d">${di.dia}</div><div><h3>Sobre diario</h3><p>${di.listo?'Gratis · día '+di.dia+' de 7 de tu racha':'Ya abierto hoy. Vuelve mañana para seguir la racha'}</p></div></div>
-    <p class="sub" style="margin:4px 0 8px">3 cromos + entre ${D.coins[0]} y ${D.coins[1]} monedas${D.min?' · al menos 1 '+D.min+' o mejor':''}. Cada día seguido mejora el sobre.</p>
-    <div class="dstreak">${Cromos.DIARIO.map((_,i)=>`<i class="${i+1<di.dia||(!di.listo&&i+1==di.dia)?'on':i+1==di.dia?'now':''}">${i+1}</i>`).join('')}</div>
-    <button class="openb" data-crdaily="1" ${di.listo?'':'disabled'}>${di.listo?'Abrir sobre diario':'Vuelve mañana'}</button></div>`}
+    h+=`<div class="pkt"><button class="pki" data-crinfo="1" aria-label="Información del sobre diario">⋯</button><div class="pkimg d">${di.dia}</div><h3>Sobre diario</h3><p class="pkp">${di.listo?'Gratis · día '+di.dia+' de 7':'Ya abierto hoy'}</p>
+    <div class="pkinfo" hidden><p>3 cromos + entre ${D.coins[0]} y ${D.coins[1]} monedas${D.min?' · al menos 1 '+D.min+' o mejor':''}. Cada día seguido mejora el sobre.</p>
+    <div class="dstreak">${Cromos.DIARIO.map((_,i)=>`<i class="${i+1<di.dia||(!di.listo&&i+1==di.dia)?'on':i+1==di.dia?'now':''}">${i+1}</i>`).join('')}</div></div>
+    <button class="openb" data-crdaily="1" ${di.listo?'':'disabled'}>${di.listo?'Abrir':'Vuelve mañana'}</button></div>`}
   h+=Object.entries(Cromos.SOBRES).map(([k,s])=>{
     const sm=!!s.mito,t=Object.values(s.pesos).reduce((a,b)=>a+b,0);
     const desc=sm?`${s.n} cartas: ${s.n-1} jugadores + 1 Mito garantizado (con un ${Math.round(s.ley*100)}% de que sea Leyenda) · sin carta de club`:`${s.n} cartas: ${s.n-1-(s.esp?1:0)} jugadores + 1 escudo, estadio o entrenador${s.esp?' + 1 carta especial o Ídolo garantizada':''}${s.min?' · al menos 1 '+s.min+' o mejor':''}`;
     const odds=RCOL.map(r=>`<span class="o-${rcls(r)}">${(s.pesos[r]/t*100).toFixed(s.pesos[r]/t<.05?1:0).replace('.',',')}%<small>${r}</small></span>`).join('')+(sm?`<span class="o-idolo">${Math.round(s.ley*100)}%<small>Mito→Leyenda</small></span>`:'');
-    return `<div class="card"><div class="pk"><div class="pkimg ${k=='elite'?'e':k=='especial'?'s':sm?'m':'b'}">${s.n}</div><div><h3>${s.nombre}</h3><p>${desc}</p></div></div>
-    <div class="odds">${odds}</div>
-    <button class="openb" data-crpack="${k}" ${me===null||saldo<s.precio?'disabled':''}>Abrir · ${coinIcon}${num(s.precio)}</button></div>`}).join('');
+    return `<div class="pkt"><button class="pki" data-crinfo="1" aria-label="Información de ${s.nombre}">⋯</button><div class="pkimg ${k=='elite'?'e':k=='especial'?'s':sm?'m':'b'}">${s.n}</div><h3>${s.nombre}</h3><p class="pkp">${s.n} cartas</p>
+    <div class="pkinfo" hidden><p>${desc}</p><div class="odds">${odds}</div></div>
+    <button class="openb" data-crpack="${k}" ${me===null||saldo<s.precio?'disabled':''}>${coinIcon}${num(s.precio)}</button></div>`}).join('')+'</div>';
   if(me===null)h+='<p class="sub">Entra con tu nombre (arriba) para abrir sobres.</p>';
   else h+=`<p class="sub">Tu saldo: ${coinIcon}${num(saldo)}. Las monedas son las mismas que las de las apuestas. Puedes vender los repetidos en la pestaña Vender.</p>`;
   return h}
@@ -1422,6 +1426,7 @@ if(b.dataset.bell){pushOpen=true;pushMsg='';render();return}
  if(b.dataset.pushon){pushOn();return}
  if(b.dataset.pushoff){pushOff();return}
  if(b.dataset.pushtest){pushTest();return}
+ if(d.crinfo){const t=b.closest('.pkt'),i=t.querySelector('.pkinfo');i.hidden=!i.hidden;t.classList.toggle('op',!i.hidden);return}
  if(d.crdaily){crOpenDaily();persist();render();if(lastPack&&!crMsg)scrollTo(0,0);return}
  if(d.crpack){crOpenPack(d.crpack);persist();render();if(lastPack&&!crMsg)scrollTo(0,0);return}
  if(d.crt){crQ.t=d.crt;crMore=60;render();return}
