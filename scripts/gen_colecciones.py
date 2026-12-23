@@ -170,5 +170,17 @@ for c in d:
         if h:
             c["b"], c["pa"], c["pe"] = h[0], h[1], h[2]
             if h[3]: c["can"] = h[3]
+
+# Posición exacta (pe) y otras posiciones posibles (ps) de MVP, Balones de Oro, Mitos, Leyendas y especiales de personas reales, para el XI.
+# Fuente: datos/posiciones.csv (id;posicion_exacta;otras_posiciones separadas por |;revisar). Una posición vacía respeta la que ya tuviera la carta.
+# También vale para jugadores actuales (ps = segundas posiciones de Transfermarkt).
+_pos = os.path.join(RAIZ, "datos", "posiciones.csv")
+if os.path.exists(_pos):
+    _P = {r["id"]: r for r in csv.DictReader(open(_pos, encoding="utf-8-sig"), delimiter=";")}
+    for c in d:
+        r = _P.get(c["id"])
+        if not r: continue
+        if r["posicion_exacta"]: c["pe"] = r["posicion_exacta"]
+        if r["otras_posiciones"]: c["ps"] = [x for x in r["otras_posiciones"].split("|") if x]
 json.dump(d, open(p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 print(sum(1 for c in d if c.get("k")=="leg"), "leyendas;", sum(1 for c in d if c.get("k")=="ent"), "entrenadores,", sum(1 for c in d if c.get("k")=="ent" and c.get("f")), "con foto;", sum(1 for c in d if c.get("k")=="est" and c.get("f")), "estadios con dibujo;", sum(1 for c in d if c.get("k") == "esc"), "escudos;", sum(1 for c in d if c.get("k") == "est"), "estadios")
