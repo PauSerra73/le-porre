@@ -60,14 +60,14 @@ t(d.sobres[1]==0&&d.gasto[1]==0,'ignora venta sin cromo / sobre inválido / juga
  const pool3=pool2.concat([{id:'mit-x',r:'Ídolo',k:'mit'}]);let leak=0;for(let i=0;i<3000;i++)if(C.abrirSobre(pool3,'elite').includes('mit-x'))leak++;t(leak==0,'otras colecciones no salen en sobres normales')}
 // 6) cartas de jugador especiales (mvp/esp): sin sobre propio; entran en la ranura Ídolo de cualquier sobre con el mismo peso que cada Ídolo. Ídolos (ido) congelado: no sale. h = oculta hasta conseguirla
 {const D2=require('./datos/cromos.json'),pool2=D2.map(p=>({id:p.id,r:p.r,k:p.k||'jug'})),kOf=Object.fromEntries(pool2.map(c=>[c.id,c.k]));
- const DROP=['mvp','esp'],esp=pool2.filter(c=>DROP.includes(c.k));t(esp.length==24&&esp.every(c=>c.r=='Ídolo'),'24 cartas especiales que caen, todas Ídolo');
- t(D2.filter(c=>c.h).map(c=>c.id).sort().join()=='esp-alves-predicador,esp-arbeloa-cono,esp-aupa-athletic,esp-charlie-kirk,esp-figo-traidor,esp-greenwood,esp-llorente-sol,esp-morata-sueno,esp-ruben-castro,esp-vinicius,esp-xavi-camara,ido-sadiq','Todos los especiales sin categoría (rosa) salen como ??? en el álbum hasta conseguirlos');
+ const DROP=['mvp','esp'],esp=pool2.filter(c=>DROP.includes(c.k));t(esp.length==27&&esp.every(c=>c.r=='Ídolo'),'27 cartas especiales que caen, todas Ídolo');
+ t(D2.filter(c=>c.h).map(c=>c.id).sort().join()=='esp-alves-predicador,esp-arbeloa-cono,esp-aupa-athletic,esp-charlie-kirk,esp-figo-traidor,esp-freestyle-rankings,esp-greenwood,esp-hustle-hard,esp-llorente-sol,esp-morata-sueno,esp-owono-balon,esp-ruben-castro,esp-vinicius,esp-xavi-camara,ido-sadiq','Todos los especiales sin categoría (rosa) salen como ??? en el álbum hasta conseguirlos');
  t(C.SOBRES.elite.min=='Crack','élite garantiza Crack');
  const ley=pool2.filter(c=>c.r=='Ídolo'&&(c.k=='jug'||DROP.includes(c.k))).length;
  const cnt={};for(let i=0;i<60000;i++){C.abrirSobre(pool2,'elite').forEach(id=>{cnt[id]=(cnt[id]||0)+1})}
  const rl=Object.entries(cnt).filter(([id])=>pool2.some(c=>c.id==id&&c.r=='Ídolo'&&(c.k=='jug'||DROP.includes(c.k)))).map(([,n])=>n);
  const mean=rl.reduce((a,b)=>a+b,0)/rl.length;t(rl.length==ley&&rl.every(n=>Math.abs(n-mean)<mean*.25),'misma frecuencia en las '+ley+' Ídolos (media '+mean.toFixed(0)+', min '+Math.min(...rl)+', max '+Math.max(...rl)+')');
- const vistos=new Set(),idol=new Set();for(let i=0;i<20000;i++)['basico','elite'].forEach(tp=>C.abrirSobre(pool2,tp).forEach(id=>{if(DROP.includes(kOf[id]))vistos.add(id);if(kOf[id]=='ido')idol.add(id)}));t(vistos.size==24,'salen las 24 en los sobres normales '+vistos.size);t(idol.size==0,'no queda ninguna carta k ido');
+ const vistos=new Set(),idol=new Set();for(let i=0;i<20000;i++)['basico','elite'].forEach(tp=>C.abrirSobre(pool2,tp).forEach(id=>{if(DROP.includes(kOf[id]))vistos.add(id);if(kOf[id]=='ido')idol.add(id)}));t(vistos.size==27,'salen las 27 en los sobres normales '+vistos.size);t(idol.size==0,'no queda ninguna carta k ido');
  const dv=new Set();for(let i=0;i<20000;i++)C.abrirDiario(pool2,7).ids.forEach(id=>{if(DROP.includes(kOf[id]))dv.add(id)});t(dv.size>0,'también pueden salir en el diario');
  let bad=0;for(let i=0;i<3000;i++){const s=C.abrirSobre(pool2,'basico');if(s.length!=10||s.filter(id=>['esc','est','ent'].includes(kOf[id])).length!=1)bad++}t(bad==0,'sobre básico sigue siendo 9 jugadores + 1 club')}
 // 7) sobre especial (750): 10 cartas = 8 jugadores (1 Crack+) + 1 club + 1 especial garantizada; Históricos (k leg): solo en élite (0,5% por carta de jugador) y como especial garantizada, nunca en básico ni diario
