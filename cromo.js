@@ -22,7 +22,7 @@
   function especialJug(p,base){
     var foto=p.f?'<img src="'+base+esc_(p.f)+CV+'" alt="" decoding="async">':SIL;  // MVP: jugador recortado; el resto: foto a sangre
     return '<div class="cromo r-'+esc_(p.th||'mvp')+' k-'+p.k+'" data-id="'+esc_(p.id)+'"><div class="ci">'
-      +'<div class="ph">'+foto+'</div>'
+      +'<div class="ph'+(p.th==='fun'?' full':'')+'">'+foto+'</div>'
       +(p.d?'<div class="dor">'+esc_(p.d)+'</div>':'')
       +'<img class="esc" src="'+base+'escudos/'+esc_(p.c)+'.png" alt="'+esc_(p.eq)+'">'
       +'<div class="bar"><div class="nom">'+esc_(p.n)+'</div><div class="sub"><b>'+esc_(p.m||'Especial')+'</b></div></div>'
