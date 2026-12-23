@@ -111,6 +111,15 @@ for id_, n, c, pos, dor, m in ESPECIALES2:
     e = {"id": "esp-" + id_, "n": n, "eq": T[c], "c": c.lower(), "pos": pos, "r": "Ídolo", "t": [], "k": "esp", "m": m, "th": "rosa", "h": 1, "f": "cromos/esp-" + id_ + ".webp"}
     if dor: e["d"] = dor
     d.append(e)
+
+# Cartas FUNDADOR: los 10 fundadores del grupo (8 jugadores + Lykan y Escrupulillo). Foto a sangre con su fondo, escudo propio (escudos/fun.png).
+# k esp: salen como cualquier especial (mismo ratio que una secreta). Sin dorsal de momento. Visibles en el álbum (tienen categoría).
+FUNDADORES = [("aaronbta", "AaronBTA"), ("gloomy", "Gloomy"), ("metriqueo", "Metriqueo"), ("nrk", "NRK"), ("panto-vi", "Panto VI"),
+              ("pautist", "Pautist"), ("sati", "Sati"), ("shettou", "Shettou"), ("lykan", "Lykan"), ("escrupulillo", "Escrupulillo")]
+for id_, n in FUNDADORES:
+    f = os.path.join(RAIZ, "cromos", "fun-" + id_ + ".webp")
+    if not os.path.exists(f): continue
+    d.append({"id": "fun-" + id_, "n": n, "eq": "Fundadores", "c": "fun", "pos": "", "r": "Ídolo", "t": [], "k": "esp", "m": "Fundador", "th": "fun", "f": "cromos/fun-" + id_ + ".webp"})
 # Leyendas que pasan a Mito: idolos de club. Se conserva su id leg-<id> para no romper cromos ya conseguidos.
 MITO_DE_LEYENDA = {"toquero", "aduriz", "valeron", "tamudo", "joaquin", "riquelme", "senna", "capdevila"}
 for id_, n, c, pos, dor in LEYENDAS:

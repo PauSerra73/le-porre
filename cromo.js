@@ -1,6 +1,6 @@
 /* Render de cromos. Datos: datos/cromos.json (id,n,eq,c,pos,d,r,t,f). Escudos: escudos/<c>.png */
 (function(w){
-  var CV='?v=20261223i';  // sube este valor cuando cambies una foto, para que los móviles no usen la copia vieja
+  var CV='?v=20261223f1';  // sube este valor cuando cambies una foto, para que los móviles no usen la copia vieja
   // Etiquetas del lateral: Fichajazo manda sobre Promesa y Veterano, que mandan sobre Canterano; Canterano solo sale si no hay ninguna de las dos. Goleador sigue congelado (irá en una colección aparte).
   var SHOW=['Promesa','Veterano'];
   // Fichajazo (fichaje del último mercado de verano) va por encima de Promesa y Veterano: si lo tiene, sale solo.
@@ -22,7 +22,7 @@
   function especialJug(p,base){
     var foto=p.f?'<img src="'+base+esc_(p.f)+CV+'" alt="" decoding="async">':SIL;  // MVP: jugador recortado; el resto: foto a sangre
     return '<div class="cromo r-'+esc_(p.th||'mvp')+' k-'+p.k+'" data-id="'+esc_(p.id)+'"><div class="ci">'
-      +'<div class="ph">'+foto+'</div>'
+      +'<div class="ph'+(p.th==='fun'?' full':'')+'">'+foto+'</div>'
       +(p.d?'<div class="dor">'+esc_(p.d)+'</div>':'')
       +'<img class="esc" src="'+base+'escudos/'+esc_(p.c)+'.png" alt="'+esc_(p.eq)+'">'
       +'<div class="bar"><div class="nom">'+esc_(p.n)+'</div><div class="sub"><b>'+esc_(p.m||'Especial')+'</b></div></div>'
