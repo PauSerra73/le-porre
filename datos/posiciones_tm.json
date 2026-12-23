@@ -1172,7 +1172,73 @@
 "ath-peio-canales": [
 "Mediocentro"
 ],
-"ath-txus-vizcay": []
+"ath-txus-vizcay": [],
+"sev-fabio-cardoso": [],
+"sev-jon-guridi": [
+"Mediapunta"
+],
+"sev-ruben-vargas": [
+"Extremo derecho",
+"Mediapunta"
+],
+"sev-alfon-gonzalez": [
+"Delantero centro",
+"Extremo derecho"
+],
+"sev-gabriel-suazo": [],
+"sev-juan-iglesias": [
+"Lateral izquierdo",
+"Extremo derecho"
+],
+"sev-giorgi-kochorashvili": [],
+"sev-marcao": [
+"Pivote"
+],
+"sev-felix-correia": [
+"Extremo derecho",
+"Mediapunta"
+],
+"sev-chidera-ejuke": [
+"Extremo derecho",
+"Mediapunta"
+],
+"sev-lucien-agoume": [
+"Mediocentro"
+],
+"sev-youssouf-fofana": [
+"Mediapunta",
+"Pivote"
+],
+"sev-peque-fernandez": [
+"Delantero centro",
+"Extremo izquierdo"
+],
+"sev-lucas-stassin": [],
+"sev-isaac-romero": [
+"Extremo izquierdo"
+],
+"sev-jose-angel-carmona": [
+"Defensa central"
+],
+"sev-andres-castrin": [],
+"sev-kike-salas": [
+"Lateral izquierdo"
+],
+"sev-manu-bueno": [],
+"sev-arouna-sangante": [
+"Lateral derecho"
+],
+"sev-robbie-ure": [],
+"sev-julio-diaz": [
+"Extremo izquierdo"
+],
+"sev-miguel-sierra": [
+"Mediapunta",
+"Extremo izquierdo"
+],
+"sev-nico-guillen": [
+"Mediapunta"
+]
 },
 "nota": "ps (otras posiciones) de Transfermarkt; ids ya consultados"
 }
