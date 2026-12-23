@@ -69,7 +69,7 @@ LEYENDAS = [
     ("torres", "Fernando Torres", "ATM", "DEL", "9"), ("forlan", "Diego Forlán", "ATM", "DEL", "7"),
     ("toquero", "Toquero", "ATH", "DEL", "2"), ("aduriz", "Aritz Aduriz", "ATH", "DEL", "20"),
     ("villa", "David Villa", "VAL", "DEL", "7"), ("riquelme", "Riquelme", "VIL", "MED", "8"), ("tamudo", "Raúl Tamudo", "ESP", "DEL", "9"),
-    ("valeron", "Valerón", "DEP", "MED", "21"), ("munitis", "Munitis", "RAC", "DEL", ""), ("navas", "Jesús Navas", "SEV", "DEL", "16"), ("joaquin", "Joaquín", "BET", "DEL", "17"),
+    ("valeron", "Valerón", "DEP", "MED", "21"), ("munitis", "Munitis", "RAC", "DEL", "10"), ("navas", "Jesús Navas", "SEV", "DEL", "16"), ("joaquin", "Joaquín", "BET", "DEL", "17"),
     ("griezmann", "Griezmann", "ATM", "DEL", "7"),
     ("senna", "Marcos Senna", "VIL", "MED", "8"), ("capdevila", "Joan Capdevila", "VIL", "DEF", "3"), ("falcao", "Radamel Falcao", "ATM", "DEL", "9"),
     ("silva", "David Silva", "VAL", "MED", "21"), ("busquets", "Sergio Busquets", "BAR", "MED", "5"), ("lewandowski", "Lewandowski", "BAR", "DEL", "9"),
@@ -112,7 +112,7 @@ for id_, n, c, pos, dor, m in ESPECIALES2:
     if dor: e["d"] = dor
     d.append(e)
 # Leyendas que pasan a Mito: idolos de club. Se conserva su id leg-<id> para no romper cromos ya conseguidos.
-MITO_DE_LEYENDA = {"toquero", "aduriz", "valeron", "tamudo", "joaquin", "riquelme", "senna", "capdevila"}
+MITO_DE_LEYENDA = {"toquero", "aduriz", "valeron", "tamudo", "joaquin", "riquelme", "senna", "capdevila", "munitis"}
 for id_, n, c, pos, dor in LEYENDAS:
     f = os.path.join(RAIZ, "cromos", "leg-" + id_ + ".webp")
     if not os.path.exists(f): continue
