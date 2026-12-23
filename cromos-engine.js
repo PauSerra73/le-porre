@@ -39,23 +39,27 @@
     {coins:[100,250],pesos:{Rotación:5,Titular:40,Estrella:40,Crack:13,Ídolo:2},min:'Estrella'}];
   // Lo que se cobra por vender un repetido (siempre queda al menos 1 de cada cromo). Más bajo que el coste esperado del sobre: no se puede "fabricar" monedas.
   var VENTA={Rotación:3,Titular:7,Estrella:24,Crack:75,Ídolo:300,Especial:7};
+  // Peso de cada carta especial al repartir (cuanto más pequeño, más rara). Orden de menos a más rara: Mito, Ídolo o MVP, Leyenda, Balón de Oro y, la más rara, Fundadores y secretas.
+  var PESO={mito:14,idolo:3,leyenda:6,bdo:1.1,raro:.4};
+  function pesoEsp(c){if(c.k==='leg')return c.m==='Mito'?PESO.mito:PESO.leyenda;if(c.k==='esp')return c.th==='oro'?PESO.bdo:PESO.raro;return PESO.idolo}
+  function wsel(l){var t=0,i,w=l.map(pesoEsp);for(i=0;i<w.length;i++)t+=w[i];var u=rnd()*t;for(i=0;i<l.length;i++){u-=w[i];if(u<0)return l[i]}return l[l.length-1]}
   function rnd(){if(typeof crypto!=='undefined'&&crypto.getRandomValues){return crypto.getRandomValues(new Uint32Array(1))[0]/4294967296}return Math.random()}
   function pick(pesos,min){var rs=RAREZAS.slice(Math.max(0,RAREZAS.indexOf(min||'Rotación')));var t=0,i;for(i=0;i<rs.length;i++)t+=pesos[rs[i]]||0;var u=rnd()*t;for(i=0;i<rs.length;i++){u-=pesos[rs[i]]||0;if(u<0)return rs[i]}return rs[rs.length-1]}
   // pool: lista de cromos {id,r}. Devuelve los ids de un sobre nuevo.
   function abrirSobre(pool,tipo){var s=SOBRES[tipo];if(!s)return null;
-var poolAll=pool,ext=pool.filter(function(c){return COMBO.indexOf(c.k)>=0});pool=pool.filter(s.mito?function(c){return !c.k||c.k==='jug'}:esJug);var por={};pool.forEach(function(c){(por[c.r]=por[c.r]||[]).push(c.id)});
+var poolAll=pool,ext=pool.filter(function(c){return COMBO.indexOf(c.k)>=0});pool=pool.filter(s.mito?function(c){return !c.k||c.k==='jug'}:esJug);var por={};pool.forEach(function(c){(por[c.r]=por[c.r]||[]).push(c)});
     var esp=s.esp?poolAll.filter(function(c){return ESPECIALES.indexOf(c.k)>=0||((!c.k||c.k==='jug')&&c.r==='Ídolo')}):[],legs=s.leg?poolAll.filter(function(c){return c.k==='leg'}):[];
     if(s.mito)ext=[];var MY=s.mito?poolAll.filter(function(c){return c.k==='leg'&&c.m==='Mito'}):[],LY=s.mito?poolAll.filter(function(c){return c.k==='leg'&&c.m!=='Mito'}):[];
     var nj=s.n-(ext.length?1:0)-(esp.length?1:0)-(s.mito?1:0),out=[],g=s.min?Math.floor(rnd()*nj):-1;
-    for(var i=0;i<nj;i++){if(legs.length&&rnd()<s.leg){out.push(legs[Math.floor(rnd()*legs.length)].id);continue}
-      var r=pick(s.pesos,i===g?s.min:null);var l=por[r];if(!l||!l.length){l=pool.map(function(c){return c.id})}out.push(l[Math.floor(rnd()*l.length)])}
+    for(var i=0;i<nj;i++){if(legs.length&&rnd()<s.leg){out.push(wsel(legs).id);continue}
+      var r=pick(s.pesos,i===g?s.min:null);var l=por[r];if(!l||!l.length){l=pool}out.push((r==='Ídolo'?wsel(l):l[Math.floor(rnd()*l.length)]).id)}
     if(s.mito){var pm=(LY.length&&rnd()<s.ley)?LY:(MY.length?MY:LY);if(pm.length)out.push(pm[Math.floor(rnd()*pm.length)].id)}
     if(ext.length)out.push(ext[Math.floor(rnd()*ext.length)].id);
-    if(esp.length)out.push(esp[Math.floor(rnd()*esp.length)].id);
+    if(esp.length)out.push(wsel(esp).id);
     return out}
-  function abrirDiario(pool,dia){var d=DIARIO[dia-1];if(!d)return null;pool=pool.filter(esJug);var por={};pool.forEach(function(c){(por[c.r]=por[c.r]||[]).push(c.id)});
+  function abrirDiario(pool,dia){var d=DIARIO[dia-1];if(!d)return null;pool=pool.filter(esJug);var por={};pool.forEach(function(c){(por[c.r]=por[c.r]||[]).push(c)});
     var out=[],g=d.min?Math.floor(rnd()*3):-1;
-    for(var i=0;i<3;i++){var r=pick(d.pesos,i===g?d.min:null);var l=por[r];if(!l||!l.length){l=pool.map(function(c){return c.id})}out.push(l[Math.floor(rnd()*l.length)])}
+    for(var i=0;i<3;i++){var r=pick(d.pesos,i===g?d.min:null);var l=por[r];if(!l||!l.length){l=pool}out.push((r==='Ídolo'?wsel(l):l[Math.floor(rnd()*l.length)]).id)}
     return{coins:d.coins[0]+Math.floor(rnd()*(d.coins[1]-d.coins[0]+1)),ids:out}}
   function uid(){return Date.now().toString(36)+Math.floor(rnd()*46656).toString(36)}
   // cro: el objeto S.cro. pool: lista de cromos. nJug: nº de jugadores. Devuelve {inv[x]={id:n}, gasto[x], ventas[x], sobres[x]}.

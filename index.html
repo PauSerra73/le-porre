@@ -2,7 +2,7 @@
 <title>Le Porré</title>
 <meta name="claude:search" content="Prototipo móvil de porras de fútbol en grupo para LaLiga. Se ponen marcadores, se ve la jornada con MVP y LVP, la clasificación y una pantalla de admin. Quiniela entre amigos.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="cromo.css?v=20261223i">
+<link rel="stylesheet" href="cromo.css?v=20261223r1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap">
 <style>
 /* ESTILOS (el aspecto): colores, tamaños y cajas. Nada de aquí cambia lo que hace la app, solo cómo se ve. */
@@ -233,9 +233,9 @@ nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20
 <div id="app"></div>
 <!-- Barra de pestañas de abajo (también la rellena el JavaScript). -->
 <nav id="nav"></nav>
-<script src="cromos-engine.js?v=20261223i"></script>
-<script src="cromo.js?v=20261223i"></script>
-<script src="logros.js?v=20261223i"></script>
+<script src="cromos-engine.js?v=20261223r1"></script>
+<script src="cromo.js?v=20261223r1"></script>
+<script src="logros.js?v=20261223r1"></script>
 <script>
 // PANTALLA DE ERROR. Está en su propio bloque a propósito: si la app tuviera un fallo, este bloque seguiría funcionando y enseñaría el error en vez de dejar la página en blanco.
 (function(){
@@ -947,7 +947,7 @@ let CR=[],CRP=[],CRB={},CRBASE=[],booted=false;
 const CE_TAGS=['Fichajazo','Promesa','Veterano','Canterano','Capitán','Goleador'];
 let ceQ={eq:'',q:'',r:''},ceMore=40;
 function crRebuild(){CR=CRBASE.map(p=>{const o=S.cro['c.'+p.id],ro=Array.isArray(o)&&o[0]==='Leyenda'?'Ídolo':o&&o[0];  // 'Leyenda' era el nombre antiguo de la rareza máxima
-    return Array.isArray(o)&&RCOL.includes(ro)&&Array.isArray(o[1])?{...p,r:ro,t:o[1],ov:1}:p});CRP=CR.map(p=>({id:p.id,r:p.r,k:p.k||'jug',m:p.m}));CRB=Object.fromEntries(CR.map(p=>[p.id,p]))}
+    return Array.isArray(o)&&RCOL.includes(ro)&&Array.isArray(o[1])?{...p,r:ro,t:o[1],ov:1}:p});CRP=CR.map(p=>({id:p.id,r:p.r,k:p.k||'jug',m:p.m,th:p.th}));CRB=Object.fromEntries(CR.map(p=>[p.id,p]))}
 function ceSave(id,r,t){const b=CRBASE.find(p=>p.id==id);if(!b)return;t=CE_TAGS.filter(x=>t.includes(x)).concat(t.filter(x=>!CE_TAGS.includes(x)));const key='c.'+id,same=r==b.r&&t.length==b.t.length&&t.every(x=>b.t.includes(x));
  if(same){delete S.cro[key];touch('del','cro',key)}else{S.cro[key]=[r,t];touch('set','cro',key,[r,t])}crRebuild();persist();render()}
 function ceHTML(){const eqs=[...new Set(CRBASE.map(p=>p.eq))].sort((a,b)=>a.localeCompare(b,'es')),q=ceQ.q.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
