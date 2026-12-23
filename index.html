@@ -2,7 +2,7 @@
 <title>Le Porré</title>
 <meta name="claude:search" content="Prototipo móvil de porras de fútbol en grupo para LaLiga. Se ponen marcadores, se ve la jornada con MVP y LVP, la clasificación y una pantalla de admin. Quiniela entre amigos.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="cromo.css?v=20261223f1">
+<link rel="stylesheet" href="cromo.css?v=20261223x">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap">
 <style>
 /* ESTILOS (el aspecto): colores, tamaños y cajas. Nada de aquí cambia lo que hace la app, solo cómo se ve. */
@@ -102,7 +102,7 @@ nav button.mid{justify-self:center;width:62px;height:62px;min-height:0;margin-to
 nav button.mid[aria-current=page]{color:var(--on);box-shadow:0 3px 10px rgba(0,0,0,.28),0 0 0 3px color-mix(in srgb,var(--accent) 45%,transparent)}
 /* AVISOS DE SINCRONIZACIÓN con el servidor: gris = normal, rojo = hay cambios sin guardar. */
 .crf{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px}.crf2{grid-template-columns:1fr 1fr}.crf1{grid-template-columns:1fr}.crf2 select{font-size:14px}.crf select{margin:0;padding:0 4px;font-size:13px;min-width:0;text-overflow:ellipsis}
-.pk .pkimg.d{background:linear-gradient(160deg,#5fd98a,#0f7a3d)}.dstreak{display:flex;gap:6px;margin:0 0 10px}.dstreak i{flex:1;text-align:center;font:700 13px var(--b);font-style:normal;padding:6px 0;border-radius:8px;background:var(--line);color:var(--muted)}.dstreak i.on{background:var(--accent);color:var(--on)}.dstreak i.now{outline:2px solid var(--accent);color:var(--fg)}
+.pk .pkimg,.pkt .pkimg.d{background:linear-gradient(160deg,#5fd98a,#0f7a3d)}.dstreak{display:flex;gap:6px;margin:0 0 10px}.dstreak i{flex:1;text-align:center;font:700 13px var(--b);font-style:normal;padding:6px 0;border-radius:8px;background:var(--line);color:var(--muted)}.dstreak i.on{background:var(--accent);color:var(--on)}.dstreak i.now{outline:2px solid var(--accent);color:var(--fg)}
 nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20px);width:11px;height:11px;border-radius:50%;background:var(--shame);border:2px solid var(--card)}
 .adm[data-menu]{position:relative}.lgdot{position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:#e5334b;border:2px solid #fff}.lgpop .lgg{display:grid;gap:8px;margin-bottom:12px}.ndot2{color:#e5334b;font-weight:800}.lgnew{display:inline-block;vertical-align:middle;margin-left:4px;padding:1px 7px;border-radius:9px;background:#e5334b;color:#fff;font:800 10px var(--d);letter-spacing:.06em;text-transform:uppercase}.lgpop h3{text-align:center;margin:0 0 10px}.lgpop .act{display:flex;gap:8px}.lgpop .act button{flex:1}
 .mitem{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:0 0 8px;padding:10px 12px}.mitem .mic{font-size:20px;width:26px;text-align:center}.mitem span:nth-child(2){flex:1}.mitem b{display:block}.mitem small{display:block;font-weight:500;opacity:.7;font-size:12px}.mitem i{font-style:normal;opacity:.5;font-size:20px}
@@ -142,12 +142,27 @@ nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20
 .picks.one{grid-template-columns:1fr}
 /* CROMOS: pestaña de sobres y colección. El dibujo del cromo está en cromo.css. */
 .trd{display:flex;gap:8px;align-items:center;margin-bottom:8px}.trd>div{width:84px}.tform select,.tform input{width:100%;margin:6px 0}.tform input{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);font:600 15px var(--b)}.tform button[disabled],.sb button[disabled]{opacity:.45}
+/* EUROVISIÓN */
+.ev{background:linear-gradient(160deg,#2a0f5a,#6a1b9a 60%,#c2185b);color:#fff;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 6px 24px rgba(106,27,154,.35)}
+.evhd{display:flex;align-items:center;gap:12px;margin-bottom:12px}.evn{font:800 54px/1 var(--d);color:#ffd54a;min-width:64px;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.35)}.evcl{display:flex;align-items:center;gap:10px;flex:1;min-width:0}.evcl .kit{width:34px;height:34px;object-fit:contain}.evcl b{display:block;font:800 19px/1.1 var(--d);text-transform:uppercase}.evcl small,.evcount{opacity:.8;font-size:12px}
+.evg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.evp{position:relative;display:grid;grid-template-columns:10px 1fr auto;column-gap:7px;align-items:center;background:rgba(255,255,255,.12);border-radius:10px;padding:8px 9px;opacity:0;transform:translateY(8px) scale(.96);animation:evin .45s var(--dl) forwards}.evp b{font-size:14px}.evp small{grid-column:2;font-size:11px;opacity:.75}.evp em{grid-column:3;grid-row:1/3;font:800 22px var(--d);font-style:normal;opacity:.55}
+.evp .evd,.evr .evd{width:10px;height:10px;border-radius:50%;grid-row:1/3}.evp i{grid-column:1/-1;margin-top:3px;font:700 11px var(--b);font-style:normal;color:#ffd54a}
+.evp.zona em{color:#9fe8ff;opacity:1}.evp.cerca{background:rgba(255,213,74,.22)}.evp.cerca em{color:#ffd54a;opacity:1}.evp.clavado{background:linear-gradient(135deg,#ffd54a,#ff9800);color:#2a0f5a}.evp.clavado em{opacity:1;color:#2a0f5a}.evp.clavado small,.evp.clavado i{color:#2a0f5a}
+.evban{margin-top:12px;text-align:center;font:800 17px var(--d);color:#ffd54a;opacity:0;animation:evin .5s var(--dl) forwards}
+@keyframes evin{to{opacity:1;transform:none}}
+.evb{position:relative;margin:10px 0 12px}.evr{position:absolute;left:0;right:0;height:34px;display:flex;align-items:center;gap:9px;padding:0 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;transition:transform .9s cubic-bezier(.4,.1,.2,1),background .4s}.evr b{flex:1}.evr em{font:800 18px var(--d);font-style:normal;font-variant-numeric:tabular-nums}.evpos{font:800 14px var(--d);width:16px;color:var(--muted)}.evr.up{background:rgba(255,213,74,.25)}
+.evctl{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.evctl button{flex:1;min-width:110px}.evctl button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.evend{text-align:center;padding:22px 14px}.evtit{font:800 18px var(--d);text-transform:uppercase;opacity:.85}.evwin{font:800 34px/1.2 var(--d);color:#ffd54a;margin:6px 0}.evend p{margin:0;opacity:.85}
+.evintro .openb{margin-top:8px}.evopen{width:100%;margin:0 0 10px}
 .seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
 .seg3 button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
 .pk{display:flex;gap:12px;align-items:center}
-.pk .pkimg{flex:none;width:64px;aspect-ratio:3/4;border-radius:10px;display:flex;align-items:center;justify-content:center;font:800 26px var(--d);color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.45),0 2px 6px rgba(0,0,0,.25)}
-.pk .pkimg.b{background:linear-gradient(160deg,#8f9aa5,#4b5560)}
-.pk .pkimg.e{background:linear-gradient(160deg,#4fd5ff,#1250b8)}.pk .pkimg.s{background:linear-gradient(160deg,#c42a55,#2a0a12)}.pk .pkimg.t{background:linear-gradient(160deg,#ffcf5a,#b8741a)}.secs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:12px 0}.secs button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 1px;line-height:1.15;font-size:12.5px;min-width:0}.secs button small{font:600 12px var(--b);opacity:.8}.secs button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.pk .pkimg,.pkt .pkimg{flex:none;width:64px;aspect-ratio:3/4;border-radius:10px;display:flex;align-items:center;justify-content:center;font:800 26px var(--d);color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.45),0 2px 6px rgba(0,0,0,.25)}
+.pk .pkimg,.pkt .pkimg.b{background:linear-gradient(160deg,#8f9aa5,#4b5560)}.pk .pkimg,.pkt .pkimg.m{background:linear-gradient(160deg,#9b6bff,#2b1466);box-shadow:inset 0 0 0 2px #d3dae4,0 2px 6px rgba(0,0,0,.3)}
+.pk .pkimg,.pkt .pkimg.e{background:linear-gradient(160deg,#4fd5ff,#1250b8)}.pk .pkimg,.pkt .pkimg.s{background:linear-gradient(160deg,#c42a55,#2a0a12)}.pk .pkimg,.pkt .pkimg.t{background:linear-gradient(160deg,#ffcf5a,#b8741a)}.secs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:12px 0}.secs button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 1px;line-height:1.15;font-size:12.5px;min-width:0}.secs button small{font:600 12px var(--b);opacity:.8}.secs button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.pkgrid{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:10px;margin-bottom:10px}.pkt{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 10px 10px;display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}.pkt .pkimg{width:56px}.pkt h3{margin:8px 0 8px;min-height:2.2em;display:flex;align-items:center;justify-content:center;font:800 16px/1.1 var(--d);text-transform:uppercase}.pkt .pkp{margin:2px 0 0;font-size:12px;color:var(--muted)}.pkt .openb{margin-top:auto}.pkt .dstreak.dtile+.openb,.pkt h3+.openb{margin-top:auto}.pkt .pkimg+h3{flex:none}.pkt.dw{display:grid;grid-template-columns:56px 1fr;column-gap:14px;align-items:center;text-align:left;margin-bottom:10px;padding:12px}.pkt.dw .dwr{min-width:0;padding-right:28px}.pkt.dw h3{margin:0 0 6px;min-height:0;justify-content:flex-start}.pkt.dw .dstreak.dtile{margin:0}.pkt.dw .openb{grid-column:1/-1;margin-top:10px}.pkt.dw .pkinfo{left:auto;right:6px}.pkt.dw .pkinfo:before{left:auto;right:12px}.pkt.op{z-index:20}
+.pki{position:absolute;top:2px;right:2px;width:34px;height:30px;padding:0;border:0;background:none;font:800 20px/1 var(--b);color:var(--muted);letter-spacing:1px}.pkt.op .pki{color:var(--accent)}
+.pkinfo{position:absolute;top:32px;left:6px;width:236px;z-index:20;text-align:left;padding:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.22)}.pkt:nth-child(even) .pkinfo{left:auto;right:6px}.pkinfo:before{content:'';position:absolute;top:-6px;left:22px;width:10px;height:10px;background:var(--card);border-left:1px solid var(--line);border-top:1px solid var(--line);transform:rotate(45deg)}.pkt:nth-child(even) .pkinfo:before{left:auto;right:12px}.pkinfo[hidden]{display:none}.pkinfo p{margin:0 0 6px;font-size:12px;color:var(--muted)}.pkinfo .odds{grid-template-columns:repeat(3,1fr);margin:6px 0 0}.pkinfo p:last-child{margin-bottom:0}.dstreak.dtile{width:100%;gap:2px;margin:8px 0 0}.dstreak.dtile i{font-size:10.5px;padding:5px 0;min-width:0}
 .pk h3{margin:0;font:800 22px/1.1 var(--d);text-transform:uppercase}
 .pk p{margin:2px 0 0;font-size:12px;color:var(--muted)}
 .odds{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:10px 0 2px;font-size:11px;text-align:center}
@@ -230,9 +245,10 @@ nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20
 <div id="app"></div>
 <!-- Barra de pestañas de abajo (también la rellena el JavaScript). -->
 <nav id="nav"></nav>
-<script src="cromos-engine.js?v=20261223f1"></script>
-<script src="cromo.js?v=20261223f1"></script>
-<script src="logros.js?v=20261223f1"></script>
+<script src="cromos-engine.js?v=20261223x"></script>
+<script src="cromo.js?v=20261223x"></script>
+<script src="logros.js?v=20261223x"></script>
+<script src="eurovision.js?v=20261223e2"></script>
 <script>
 // PANTALLA DE ERROR. Está en su propio bloque a propósito: si la app tuviera un fallo, este bloque seguiría funcionando y enseñaría el error en vez de dejar la página en blanco.
 (function(){
@@ -881,7 +897,7 @@ const rounds=()=>`<div class="round"><button data-j="-1" aria-label="Jornada ant
 // head: la cabecera de cada pantalla (título, subtítulo, botón Entrar/tu nombre, Admin y estado de sincronización).
 // tsegs: las tres subpestañas de Tabla (Clasificación · Miembros · Evolución).
 const tsegs=()=>`<div class="seg3">${[['clas','Clasificación'],['miembros','Miembros'],['evolucion','Evolución']].map(([k,l])=>`<button data-tsub="${k}" aria-pressed="${tsub==k}">${l}</button>`).join('')}</div>`;
-const head=(t,s)=>`<header class="top"><h1>${t}</h1><div style="display:flex;gap:6px;flex:none">${me===null?'':`<button class="adm coinbtn" data-t="apuestas" aria-label="Tus monedas">${coinIcon}${num(econ().E[me].saldo)}</button>`}${me===null?'<button class="adm" id="switch-me">Entrar</button>':`<button class="adm" data-menu="1" aria-haspopup="dialog" aria-label="Menú de ${P[me]}">${P[me]} <span aria-hidden="true" style="font-size:10px">▾</span>${LGS&&LGS.nw.length?'<i class="lgdot" aria-hidden="true"></i>':''}</button>`}${me===ADMIN_IDX?`<button class="adm" data-t="admin" aria-label="Admin" title="Admin" ${tab=='admin'?'aria-current="page"':''}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg></button>`:''}</div></header>${syncHtml()}${tab=='tabla'&&tsub!='logros'?tsegs():tab=='tabla'?'<button class="adm" data-tsub="clas" style="margin:0 0 8px">‹ Clasificación</button>':''}`;
+const head=(t,s)=>`<header class="top"><h1>${t}</h1><div style="display:flex;gap:6px;flex:none">${me===null?'':`<button class="adm coinbtn" data-t="apuestas" aria-label="Tus monedas">${coinIcon}${num(econ().E[me].saldo)}</button>`}${me===null?'<button class="adm" id="switch-me">Entrar</button>':`<button class="adm" data-menu="1" aria-haspopup="dialog" aria-label="Menú de ${P[me]}">${P[me]} <span aria-hidden="true" style="font-size:10px">▾</span>${LGS&&LGS.nw.length?'<i class="lgdot" aria-hidden="true"></i>':''}</button>`}${me===ADMIN_IDX?`<button class="adm" data-t="admin" aria-label="Admin" title="Admin" ${tab=='admin'?'aria-current="page"':''}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg></button>`:''}</div></header>${syncHtml()}${tab=='tabla'&&tsub!='logros'&&tsub!='euro'?tsegs():tab=='tabla'?'<button class="adm" data-tsub="clas" style="margin:0 0 8px">‹ Clasificación</button>':''}`;
 // tbl: construye una tabla de LaLiga (3 puntos por victoria, 1 por empate) a partir de unos marcadores. Desempata por diferencia de goles y goles a favor.
 function tbl(pick){const R={};TT.forEach(c=>R[c]={c,pj:0,gf:0,gc:0,pts:0});let n=0;
  J.forEach((ms,j)=>ms.forEach((m,i)=>{const r=pick(j+'.'+i);if(!r)return;n++;
@@ -912,7 +928,11 @@ const exportText=(j,x)=>'PORRA JORNADA '+(j+1)+'\n'+J[j].map((m,i)=>{const v=S.p
 // kind dice qué se exporta: 'porra' (tu porra), 'tabla' (clasificación general) o 'jornada' (clasificación de la jornada).
 const exportBlock=(kind='porra',title='Exportar porra')=>`<h2>${title}</h2><div class="exp-btns"><button id="ex-copy" data-ex="${kind}">Copiar</button><button id="ex-wa" data-ex="${kind}" class="wa">WhatsApp</button></div>`;
 /* Filas de la clasificación general (suma de todas las jornadas). Las usan la pestaña Tabla y su exportación. */
-const allRows=()=>{const all=P.map((name,x)=>({name,t:0,ex:0,m:0,l:0}));J.forEach((_,j)=>{stats(j).forEach(o=>{all[o.x].t+=o.t;all[o.x].ex+=o.ex});const a=awards(j);if(a&&a.done){a.m.forEach(o=>all[o.x].m++);a.l.forEach(o=>all[o.x].l++)}});return all.sort((a,b)=>b.t-a.t||b.ex-a.ex)};
+const baseRows=()=>{const all=P.map((name,x)=>({name,x,t:0,ex:0,m:0,l:0}));J.forEach((_,j)=>{stats(j).forEach(o=>{all[o.x].t+=o.t;all[o.x].ex+=o.ex});const a=awards(j);if(a&&a.done){a.m.forEach(o=>all[o.x].m++);a.l.forEach(o=>all[o.x].l++)}});return all};
+/* Gala de Eurovisión: puntos extra según la tabla personal de cada jugador (ver eurovision.js). Solo cuentan en la clasificación general cuando la temporada ha terminado (todos los partidos con resultado). */
+const seasonDone=()=>J.every((_,j)=>full(j));
+function evCalc(){const mp=o=>({c:o.c,pts:o.pts,gd:o.gf-o.gc,gf:o.gf}),real=tbl(k=>S.res[k]).rows.map(mp),pers=P.map((_,x)=>table(x).rows.map(mp)),base=baseRows().map(o=>o.t);return{...Eurovision.gala(real,pers,base),base}}
+const allRows=()=>{const all=baseRows();if(seasonDone()){const G=evCalc();all.forEach(o=>{o.ev=G.ev[o.x];o.t+=G.ev[o.x]})}return all.sort((a,b)=>b.t-a.t||b.ex-a.ex)};
 /* Última jornada con algún resultado (-1 si aún no hay ninguno). */
 const lastPlayed=()=>{let l=-1;J.forEach((ms,j)=>{if(ms.some((_,i)=>S.res[j+'.'+i]))l=j});return l};
 /* Texto de una clasificación: título, línea en blanco y "1. Nombre 240 pts". pos(n) da el puesto de la fila n. */
@@ -944,7 +964,7 @@ let CR=[],CRP=[],CRB={},CRBASE=[],booted=false;
 const CE_TAGS=['Fichajazo','Promesa','Veterano','Canterano','Capitán','Goleador'];
 let ceQ={eq:'',q:'',r:''},ceMore=40;
 function crRebuild(){CR=CRBASE.map(p=>{const o=S.cro['c.'+p.id],ro=Array.isArray(o)&&o[0]==='Leyenda'?'Ídolo':o&&o[0];  // 'Leyenda' era el nombre antiguo de la rareza máxima
-    return Array.isArray(o)&&RCOL.includes(ro)&&Array.isArray(o[1])?{...p,r:ro,t:o[1],ov:1}:p});CRP=CR.map(p=>({id:p.id,r:p.r,k:p.k||'jug'}));CRB=Object.fromEntries(CR.map(p=>[p.id,p]))}
+    return Array.isArray(o)&&RCOL.includes(ro)&&Array.isArray(o[1])?{...p,r:ro,t:o[1],ov:1}:p});CRP=CR.map(p=>({id:p.id,r:p.r,k:p.k||'jug',m:p.m,th:p.th}));CRB=Object.fromEntries(CR.map(p=>[p.id,p]))}
 function ceSave(id,r,t){const b=CRBASE.find(p=>p.id==id);if(!b)return;t=CE_TAGS.filter(x=>t.includes(x)).concat(t.filter(x=>!CE_TAGS.includes(x)));const key='c.'+id,same=r==b.r&&t.length==b.t.length&&t.every(x=>b.t.includes(x));
  if(same){delete S.cro[key];touch('del','cro',key)}else{S.cro[key]=[r,t];touch('set','cro',key,[r,t])}crRebuild();persist();render()}
 function ceHTML(){const eqs=[...new Set(CRBASE.map(p=>p.eq))].sort((a,b)=>a.localeCompare(b,'es')),q=ceQ.q.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -1081,7 +1101,7 @@ const crVal=id=>Cromos.VENTA[CRB[id].r];
 const crCromo=(p,own)=>cromoHTML(own?p:{...p,f:null},'',true);
 // Revelación del sobre carta a carta. Orden: monedas (solo diario) → club (escudo, estadio, entrenador) → Rotación → Titular → Estrella → Crack → especiales.
 function crPackInit(lp){
-  const rk=c=>{const p=CRB[c.id]||{};if(p.k=='esc')return 0;if(p.k=='est')return 0.1;if(p.k=='ent')return 0.2;if(p.k=='mvp'||p.k=='esp'||p.k=='leg'||p.r=='Ídolo')return 9;const i=Cromos.RAREZAS.indexOf(p.r);return 1+(i<0?0:i)};
+  const rk=c=>{const p=CRB[c.id]||{};if(p.k=='esc')return 0;if(p.k=='est')return 0.1;if(p.k=='ent')return 0.2;if(p.k=='leg'&&p.m!='Mito')return 9.5;if(p.k=='mvp'||p.k=='esp'||p.k=='leg'||p.r=='Ídolo')return 9;const i=Cromos.RAREZAS.indexOf(p.r);return 1+(i<0?0:i)};
   lp.cards=lp.cards.map((c,i)=>({c,i})).sort((a,b)=>rk(a.c)-rk(b.c)||a.i-b.i).map(o=>o.c);
   lp.steps=(lp.tipo=='diario'?[{coins:lp.coins}]:[]).concat(lp.cards.map(c=>({card:c})));lp.si=0;return lp}
 const crEtq=p=>({esc:'Escudo',est:'Estadio',ent:'Entrenador'}[p.k]||(p.k=='mvp'||p.k=='esp'||p.k=='leg'||p.r=='Ídolo'?(p.m||'Especial'):p.r));
@@ -1097,14 +1117,17 @@ function crSobres(){
   if(crMsg)h+=`<p class="sub bmsg" style="color:var(--shame)">${crMsg}</p>`;
   const saldo=me===null?0:econ().E[me].saldo,di=dailyInfo();
   if(di){const D=Cromos.DIARIO[di.dia-1];
-    h+=`<div class="card"><div class="pk"><div class="pkimg d">${di.dia}</div><div><h3>Sobre diario</h3><p>${di.listo?'Gratis · día '+di.dia+' de 7 de tu racha':'Ya abierto hoy. Vuelve mañana para seguir la racha'}</p></div></div>
-    <p class="sub" style="margin:4px 0 8px">3 cromos + entre ${D.coins[0]} y ${D.coins[1]} monedas${D.min?' · al menos 1 '+D.min+' o mejor':''}. Cada día seguido mejora el sobre.</p>
-    <div class="dstreak">${Cromos.DIARIO.map((_,i)=>`<i class="${i+1<di.dia||(!di.listo&&i+1==di.dia)?'on':i+1==di.dia?'now':''}">${i+1}</i>`).join('')}</div>
-    <button class="openb" data-crdaily="1" ${di.listo?'':'disabled'}>${di.listo?'Abrir sobre diario':'Vuelve mañana'}</button></div>`}
-  h+=Object.entries(Cromos.SOBRES).map(([k,s])=>{const t=Object.values(s.pesos).reduce((a,b)=>a+b,0);
-    return `<div class="card"><div class="pk"><div class="pkimg ${k=='elite'?'e':k=='especial'?'s':'b'}">${s.n}</div><div><h3>${s.nombre}</h3><p>${s.n} cartas: ${s.n-1-(s.esp?1:0)} jugadores + 1 escudo, estadio o entrenador${s.esp?' + 1 carta especial o Ídolo garantizada':''}${s.min?' · al menos 1 '+s.min+' o mejor':''}</p></div></div>
-    <div class="odds">${RCOL.map(r=>`<span class="o-${rcls(r)}">${(s.pesos[r]/t*100).toFixed(s.pesos[r]/t<.05?1:0).replace('.',',')}%<small>${r}</small></span>`).join('')}</div>
-    <button class="openb" data-crpack="${k}" ${me===null||saldo<s.precio?'disabled':''}>Abrir · ${coinIcon}${num(s.precio)}</button></div>`}).join('');
+    h+=`<div class="pkt dw"><button class="pki" data-crinfo="1" aria-label="Información del sobre diario">⋯</button><div class="pkimg d">${di.dia}</div><div class="dwr"><h3>Sobre diario</h3>
+    <div class="dstreak dtile">${Cromos.DIARIO.map((_,i)=>`<i class="${i+1<di.dia||(!di.listo&&i+1==di.dia)?'on':i+1==di.dia?'now':''}">${i+1}</i>`).join('')}</div></div>
+    <div class="pkinfo" hidden><p>${di.listo?'Gratis · día '+di.dia+' de 7 de tu racha. ':'Ya abierto hoy: vuelve mañana para seguir la racha. '}3 cromos + entre ${D.coins[0]} y ${D.coins[1]} monedas${D.min?' · al menos 1 '+D.min+' o mejor':''}. Cada día seguido mejora el sobre.</p></div>
+    <button class="openb" data-crdaily="1" ${di.listo?'':'disabled'}>${di.listo?'Abrir':'Vuelve mañana'}</button></div>`}
+  h+='<div class="pkgrid">'+Object.entries(Cromos.SOBRES).map(([k,s])=>{
+    const sm=!!s.mito,t=Object.values(s.pesos).reduce((a,b)=>a+b,0);
+    const desc=sm?`${s.n} cartas: ${s.n-1} jugadores + 1 Mito garantizado (con un ${Math.round(s.ley*100)}% de que sea Leyenda) · sin carta de club`:`${s.n} cartas: ${s.n-1-(s.esp?1:0)} jugadores + 1 escudo, estadio o entrenador${s.esp?' + 1 carta especial o Ídolo garantizada':''}${s.min?' · al menos 1 '+s.min+' o mejor':''}`;
+    const odds=RCOL.map(r=>`<span class="o-${rcls(r)}">${(s.pesos[r]/t*100).toFixed(s.pesos[r]/t<.05?1:0).replace('.',',')}%<small>${r}</small></span>`).join('')+(sm?`<span class="o-idolo">${Math.round(s.ley*100)}%<small>Mito→Leyenda</small></span>`:'');
+    return `<div class="pkt"><button class="pki" data-crinfo="1" aria-label="Información de ${s.nombre}">⋯</button><div class="pkimg ${k=='elite'?'e':k=='especial'?'s':sm?'m':'b'}">${s.n}</div><h3>${s.nombre}</h3>
+    <div class="pkinfo" hidden><p>${desc}</p><div class="odds">${odds}</div></div>
+    <button class="openb" data-crpack="${k}" ${me===null||saldo<s.precio?'disabled':''}>${coinIcon}${num(s.precio)}</button></div>`}).join('')+'</div>';
   if(me===null)h+='<p class="sub">Entra con tu nombre (arriba) para abrir sobres.</p>';
   else h+=`<p class="sub">Tu saldo: ${coinIcon}${num(saldo)}. Las monedas son las mismas que las de las apuestas. Puedes vender los repetidos en la pestaña Vender.</p>`;
   return h}
@@ -1285,6 +1308,14 @@ sobres:'<rect x="4" y="3" width="16" height="18" rx="2" fill="currentColor" fill
 album:'<path d="M5 3h12a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2z" fill="currentColor" fill-opacity=".15"/><path d="M5 19a2 2 0 0 1 2-2h12"/><rect x="8.500" y="6" width="3.500" height="4.500" rx=".6"/><rect x="13.500" y="6" width="3.500" height="4.500" rx=".6" fill="currentColor" fill-opacity=".4"/>',
 equipo:'<path d="M12 2.500l8 3v6c0 5-3.500 8.500-8 10-4.500-1.500-8-5-8-10v-6z" fill="currentColor" fill-opacity=".2"/><path d="M8.500 12l2.500 2.500 4.500-5"/>',
 idolo:'<path d="M12 2.500l2.800 5.800 6.200.8-4.600 4.300 1.200 6.200L12 16.500 6.400 19.600l1.200-6.200L3 9.100l6.200-.8z" fill="currentColor" fill-opacity=".3"/><path d="M19.500 2v3M18 3.500h3M4.500 18v3M3 19.500h3" stroke-width="1.400"/>',
+mito:'<path d="M12 2l8 4v6c0 5-3.500 8.500-8 10-4.500-1.500-8-5-8-10V6z" fill="currentColor" fill-opacity=".2"/><path d="M12 7l1.600 3.300 3.600.5-2.600 2.500.6 3.600-3.200-1.700-3.200 1.700.6-3.600-2.600-2.500 3.600-.5z" stroke-width="1.400"/>',
+leyenda:'<path d="M12 3c3 2.500 6 4 6 8.500a6 6 0 0 1-12 0C6 9 7 7.500 8.500 6c.2 1.700 1 2.500 1.800 2.800C10 6.500 10.500 4.800 12 3z" fill="currentColor" fill-opacity=".25"/><path d="M9 20.500h6M12 17.500v3"/>',
+bdo:'<circle cx="12" cy="13" r="7.500" fill="currentColor" fill-opacity=".2"/><path d="M12 8.500l1.500 2.800 3 .4-2.200 2.100.6 3-2.900-1.500-2.900 1.500.6-3L7.500 11.700l3-.4zM9.500 3h5" stroke-width="1.400"/>',
+kirk:'<rect x="9" y="2.500" width="6" height="11" rx="3" fill="currentColor" fill-opacity=".25"/><path d="M5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21M8.500 21h7"/>',
+camara:'<path d="M3 20.500h18" stroke-width="1.600"/><path d="M5 20.500c.2-4 1-7 2.500-9.500M8 20.500c0-5 .8-9 2.500-13M12 20.500c0-6 1-11 2-15M15 20.500c0-4.500.8-8 3-11M18.500 20.500c-.2-3 .3-5.500 1.500-7.500" fill="none"/><path d="M8 20.500c0-5 .8-9 2.500-13 .4 4-.3 9-1.500 13zM12 20.500c0-6 1-11 2-15 .6 5-.2 10-1.500 15z" fill="currentColor" fill-opacity=".3" stroke="none"/>',
+vini:'<circle cx="12" cy="12" r="9.500" fill="currentColor" fill-opacity=".12"/><path d="M12 2.500c-3 3-3 16 0 19M12 2.500c3 3 3 16 0 19M3 9.500c6 2 12 2 18 0M3 14.500c6-2 12-2 18 0" stroke-width="1.300"/>',
+labios:'<path d="M2.500 12.500c2.500-3.500 5-4.800 6.500-3.800 1.100.7 2 .7 3 0 1.500-1 4 .3 6.500 3.800-2 4.700-5.500 6.500-9 6.500s-5.500-1.800-7-6.500z" fill="currentColor" fill-opacity=".3"/><path d="M2.500 12.500c4 1.800 15 1.800 19 0" stroke-width="1.400"/>',
+cono:'<path d="M10 3.500h4l4 15H6z" fill="currentColor" fill-opacity=".25"/><path d="M8.300 10.500h7.400M7 15h10M3.500 20.500h17" stroke-width="1.500"/>',
 especial:'<path d="M6 3h12l4 6-10 12L2 9z" fill="currentColor" fill-opacity=".2"/><path d="M2 9h20M9 3l-2 6 5 12 5-12-2-6" stroke-width="1.400"/>',
 secreto:'<circle cx="12" cy="12" r="9.500" stroke-dasharray="3 2.200"/><path d="M9.200 9.300a2.900 2.900 0 1 1 4.200 2.600c-.9.500-1.400 1.100-1.400 2.100"/><circle cx="12" cy="17.300" r=".9" fill="currentColor"/>',
 trato:'<path d="M4 8h14M14.500 4.500L18 8l-3.500 3.500"/><path d="M20 16H6M9.500 12.500L6 16l3.500 3.500"/>',
@@ -1296,9 +1327,9 @@ exacta:'<circle cx="12" cy="12" r="9.500"/><path d="M12 7.500l3.700 2.700-1.400 
 sorpresa:'<path d="M12 2l2.200 4.800L19 5l-1.300 5L22 12l-4.300 2 1.300 5-4.800-1.800L12 22l-2.200-4.800L5 19l1.300-5L2 12l4.300-2L5 5l4.800 1.800z" fill="currentColor" fill-opacity=".2"/><path d="M12 8v5" stroke-width="2.200"/><circle cx="12" cy="16" r="1" fill="currentColor"/>',
 tiburon:'<path d="M2 19c3-1 6-1 8 0 1.500-5 5-11 9-15 0 5 1 9 3 13-3-1-5-1-8 .5-3-1.500-8-1.500-12 1.500z" fill="currentColor" fill-opacity=".25"/><path d="M2 21.500c2 .8 3.500-.8 5.500 0s3.500-.8 5.500 0 3.500-.8 5.500 0 2.500-.5 3.500 0" stroke-width="1.400"/>'
 };
-const LG_ID={"exactos": "exactos", "puntos": "puntos", "trio": "trio", "racha": "racha", "pleno": "pleno", "mvp": "mvp", "mvp2": "mvp2", "lider": "lider", "lvp": "lvp", "sobres": "sobres", "album": "album", "equipo": "equipo", "idolo": "idolo", "especial": "especial", "secreto": "secreto", "trato": "trato", "ventas": "ventas", "dia7": "dia7", "apostador": "apostador", "ganadas": "ojo", "exacta": "exacta", "cuota": "sorpresa", "tiburon": "tiburon"};
+const LG_ID={"exactos": "exactos", "puntos": "puntos", "trio": "trio", "racha": "racha", "pleno": "pleno", "mvp": "mvp", "mvp2": "mvp2", "lider": "lider", "lvp": "lvp", "sobres": "sobres", "album": "album", "equipo": "equipo", "idolo": "idolo", "especial": "especial", "mito": "mito", "leyenda": "leyenda", "bdo": "bdo", "s-kirk": "kirk", "s-xavi": "camara", "s-vini": "vini", "s-ranks": "labios", "s-cono": "cono", "secreto": "secreto", "trato": "trato", "ventas": "ventas", "dia7": "dia7", "apostador": "apostador", "ganadas": "ojo", "exacta": "exacta", "cuota": "sorpresa", "tiburon": "tiburon"};
 const lgIco=(d)=>d.g=='clubes'?`<img src="escudos/${d.id.slice(5)}.png" alt="">`:`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LG_ICO[LG_ID[d.id]]||''}</svg>`;
-const LG_G=[['porra','Porra'],['cromos','Cromos'],['apuestas','Apuestas'],['clubes','Clubes']];
+const LG_G=[['porra','Porra'],['cromos','Cromos'],['apuestas','Apuestas'],['clubes','Clubes'],['secretos','Secretos']];
 // Equipo favorito y equipo más odiado de un miembro: el que más puntos de más (sobrestimado) y el que más puntos de menos (infravalorado) le da en su tabla respecto a la real. Desempata por diferencia de goles de más/menos; si aún empatan salen todos.
 function memFav(t){
   if(!t.n)return '';
@@ -1309,6 +1340,22 @@ function memFav(t){
   const card=(cls,tit,l,good,txt)=>`<div class="award ${cls}"><small>${tit}</small>${good?`<div class="fvt">${l.slice(0,3).map(o=>shirt(o.c)).join('')}</div><strong>${l.length>3?l.slice(0,3).map(o=>T[o.c]).join(', ')+'…':l.map(o=>T[o.c]).join(', ')}</strong><small>${txt(l[0])}</small>`:'<strong>Nadie</strong><small>Sin diferencias</small>'}</div>`;
   const sg=v=>v>0?'+'+v:v<0?'−'+-v:'0';
   return `<div class="duo" style="margin:0 0 12px">${card('fav','Equipo favorito',f,fm,o=>sg(o.d)+' pts de más')}${card('lvp','Equipo más odiado',h,hm,o=>sg(o.d)+' pts de menos')}</div>`}
+// Estado de la gala: i = equipo que se está mostrando (-1 = portada, n = final), auto = pasar solo al siguiente.
+let evSt={i:-1,auto:false,t1:null,t2:null};
+function evClear(){clearTimeout(evSt.t1);clearTimeout(evSt.t2)}
+// Tras mostrar los puntos de un equipo, la clasificación se reordena y los números suben.
+function evBoard(){const G=evCalc(),s=G.steps[evSt.i];if(!s||tsub!='euro')return;const b=document.getElementById('evb');if(!b)return;
+ const o=P.map((_,x)=>x).sort((a,c)=>s.tot[c]-s.tot[a]||a-c),prev=evSt.i?G.steps[evSt.i-1].tot:G.base;
+ b.querySelectorAll('.evr').forEach(r=>{const x=+r.dataset.x,k=o.indexOf(x),em=r.querySelector('em'),a=prev[x],z=s.tot[x],t0=performance.now();r.style.transform=`translateY(${k*38}px)`;r.querySelector('.evpos').textContent=k+1;r.classList.toggle('up',z>a);
+  (function f(t){const p=Math.min(1,(t-t0)/900);em.textContent=num(a+(z-a)*p);if(p<1)requestAnimationFrame(f)})(t0)})}
+function evNext(){const n=evCalc().steps.length;evClear();if(evSt.i>=n)return;evSt.i++;render();scrollTo(0,0);if(evSt.i>=n){evSt.auto=false;return}
+ evSt.t1=setTimeout(evBoard,.3*1000+(P.length*.28+.9)*1000);
+ if(evSt.auto)evSt.t2=setTimeout(evNext,(P.length*.28+.9)*1000+4200)}
+function evAct(a){evClear();const n=evCalc().steps.length;
+ if(a=='next'){evNext();return}
+ if(a=='auto'){evSt.auto=!evSt.auto;if(evSt.auto){if(evSt.i>=n||evSt.i<0)evSt.i=-1;evNext()}else render();return}
+ if(a=='end'){evSt.auto=false;evSt.i=n;render();return}
+ if(a=='reset'){evSt.auto=false;evSt.i=-1;render();scrollTo(0,0)}}
 const views={
 // Pestaña PORRA: tus partidos de la jornada (primero los abiertos), contadores para tus goles y botones de exportar.
 porra(){const open=J[jor].map((_,i)=>i).filter(i=>!started(jor,i)),done=open.filter(i=>S.pred[jor+'.'+i+'.'+me]).length;
@@ -1324,8 +1371,8 @@ jornada(){const a=awards(jor);let h=head('La jornada','Exacto +5 · ganador y di
   return '<h2>Clasificación de la jornada</h2><div>'+s.map((o,n)=>{if(n==0||o.t!=s[n-1].t)pos=n+1;return `<div class="rank"><span class="pos">${pos}</span><span class="name">${o.name}<br><small class="sub">${o.ex} exacto${o.ex==1?'':'s'}</small></span><span class="total">${o.t}</span></div>`}).join('')+'</div>'+(full(jor)?'':'<p class="sub">Provisional: aún quedan partidos por jugar.</p>')})();
  return h+mini+(mini?exportBlock('jornada','Exportar clasificación de la jornada'):'')+(mdDay(jor)?exportBlock('menu','Exportar menú del día'):'')+'<p class="sub">✎ Predicción editada por el admin. s.p. = sin porra: cuenta como 0-0.</p>'},
 // Pestaña TABLA: clasificación general sumando todas las jornadas (desempata por marcadores exactos).
-tabla(){return tsub=='miembros'?views.miembros():tsub=='evolucion'?views.evolucion():tsub=='logros'?views.logros():views.clas()},
-clas(){const all=allRows();return head('Clasificación','Todas las jornadas. Empates: más marcadores exactos.')+'<div>'+all.map((o,n)=>`<div class="rank ${n===0?'p1':n===1?'p2':n===2?'p3':n>=6?'rel':''}"><span class="pos">${n+1}</span><span class="name">${o.name}<br><small class="sub">${o.ex} exactos · ${o.m} MVP · ${o.l} LVP</small></span><span class="total">${o.t}</span></div>`).join('')+'</div>'+(lastPlayed()>=0?exportBlock('tabla','Exportar clasificación'):'')},
+tabla(){return tsub=='miembros'?views.miembros():tsub=='evolucion'?views.evolucion():tsub=='logros'?views.logros():tsub=='euro'?views.euro():views.clas()},
+clas(){const all=allRows();return head('Clasificación',seasonDone()?'Todas las jornadas + gala de Eurovisión. Empates: más marcadores exactos.':'Todas las jornadas. Empates: más marcadores exactos.')+'<div>'+all.map((o,n)=>`<div class="rank ${n===0?'p1':n===1?'p2':n===2?'p3':n>=6?'rel':''}"><span class="pos">${n+1}</span><span class="name">${o.name}<br><small class="sub">${o.ex} exactos · ${o.m} MVP · ${o.l} LVP</small></span><span class="total">${o.t}</span></div>`).join('')+'</div>'+(lastPlayed()>=0?exportBlock('tabla','Exportar clasificación'):'')},
 // Pestaña LOGROS: insignias con nivel (bronce/plata/oro) y lo que falta para el siguiente.
 logros(){const x=lgWho===null?(me===null?0:me):lgWho,R=Logros.calcular(lgCtx())[x];if(x===me&&LGS&&lgSnap===null){lgSnap=new Set(LGS.nw.map(d=>d.id));lgPut('seen',LGS.lv);lgPut('pop',LGS.lv);LGS.nw=[];LGS.pop=[]}const tot=Logros.LISTA.length,ganados=R.l.filter(o=>o.nivel>0).length,max=R.l.reduce((s,o,i)=>s+Logros.LISTA[i].t.length,0),pun=R.l.reduce((s,o)=>s+o.nivel,0);
  const nfmt=v=>v>=1000?num(v):String(v);
@@ -1333,8 +1380,8 @@ logros(){const x=lgWho===null?(me===null?0:me):lgWho,R=Logros.calcular(lgCtx())[
  +`<label class="sub" for="lgwho">Logros de</label><select id="lgwho" aria-label="Logros de">${P.map((p,i)=>`<option value="${i}" ${i==x?'selected':''}>${p}${i===me?' (tú)':''}</option>`).join('')}</select>`
  +`<div class="card"><div class="meta"><span>Logros desbloqueados</span><b>${ganados} / ${tot}</b></div><div class="cprog"><i style="width:${pun/max*100}%"></i></div><p class="sub" style="margin:6px 0 0">${pun} de ${max} niveles</p></div>`
  +LG_G.map(([g,gn])=>`<h3 class="lgh">${gn}</h3><div class="lgg">`+Logros.LISTA.map((d,i)=>[d,R.l[i]]).filter(([d])=>d.g==g).map(([d,o])=>{const full=o.nivel>=d.t.length,pct=o.sig?Math.min(100,o.valor/o.sig*100):100;
-   const cl=d.t.length==1&&o.nivel?3:o.nivel;return `<div class="lg n${cl} ${o.nivel?'on':''}"><div class="lgi ${d.g=='clubes'?'club':''}" aria-hidden="true">${lgIco(d)}</div><div class="lgt"><b>${d.n}${lgSnap&&x===me&&lgSnap.has(d.id)?' <span class="lgnew">Nuevo</span>':''}</b><small>${d.d}</small>
-   <div class="lgs">${d.t.map((u,k)=>`<i class="${o.nivel>k?'k'+(k+1):''}" title="${nfmt(u)}"></i>`).join('')}<em>${full?'Completado':`${nfmt(o.valor)} / ${nfmt(o.sig)}`}</em></div></div></div>`}).join('')+'</div>').join('')},
+   const cl=d.t.length==1&&o.nivel?3:o.nivel,hid=d.sec&&!o.nivel;return `<div class="lg n${cl} ${o.nivel?'on':''}"><div class="lgi ${d.g=='clubes'?'club':''}" aria-hidden="true">${hid?lgIco({id:'secreto',g:'cromos'}):lgIco(d)}</div><div class="lgt"><b>${hid?'???':d.n}${lgSnap&&x===me&&lgSnap.has(d.id)?' <span class="lgnew">Nuevo</span>':''}</b><small>${hid?'Logro secreto':d.d}</small>
+   <div class="lgs">${d.t.map((u,k)=>`<i class="${o.nivel>k?'k'+(k+1):''}" title="${nfmt(u)}"></i>`).join('')}<em>${full?'Completado':hid?'Oculto':`${nfmt(o.valor)} / ${nfmt(o.sig)}`}</em></div></div></div>`}).join('')+'</div>').join('')},
 // Pestaña MIEMBROS: la tabla de LaLiga que saldría con las porras de cada jugador (o la real).
 miembros(){const sel=mem,t=table(sel),real=sel<0,fp=v=>v>0?'▲'+v:v<0?'▼'+-v:'=',sg=v=>v>0?'+'+v:v<0?'−'+-v:'0';
  return head('Miembros',real?'Tabla real de LaLiga con los resultados puestos en la app.':sel===me?'Así quedaría LaLiga con tus porras de los partidos ya jugados.':`Así quedaría LaLiga con las porras de ${P[sel]} en los partidos ya jugados.`)
@@ -1343,6 +1390,20 @@ miembros(){const sel=mem,t=table(sel),real=sel<0,fp=v=>v>0?'▲'+v:v<0?'▼'+-v:
  +`<div class="tr th ${real?'sm':''}"><span>#</span><span style="text-align:left">Equipo</span><span>PJ</span><span>DG</span><span>Pts</span>${real?'':'<span>Δ Pos</span><span>Δ Pts</span>'}</div>`
  +t.rows.map((o,n)=>`<div class="tr ${real?'sm':''} ${zone(n)}"><span>${n+1}</span><span class="tn">${shirt(o.c)}<span>${T[o.c]}</span></span><span>${o.pj}</span><span>${o.gf-o.gc>0?'+':''}${o.gf-o.gc}</span><b>${o.pts}</b>${real?'':`<span>${fp(o.dp)}</span><span>${sg(o.dpts)}</span>`}</div>`).join('')
  +`<p class="sub">Oro: campeón · Azul: Champions · Naranja: Europa League · Verde: Conference · Rosa: descenso. Calculada con ${t.n} partidos.${real?'':' Δ Pos: puestos que el equipo sube (▲) o baja (▼) respecto a la tabla real de esos mismos partidos. Δ Pts: puntos de más (+) o de menos (−).'}</p>`},
+// Pestaña EUROVISIÓN (desde el menú): la gala de fin de temporada. Se recalcula siempre con los datos actuales; "Renderizar" la reproduce paso a paso, del 20.º al 1.º.
+euro(){if(me!==ADMIN_IDX){tsub='clas';return views.clas()}const G=evCalc(),n=G.steps.length,i=Math.min(evSt.i,n),nP=lastPlayed()<0?0:tbl(k=>S.res[k]).n;
+ const ord=t=>P.map((_,x)=>x).sort((a,b)=>t[b]-t[a]||a-b),board=t=>{const o=ord(t);return `<div class="evb" id="evb" style="height:${P.length*38}px">${P.map((p,x)=>`<div class="evr" data-x="${x}" style="transform:translateY(${o.indexOf(x)*38}px)"><span class="evpos">${o.indexOf(x)+1}</span><span class="evd" style="background:var(--c${x})"></span><b>${p}</b><em>${num(t[x])}</em></div>`).join('')}</div>`};
+ const ctl=(a,b)=>`<div class="evctl">${a}${b}</div>`;
+ let body;
+ if(i<0)body=`<div class="card evintro"><h3>🎤 Gala de Eurovisión</h3><p class="sub">Se compara la tabla real de LaLiga con la que sale de las porras de cada uno, empezando por el último clasificado. Por cada equipo: <b>80</b> puntos si clavaste su puesto, <b>50</b> si fallaste por uno y <b>20</b> si lo dejaste en su zona (Champions 1.º-5.º, resto de Europa 6.º-8.º o descenso). Quien más se acerca de los que puntúan se lleva <b>+20</b> extra (desempata por puntos, diferencia de goles y goles a favor).</p><p class="sub">Ahora mismo se calcula con ${nP} partidos jugados. Los puntos se suman a la clasificación general cuando termina la temporada.</p><button class="openb" data-evgo="next">Renderizar gala</button></div><h2>Puntos de partida (porras)</h2>${board(G.base)}`;
+ else if(i>=n){const o=ord(G.total);body=`<div class="ev evend"><div class="evtit">¡Gran final!</div><div class="evwin">🏆 ${P[o[0]]}</div><p>${G.total[o[0]]} puntos en total · ${G.ev[o[0]]} de la gala</p></div>${board(G.total)}<h2>Puntos de la gala</h2><div class="card">${ord(G.ev).map(x=>`<div class="meta"><span>${P[x]}</span><b>+${G.ev[x]}</b></div>`).join('')}</div>${ctl('<button data-evgo="reset">Volver a empezar</button>','')}`}
+ else{const s=G.steps[i],prev=i?G.steps[i-1].tot:G.base,od=P.map((_,x)=>x).sort((a,b)=>s.pts[a]-s.pts[b]||a-b),rk=[];od.forEach((x,k)=>rk[x]=k);
+  const top=P.map((_,x)=>x).filter(x=>s.pts[x]>=100);
+  body=`<div class="ev"><div class="evhd"><div class="evn">${s.n}</div><div class="evcl">${shirt(s.c)}<div><b>${T[s.c]}</b><small>Puesto real · ${s.rpts} pts</small></div></div><small class="evcount">${n-i} de ${n}</small></div>
+   <div class="evg">${P.map((p,x)=>`<div class="evp ${s.tier[x]||'no'}" style="--dl:${(.3+rk[x]*.28).toFixed(2)}s"><span class="evd" style="background:var(--c${x})"></span><b>${p}</b><small>lo puso ${s.q[x]}.º</small><em>${s.pts[x]?'+'+s.pts[x]:'—'}</em>${s.bonus[x]?'<i>★ +20 más cerca</i>':''}</div>`).join('')}</div>
+   ${top.length?`<div class="evban" style="--dl:${(.3+P.length*.28).toFixed(2)}s">✨ ¡Cien puntos para ${top.map(x=>P[x]).join(' y ')}!</div>`:''}</div>${board(prev)}`
+   +ctl(`<button data-evgo="next">Siguiente ›</button>`,`<button data-evgo="auto" aria-pressed="${evSt.auto}">${evSt.auto?'Pausa':'Automático ▶'}</button><button data-evgo="end">Saltar al final</button>`)}
+ return head('Eurovisión','La gala de fin de temporada.')+body+(i>=0&&i<n&&false?'':'')},
 // Pestaña EVOLUCIÓN: gráfica y tabla de cómo cambian los puestos y los puntos jornada a jornada.
 evolucion(){const d=evoData(),n=d.done.length;
  if(!n)return head('Evolución','Aún no hay resultados.')+'<div class="card">Cuando el admin ponga el primer resultado verás aquí cómo cambia la clasificación jornada a jornada.</div>';
@@ -1373,7 +1434,7 @@ apuestas(){const X=econ(),me_=me;
 
  return h},
 // Pestaña ADMIN (solo Pautist): poner resultados y editar la porra de cualquiera.
-admin(){return head('Admin',mode=='cards'?'Cambia la rareza o las etiquetas de cualquier carta.':mode=='pred'?'Añade o cambia la porra de cualquiera. Queda marcada a la vista del grupo.':'Pon los resultados. Los puntos se recalculan solos.')+`<div class="seg" style="grid-template-columns:repeat(3,1fr)"><button data-m="pred" aria-pressed="${mode=='pred'}">Porras</button><button data-m="res" aria-pressed="${mode=='res'}">Resultados</button><button data-m="cards" aria-pressed="${mode=='cards'}">Cartas</button></div>`+(mode=='cards'?ceHTML()+`<button id="crsync">${crSyncMsg||'Sincronizar cartas'}</button>`:(mode=='pred'?`<select id="who" aria-label="Jugador">${P.map((p,x)=>`<option value="${x}" ${x==who?'selected':''}>Porra de ${p}</option>`).join('')}</select>`:'')+rounds()+J[jor].map((_,i)=>matchCard(jor,i,mode,who)).join('')+`<button id="crsync">${crSyncMsg||'Sincronizar cartas'}</button><button id="reset">${resetArm?'Toca otra vez: sustituye las porras y resultados de TODOS por los del Excel':'Restaurar datos del Excel'}</button><button id="wipe">${wipeArm?'Toca otra vez para borrar todas las porras':'Vaciar todas las porras'}</button><p class="sub">Resultados y porras de las jornadas 1 a 16 vienen del Excel. Una porra 0-0 es la que el Excel daba por defecto a quien no la puso.</p>`)}};
+admin(){return head('Admin',mode=='cards'?'Cambia la rareza o las etiquetas de cualquier carta.':mode=='pred'?'Añade o cambia la porra de cualquiera. Queda marcada a la vista del grupo.':'Pon los resultados. Los puntos se recalculan solos.')+`<div class="seg" style="grid-template-columns:repeat(3,1fr)"><button data-m="pred" aria-pressed="${mode=='pred'}">Porras</button><button data-m="res" aria-pressed="${mode=='res'}">Resultados</button><button data-m="cards" aria-pressed="${mode=='cards'}">Cartas</button></div><button class="evopen" data-evopen="1">🎤 Gala de Eurovisión</button>`+(mode=='cards'?ceHTML()+`<button id="crsync">${crSyncMsg||'Sincronizar cartas'}</button>`:(mode=='pred'?`<select id="who" aria-label="Jugador">${P.map((p,x)=>`<option value="${x}" ${x==who?'selected':''}>Porra de ${p}</option>`).join('')}</select>`:'')+rounds()+J[jor].map((_,i)=>matchCard(jor,i,mode,who)).join('')+`<button id="crsync">${crSyncMsg||'Sincronizar cartas'}</button><button id="reset">${resetArm?'Toca otra vez: sustituye las porras y resultados de TODOS por los del Excel':'Restaurar datos del Excel'}</button><button id="wipe">${wipeArm?'Toca otra vez para borrar todas las porras':'Vaciar todas las porras'}</button><p class="sub">Resultados y porras de las jornadas 1 a 16 vienen del Excel. Una porra 0-0 es la que el Excel daba por defecto a quien no la puso.</p>`)}};
 // render: pinta la pestaña activa y la barra de pestañas de abajo. Se llama cada vez que algo cambia.
 // ICONOS de la barra de pestañas (trazos simples; el nombre va en aria-label para lectores de pantalla).
 const NAVIC={jornada:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',tabla:'<path d="M3 20V11h5.5v9M8.5 20V4h7v16M15.5 20v-6H21v6"/>',porra:'<circle cx="12" cy="12" r="9"/><path d="m12 8 3.4 2.5-1.3 4H9.9l-1.3-4z"/><path d="M12 3v5M20.5 9.5l-5.1 1M17.4 19.6l-3.3-5.1M6.6 19.6l3.3-5.1M3.5 9.5l5.1 1"/>',apuestas:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/>',cromos:'<rect x="8" y="3" width="12" height="16" rx="2"/><path d="M5 7v12a2 2 0 0 0 2 2h10"/>'};
@@ -1382,6 +1443,8 @@ function render(){try{localStorage.setItem(TAB_KEY,tab);localStorage.setItem(TSU
 // Los dos huecos del HTML que rellenamos.
 const app=document.getElementById('app'),nav=document.getElementById('nav');
 // CLICS. Un único oyente para todos los botones: según el botón (su id o sus data-…) hace una cosa u otra. Al final guarda y repinta.
+function crInfoClose(){document.querySelectorAll('.pkinfo').forEach(i=>{i.hidden=true;i.closest('.pkt').classList.remove('op')})}
+document.addEventListener('click',e=>{if(!e.target.closest('.pkinfo,.pki'))crInfoClose()},true);
 document.addEventListener('click',e=>{const b=e.target.closest('button,[data-crflip]');if(!b)return;const d=b.dataset;
  // Exportar: WhatsApp abre wa.me con el texto ya escrito; Copiar lo deja en el portapapeles.
  if(b.id==='ex-wa'){window.open('https://wa.me/?text='+encodeURIComponent(exportFor(b.dataset.ex)),'_blank');return}
@@ -1399,6 +1462,8 @@ if(d.t){lastPack=null;lgSnap=null;
   tab=d.t;render();scrollTo(0,0);return
 }
 
+if(d.evopen){tab='tabla';tsub='euro';evClear();render();scrollTo(0,0);return}
+if(d.evgo){evAct(d.evgo);return}
 if(d.tsub){tsub=d.tsub;render();scrollTo(0,0);return}
  // CROMOS: data-crsub (subpestaña), data-crpack (abrir sobre), data-crt (filtro tengo/faltan), data-cropen / data-crclose (ver un cromo), data-crmore (ver más), data-crsell y data-crsellall (vender).
  if(d.crlastx){lastPack=null;render();return}
@@ -1419,6 +1484,7 @@ if(b.dataset.bell){pushOpen=true;pushMsg='';render();return}
  if(b.dataset.pushon){pushOn();return}
  if(b.dataset.pushoff){pushOff();return}
  if(b.dataset.pushtest){pushTest();return}
+ if(d.crinfo){const t=b.closest('.pkt'),i=t.querySelector('.pkinfo'),w=i.hidden;crInfoClose();i.hidden=!w;t.classList.toggle('op',w);return}
  if(d.crdaily){crOpenDaily();persist();render();if(lastPack&&!crMsg)scrollTo(0,0);return}
  if(d.crpack){crOpenPack(d.crpack);persist();render();if(lastPack&&!crMsg)scrollTo(0,0);return}
  if(d.crt){crQ.t=d.crt;crMore=60;render();return}
