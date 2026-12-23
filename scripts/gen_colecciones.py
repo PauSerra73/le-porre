@@ -47,7 +47,7 @@ ESPECIALES = [
     ("esp-bdo-ronaldo", "Ronaldo Nazário", "RMA", "DEL", "9", "esp", "Balón de Oro", "oro"),
     ("ido-sadiq", "O'Rei Sadiq", "VAL", "DEL", "", "esp", "Especial", "rosa"),
     ("esp-vinicius", "Vinícius Jr", "RMA", "DEL", "7", "esp", "Balón de Playa", "rosa"),
-    ("esp-arbeloa-cono", "Arbeloa Cono", "RMA", "DEF", "", "esp", "Especial", "rosa"),
+    ("esp-arbeloa-cono", "Arbeloa Cono", "RMA", "DEF", "17", "esp", "Especial", "rosa"),
 ]
 for id_, n, c, pos, dor, k, m, th in ESPECIALES:
     e = {"id": id_, "n": n, "eq": T[c], "c": c.lower(), "pos": pos, "r": "Ídolo", "t": [], "k": k, "m": m, "th": th}

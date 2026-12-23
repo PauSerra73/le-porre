@@ -42,7 +42,12 @@
     {id:'ganadas',g:'apuestas',n:'Buen ojo',d:'Apuestas ganadas',m:'ganadas',t:[1,8,25]},
     {id:'exacta',g:'apuestas',n:'Marcador clavado',d:'Apuestas ganadas al marcador exacto',m:'exactas',t:[1,3]},
     {id:'cuota',g:'apuestas',n:'Sorpresa',d:'Apuestas ganadas con cuota de 4,00 o más',m:'cuotaAlta',t:[1,3]},
-    {id:'tiburon',g:'apuestas',n:'Tiburón',d:'Beneficio total en apuestas (monedas)',m:'beneficio',t:[300,1500,6000]}
+    {id:'tiburon',g:'apuestas',n:'Tiburón',d:'Beneficio total en apuestas (monedas)',m:'beneficio',t:[300,1500,6000]},
+    {id:'s-kirk',g:'secretos',sec:1,n:'Kirkified',d:'Has conseguido la carta de Charlie Kirk',m:'s-kirk',card:'esp-charlie-kirk',t:[1]},
+    {id:'s-xavi',g:'secretos',sec:1,n:'Maybe its my person',d:'Has conseguido a Xavi mirando a cámara',m:'s-xavi',card:'esp-xavi-camara',t:[1]},
+    {id:'s-vini',g:'secretos',sec:1,n:'Eu farei x20',d:'Has conseguido a Vinícius con el balón de playa',m:'s-vini',card:'esp-vinicius',t:[1]},
+    {id:'s-ranks',g:'secretos',sec:1,n:'Noelia quiere chatear contigo',d:'Has conseguido la carta de Ranks',m:'s-ranks',card:'esp-ranks',t:[1]},
+    {id:'s-cono',g:'secretos',sec:1,n:'Carta I-cono',d:'Has conseguido la carta de Arbeloa',m:'s-cono',card:'esp-arbeloa-cono',t:[1]}
   ].concat(CLUBES.map(function(c){return{id:'club-'+c[0],g:'clubes',n:c[1],d:'Escudo, estadio, entrenador y capitán del '+c[2],m:'club-'+c[0],t:[4]}}));
   var NIV=['','Bronce','Plata','Oro'];
   function nivelDe(def,v){var n=0;def.t.forEach(function(u){if(v>=u)n++});
@@ -76,6 +81,7 @@
       // apuestas
       (ctx.bets||[]).forEach(function(b){if(b.x!==x||b.st==='pend')return;m.apuestas++;m.beneficio+=b.pay-b.stake;
         if(b.st==='win'){m.ganadas++;if(b.t==='e')m.exactas++;if(b.t==='r'&&b.q>=4)m.cuotaAlta++}});
+      LISTA.forEach(function(d){if(d.card)m[d.m]=inv[d.card]>0?1:0});
       CLUBES.forEach(function(c){var inv2=inv;m['club-'+c[0]]=(piezas[c[0]]||[]).filter(function(id){return inv2[id]>0}).length});
       var lg=LISTA.map(function(d){var v=m[d.m],n=nivelDe(d,v);return{id:d.id,nivel:n,valor:v,sig:n<d.t.length?d.t[n]:null}});
       out.push({m:m,l:lg})}

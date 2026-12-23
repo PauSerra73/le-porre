@@ -19,4 +19,7 @@ t(R[0].m['club-bar']==4&&R[0].l.find(o=>o.id=='club-bar').nivel==1,'Culer comple
  const R2=L.calcular({nP:1,partidos:[],jornadas:[],bets:[],C:{inv:[{m1:1,m2:2,l1:1,o1:1,e1:1,v1:1}],sobres:[0],ventas:[0],ofertas:{}},pool:pool2,cro:{}});
  const q=R2[0].m;t(q.mitos==2&&q.leyendas==1&&q.bdo==1&&q.especiales==3,'mitos/leyendas/bdo '+JSON.stringify([q.mitos,q.leyendas,q.bdo,q.especiales]));
  const g=Object.fromEntries(R2[0].l.map(o=>[o.id,o]));t(g.mito.nivel==1&&g.leyenda.nivel==1&&g.bdo.nivel==1,'niveles mito/leyenda/bdo')}
+{const R3=L.calcular({nP:1,partidos:[],jornadas:[],bets:[],C:{inv:[{'esp-ranks':1,'esp-arbeloa-cono':2}],sobres:[0],ventas:[0],ofertas:{}},pool:[],cro:{}}),g3=Object.fromEntries(R3[0].l.map(o=>[o.id,o]));
+ t(g3['s-ranks'].nivel==1&&g3['s-cono'].nivel==1&&g3['s-kirk'].nivel==0&&g3['s-xavi'].nivel==0&&g3['s-vini'].nivel==0,'logros secretos por carta');
+ t(L.LISTA.filter(d=>d.sec).length==5&&L.LISTA.filter(d=>d.sec).every(d=>d.card),'5 secretos con carta')}
 console.log('ok',ok,'bad',bad);
