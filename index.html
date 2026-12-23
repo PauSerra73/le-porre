@@ -2,7 +2,7 @@
 <title>Le Porré</title>
 <meta name="claude:search" content="Prototipo móvil de porras de fútbol en grupo para LaLiga. Se ponen marcadores, se ve la jornada con MVP y LVP, la clasificación y una pantalla de admin. Quiniela entre amigos.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="cromo.css?v=20261223x2">
+<link rel="stylesheet" href="cromo.css?v=20261223x3">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap">
 <style>
 /* ESTILOS (el aspecto): colores, tamaños y cajas. Nada de aquí cambia lo que hace la app, solo cómo se ve. */
@@ -240,9 +240,9 @@ nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20
 <div id="app"></div>
 <!-- Barra de pestañas de abajo (también la rellena el JavaScript). -->
 <nav id="nav"></nav>
-<script src="cromos-engine.js?v=20261223x2"></script>
-<script src="cromo.js?v=20261223x2"></script>
-<script src="logros.js?v=20261223x2"></script>
+<script src="cromos-engine.js?v=20261223x3"></script>
+<script src="cromo.js?v=20261223x3"></script>
+<script src="logros.js?v=20261223x3"></script>
 <script>
 // PANTALLA DE ERROR. Está en su propio bloque a propósito: si la app tuviera un fallo, este bloque seguiría funcionando y enseñaría el error en vez de dejar la página en blanco.
 (function(){
@@ -1333,7 +1333,8 @@ function xiTier(c,want){const pe=c.pe,ps=c.ps||[];if(pe===want)return[0,0];if(ps
   if(pe&&XI_AF[want].includes(pe))return[2,XI_AF[want].indexOf(pe)];
   const g=pe?XI_G[pe]:c.pos;return(!g||g===XI_G[want])?[3,0]:[4,0]}
 let xiSel=-1,xiAll=false;
-const xiGet=x=>{const v=S.cro['xi.'+x],f=v&&XI_F[v[0]]?v[0]:'433',ids=Array.isArray(v&&v[1])?v[1].slice(0,11):[];while(ids.length<11)ids.push('');return{f,ids}};
+const xiOk=id=>{const c=CRB[id];return !!c&&!c.h&&c.th!=='fun'&&!/^fun-/.test(id)};
+const xiGet=x=>{const v=S.cro['xi.'+x],f=v&&XI_F[v[0]]?v[0]:'433',ids=Array.isArray(v&&v[1])?v[1].slice(0,11).map(id=>xiOk(id)?id:''):[];while(ids.length<11)ids.push('');return{f,ids}};
 const xiPos=(f)=>XI_F[f].r.flat();
 function xiSave(x,f,ids){const key='xi.'+x,v=[f,ids,Date.now()];S.cro[key]=v;touch('set','cro',key,v);persist()}
 function crXI(){
@@ -1347,7 +1348,7 @@ function crXI(){
   const n=ids.filter(Boolean).length;h+=`<p class="sub">${n} / 11 jugadores${mine?'. Toca un hueco para elegir a quién poner.':'.'}</p>`;
   if(mine&&xiSel>=0){const want=pos[xiSel],used=new Set(ids.filter((_,i)=>i!==xiSel));
     const rk=c=>c.k=='jug'||!c.k?RCOL.indexOf(c.r):5+(9-crRangoEsp(c));
-    const L=CR.filter(c=>inv[c.id]>0&&!['esc','est','ent'].includes(c.k)&&!used.has(c.id)).map(c=>({c,t:xiTier(c,want)})).filter(o=>xiAll||o.t[0]<4)
+    const L=CR.filter(c=>inv[c.id]>0&&!['esc','est','ent'].includes(c.k)&&!c.h&&c.th!=='fun'&&!/^fun-/.test(c.id)&&!used.has(c.id)).map(c=>({c,t:xiTier(c,want)})).filter(o=>xiAll||o.t[0]<4)
       .sort((a,b)=>a.t[0]-b.t[0]||a.t[1]-b.t[1]||rk(b.c)-rk(a.c)||a.c.n.localeCompare(b.c.n));
     const hd=['Posición exacta: '+want,'También pueden jugar de '+want.toLowerCase(),'Posiciones parecidas','Resto de '+XI_GN[XI_G[want]].toLowerCase(),'Otras posiciones'];let last=-1;
     h+=`<div class="card xipick"><div class="meta"><span>Elige para el hueco de ${want.toLowerCase()}</span><button class="link" data-xiall="1">${xiAll?'Ocultar otras posiciones':'Ver todas'}</button></div>`
