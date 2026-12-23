@@ -60,10 +60,8 @@
 .r-rosa{--bg:linear-gradient(160deg,#ff6fb0,#b02266 55%,#3d0b25);--bd:#ffb3d6;--glow:rgba(255,179,214,.5);--acc:#ffe0ee;--tx:#fff}
 .r-plata{--bg:linear-gradient(160deg,#bcc4ce,#7a848f 24%,#262b31 56%,#000);--bd:#e9c35b;--glow:rgba(255,255,255,.3);--acc:#f0cf7a;--tx:#fff;--barc:rgba(0,0,0,.92)}
 .r-plata .nom{color:#f2d27e;text-shadow:0 .5cqw 1.2cqw rgba(0,0,0,.6)}
-.r-mito{--bg:conic-gradient(from 210deg at 50% 45%,#0fd6b8,#2f6bff,#9b3bff,#ff3fa4,#ffb03b,#0fd6b8);--bd:#fff;--glow:rgba(255,255,255,.75);--acc:#fff;--tx:#fff;--barc:rgba(8,4,28,.94);--tagbg:#0b0627;--tagtx:#fff}
-.r-mito .nom{color:#fff;text-shadow:0 0 2cqw rgba(255,255,255,.55),0 .5cqw 1.2cqw rgba(0,0,0,.8)}
-.r-mito .ci::after{background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.7) 47%,rgba(255,255,255,.15) 53%,transparent 65%);background-size:260% 100%;background-position:130% 0;animation:diam 3.6s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){.r-mito .ci::after{animation:none}}
+.r-mito{--bg:linear-gradient(160deg,#23895a,#0c4a31 42%,#04180f 80%,#010805);--bd:#8fdcb4;--glow:rgba(110,225,165,.45);--acc:#c4f5dc;--tx:#fff;--barc:rgba(2,14,9,.94);--tagbg:#04180f;--tagtx:#c4f5dc}
+.r-mito .nom{color:#e4fbef;text-shadow:0 .5cqw 1.2cqw rgba(0,0,0,.75)}
 .r-mvp{--barc:rgba(26,3,9,.92)}.r-oro{--barc:rgba(0,0,0,.92)}.r-rosa{--barc:rgba(74,13,44,.92)}
 .cromo.fb .bar{left:2.6cqw;right:2.6cqw;bottom:2.6cqw;height:19%;border-radius:0 0 5cqw 5cqw;background:linear-gradient(to top,var(--barc),transparent)}
 .k-mvp .sub,.k-esp .sub,.k-ido .sub{font-size:5.8cqw;white-space:nowrap;letter-spacing:0;max-width:100%}
