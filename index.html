@@ -881,7 +881,7 @@ const rounds=()=>`<div class="round"><button data-j="-1" aria-label="Jornada ant
 // head: la cabecera de cada pantalla (título, subtítulo, botón Entrar/tu nombre, Admin y estado de sincronización).
 // tsegs: las tres subpestañas de Tabla (Clasificación · Miembros · Evolución).
 const tsegs=()=>`<div class="seg3">${[['clas','Clasificación'],['miembros','Miembros'],['evolucion','Evolución']].map(([k,l])=>`<button data-tsub="${k}" aria-pressed="${tsub==k}">${l}</button>`).join('')}</div>`;
-const head=(t,s)=>`<header class="top"><h1>${t}</h1><div style="display:flex;gap:6px;flex:none">${me===null?'':`<button class="adm coinbtn" data-t="apuestas" aria-label="Tus monedas">${coinIcon}${num(econ().E[me].saldo)}</button>`}${me===null?'<button class="adm" id="switch-me">Entrar</button>':`<button class="adm" data-menu="1" aria-haspopup="dialog" aria-label="Menú de ${P[me]}">${P[me]} <span aria-hidden="true" style="font-size:10px">▾</span>${LGS&&LGS.nw.length?'<i class="lgdot" aria-hidden="true"></i>':''}</button>`}${me===ADMIN_IDX?`<button class="adm" data-t="admin" aria-label="Admin" title="Admin" ${tab=='admin'?'aria-current="page"':''}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg></button>`:''}</div></header>${syncHtml()}${tab=='tabla'&&tsub!='logros'?tsegs():tab=='tabla'?'<button class="adm" data-tsub="clas" style="margin:0 0 8px">‹ Clasificación</button>':''}`;
+const head=(t,s)=>`<header class="top"><h1>${t}</h1><div style="display:flex;gap:6px;flex:none">${me===null?'':`<button class="adm coinbtn" data-t="apuestas" aria-label="Tus monedas">${coinIcon}${num(econ().E[me].saldo)}</button>`}${me===null?'<button class="adm" id="switch-me">Entrar</button>':`<button class="adm" data-menu="1" aria-haspopup="dialog" aria-label="Menú de ${P[me]}">${P[me]} <span aria-hidden="true" style="font-size:10px">▾</span>${LGS&&LGS.nw.length?'<i class="lgdot" aria-hidden="true"></i>':''}</button>`}</div></header>${syncHtml()}${tab=='tabla'&&tsub!='logros'?tsegs():tab=='tabla'?'<button class="adm" data-tsub="clas" style="margin:0 0 8px">‹ Clasificación</button>':''}`;
 // tbl: construye una tabla de LaLiga (3 puntos por victoria, 1 por empate) a partir de unos marcadores. Desempata por diferencia de goles y goles a favor.
 function tbl(pick){const R={};TT.forEach(c=>R[c]={c,pj:0,gf:0,gc:0,pts:0});let n=0;
  J.forEach((ms,j)=>ms.forEach((m,i)=>{const r=pick(j+'.'+i);if(!r)return;n++;
@@ -1243,7 +1243,7 @@ function menuModal(){
   const it=(k,ic,t,d)=>`<button class="mitem" data-menugo="${k}"><span class="mic" aria-hidden="true">${ic}</span><span><b>${t}</b><small>${d}</small></span><i aria-hidden="true">›</i></button>`;
   return `<div class="cmodal" role="dialog" aria-label="Menú de ${P[me]}"><button class="cbk" data-menuclose="1" aria-label="Cerrar"></button>
    <div class="card apanel"><h3>${P[me]}</h3>
-   ${PUSH_OK?it('avisos','🔔','Avisos',on?'Activados en este móvil':'Desactivados'):''}${it('logros','🏆','Logros',(LGS&&LGS.nw.length?`<span class="ndot2">${LGS.nw.length} nuevo${LGS.nw.length>1?'s':''}</span> · `:'')+(lg?lg+' desbloqueados':'Tus insignias'))}${it('cambiar','👤','Cambiar de jugador','Entrar con otro nombre')}
+   ${PUSH_OK?it('avisos','🔔','Avisos',on?'Activados en este móvil':'Desactivados'):''}${it('logros','🏆','Logros',(LGS&&LGS.nw.length?`<span class="ndot2">${LGS.nw.length} nuevo${LGS.nw.length>1?'s':''}</span> · `:'')+(lg?lg+' desbloqueados':'Tus insignias'))}${me===ADMIN_IDX?it('admin','🛡️','Admin','Porras, resultados y cartas'):''}${it('cambiar','👤','Cambiar de jugador','Entrar con otro nombre')}
    <div class="act"><button data-menuclose="1">Cerrar</button></div></div></div>`}
 // LOGROS: se calculan siempre a partir de lo que ya hay (porras, apuestas y cromos); ver logros.js.
 // AVISO DE LOGROS NUEVOS (por móvil y jugador): 'pop' = niveles ya anunciados en cartel; 'seen' = niveles ya vistos en la pantalla de Logros (punto rojo y etiqueta NUEVO).
@@ -1411,6 +1411,7 @@ if(d.lgok||d.lgver){if(LGS)lgPut('pop',LGS.lv);if(d.lgver){tab='tabla';tsub='log
 if(b.dataset.menuclose){menuOpen=false;render();return}
 if(b.dataset.menugo){const g=b.dataset.menugo;menuOpen=false;
   if(g==='avisos'){pushOpen=true;pushMsg='';render()}
+  else if(g==='admin'){tab='admin';render();scrollTo(0,0)}
   else if(g==='logros'){tab='tabla';tsub='logros';lgWho=null;lgSnap=null;lastPack=null;render();scrollTo(0,0)}
   else{render();askPin()}
   return}
