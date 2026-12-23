@@ -1,0 +1,271 @@
+{
+"nota": "Posiciones dadas por el usuario (primera = principal, resto = secundarias). Mandan sobre Transfermarkt.",
+"datos": {
+"bar-joao-cancelo": [
+"Lateral izquierdo",
+"Lateral derecho",
+"Extremo izquierdo"
+],
+"bar-alejandro-balde": [
+"Lateral izquierdo"
+],
+"bar-brian-farinas": [
+"Lateral derecho",
+"Pivote"
+],
+"bar-pau-cubarsi": [
+"Defensa central"
+],
+"bar-gavi": [
+"Mediocentro",
+"Mediapunta",
+"Pivote"
+],
+"bar-fermin-lopez": [
+"Mediapunta",
+"Extremo derecho"
+],
+"bar-pedri": [
+"Mediocentro",
+"Pivote"
+],
+"bar-gabriel-jesus": [
+"Delantero centro"
+],
+"bar-lamine-yamal": [
+"Extremo derecho"
+],
+"bar-raphinha": [
+"Delantero centro",
+"Extremo izquierdo"
+],
+"bar-xavi-espart": [
+"Lateral derecho",
+"Lateral izquierdo",
+"Mediocentro"
+],
+"bar-karim-adeyemi": [
+"Extremo derecho",
+"Extremo izquierdo"
+],
+"bar-andreas-christensen": [
+"Defensa central",
+"Pivote"
+],
+"bar-rodri": [
+"Pivote",
+"Defensa central"
+],
+"bar-anthony-gordon": [
+"Extremo izquierdo",
+"Delantero centro"
+],
+"bar-gerard-martin": [
+"Defensa central",
+"Lateral izquierdo"
+],
+"bar-roony-bardghji": [
+"Extremo derecho"
+],
+"bar-dani-olmo": [
+"Mediapunta",
+"Mediocentro"
+],
+"bar-frenkie-de-jong": [
+"Pivote",
+"Mediocentro"
+],
+"bar-marc-bernal": [
+"Pivote"
+],
+"bar-jules-kounde": [
+"Lateral derecho",
+"Defensa central"
+],
+"bar-eric-garcia": [
+"Defensa central",
+"Lateral derecho",
+"Pivote"
+],
+"rma-raul-asencio": [
+"Defensa central",
+"Lateral derecho"
+],
+"rma-eder-militao": [
+"Defensa central"
+],
+"rma-dean-huijsen": [
+"Defensa central"
+],
+"rma-jude-bellingham": [
+"Mediapunta",
+"Delantero centro",
+"Mediocentro"
+],
+"rma-eduardo-camavinga": [
+"Mediocentro",
+"Lateral izquierdo"
+],
+"rma-vinicius-junior": [
+"Extremo izquierdo",
+"Delantero centro"
+],
+"rma-federico-valverde": [
+"Mediocentro",
+"Lateral derecho"
+],
+"rma-endrick": [
+"Delantero centro",
+"Extremo derecho"
+],
+"rma-kylian-mbappe": [
+"Delantero centro",
+"Extremo izquierdo"
+],
+"rma-rodrygo": [
+"Extremo izquierdo",
+"Extremo derecho"
+],
+"rma-trent-alexander-arnold": [
+"Lateral derecho",
+"Extremo derecho",
+"Mediocentro"
+],
+"rma-aurelien-tchouameni": [
+"Pivote",
+"Defensa central"
+],
+"rma-arda-guler": [
+"Mediapunta",
+"Extremo derecho"
+],
+"rma-ibrahima-konate": [
+"Defensa central"
+],
+"rma-marc-cucurella": [
+"Lateral izquierdo",
+"Lateral derecho"
+],
+"rma-alvaro-carreras": [
+"Lateral izquierdo"
+],
+"rma-carlos-espi": [
+"Delantero centro"
+],
+"rma-bernardo-silva": [
+"Mediocentro",
+"Mediapunta",
+"Extremo derecho"
+],
+"rma-brahim-diaz": [
+"Extremo derecho",
+"Mediapunta"
+],
+"rma-antonio-rudiger": [
+"Defensa central"
+],
+"rma-ferland-mendy": [
+"Lateral izquierdo"
+],
+"rma-denzel-dumfries": [
+"Lateral derecho",
+"Extremo derecho"
+],
+"rma-yan-diomande": [
+"Extremo izquierdo",
+"Extremo derecho"
+],
+"rma-thiago-pitarch": [
+"Mediocentro",
+"Pivote"
+],
+"atm-marc-pubill": [
+"Defensa central",
+"Lateral derecho"
+],
+"atm-david-hancko": [
+"Defensa central",
+"Lateral izquierdo"
+],
+"atm-cristian-romero": [
+"Defensa central"
+],
+"atm-robin-le-normand": [
+"Defensa central"
+],
+"atm-jorge-dominguez": [
+"Defensa central",
+"Lateral derecho"
+],
+"atm-alejandro-grimaldo": [
+"Lateral izquierdo",
+"Extremo izquierdo"
+],
+"atm-dani-martinez": [
+"Lateral izquierdo",
+"Defensa central"
+],
+"atm-marcos-llorente": [
+"Lateral derecho",
+"Mediocentro"
+],
+"atm-morten-hjulmand": [
+"Pivote",
+"Mediocentro"
+],
+"atm-pablo-barrios": [
+"Mediocentro",
+"Mediapunta",
+"Pivote"
+],
+"atm-rodrigo-mendoza": [
+"Mediocentro",
+"Mediapunta"
+],
+"atm-johnny-cardoso": [
+"Pivote",
+"Mediocentro"
+],
+"atm-obed-vargas": [
+"Mediocentro",
+"Pivote"
+],
+"atm-koke": [
+"Mediocentro",
+"Pivote"
+],
+"atm-kang-in-lee": [
+"Mediapunta",
+"Extremo izquierdo",
+"Extremo derecho"
+],
+"atm-alex-baena": [
+"Extremo izquierdo",
+"Mediapunta"
+],
+"atm-ademola-lookman": [
+"Extremo izquierdo",
+"Extremo derecho",
+"Mediapunta"
+],
+"atm-arnau-ortiz": [
+"Extremo izquierdo",
+"Extremo derecho"
+],
+"atm-giuliano-simeone": [
+"Extremo derecho"
+],
+"atm-julian-alvarez": [
+"Delantero centro",
+"Mediapunta"
+],
+"atm-jonathan-david": [
+"Delantero centro",
+"Extremo izquierdo",
+"Extremo derecho"
+],
+"atm-alexander-srloth": [
+"Delantero centro"
+]
+}
+}

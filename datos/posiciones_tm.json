@@ -1,0 +1,1244 @@
+{
+"datos": {
+"rma-antonio-rudiger": [],
+"bar-joao-cancelo": [
+"Lateral izquierdo"
+],
+"bar-andreas-christensen": [
+"Pivote"
+],
+"rma-bernardo-silva": [
+"Mediocentro",
+"Extremo derecho"
+],
+"rma-marc-cucurella": [
+"Interior"
+],
+"rma-ferland-mendy": [],
+"bar-dani-olmo": [
+"Extremo izquierdo",
+"Mediocentro"
+],
+"rma-trent-alexander-arnold": [],
+"rma-brahim-diaz": [
+"Mediapunta",
+"Extremo izquierdo"
+],
+"rma-denzel-dumfries": [
+"Interior"
+],
+"bar-frenkie-de-jong": [
+"Pivote",
+"Defensa central"
+],
+"rma-kylian-mbappe": [
+"Extremo izquierdo",
+"Extremo derecho"
+],
+"rma-ibrahima-konate": [],
+"bar-rodri": [
+"Mediocentro"
+],
+"rma-federico-valverde": [
+"Interior",
+"Lateral derecho"
+],
+"rma-vinicius-junior": [
+"Delantero centro"
+],
+"rma-eder-militao": [
+"Lateral derecho"
+],
+"bar-jules-kounde": [
+"Defensa central"
+],
+"rma-rodrygo": [
+"Extremo izquierdo",
+"Delantero centro"
+],
+"rma-aurelien-tchouameni": [
+"Mediocentro",
+"Defensa central"
+],
+"bar-eric-garcia": [
+"Lateral derecho",
+"Pivote"
+],
+"rma-jude-bellingham": [
+"Mediocentro",
+"Interior"
+],
+"bar-alejandro-balde": [
+"Extremo izquierdo"
+],
+"bar-fermin-lopez": [
+"Mediocentro",
+"Extremo izquierdo"
+],
+"rma-eduardo-camavinga": [
+"Pivote",
+"Lateral izquierdo"
+],
+"bar-gavi": [
+"Mediapunta",
+"Extremo izquierdo"
+],
+"bar-pedri": [
+"Mediapunta"
+],
+"bar-gerard-martin": [
+"Lateral izquierdo"
+],
+"rma-alvaro-carreras": [],
+"rma-arda-guler": [
+"Extremo derecho",
+"Mediocentro"
+],
+"rma-dean-huijsen": [],
+"rma-raul-asencio": [
+"Lateral derecho"
+],
+"bar-brian-farinas": [
+"Pivote",
+"Lateral derecho"
+],
+"bar-pau-cubarsi": [],
+"rma-endrick": [
+"Mediapunta",
+"Extremo derecho"
+],
+"bar-xavi-espart": [
+"Lateral izquierdo",
+"Pivote"
+],
+"bar-marc-bernal": [
+"Mediocentro"
+],
+"rma-carlos-espi": [],
+"rma-thiago-pitarch": [],
+"rma-yan-diomande": [
+"Extremo izquierdo"
+],
+"ala-denis-suarez": [
+"Extremo izquierdo",
+"Mediocentro"
+],
+"ala-jonny-otto": [
+"Lateral izquierdo",
+"Defensa central"
+],
+"ala-mariano-diaz": [],
+"ala-carles-alena": [
+"Mediapunta",
+"Extremo izquierdo"
+],
+"ala-toni-martinez": [],
+"ala-lucas-boye": [
+"Extremo izquierdo",
+"Mediapunta"
+],
+"ala-carlos-protesoni": [
+"Mediocentro",
+"Defensa central"
+],
+"ala-ander-guevara": [
+"Pivote"
+],
+"ala-antonio-blanco": [
+"Mediocentro"
+],
+"ala-facundo-garces": [],
+"ala-nahuel-tenaglia": [
+"Defensa central"
+],
+"ala-ville-koski": [],
+"ala-miguel-rodriguez": [
+"Extremo izquierdo",
+"Mediapunta"
+],
+"ala-hugo-novoa": [
+"Extremo derecho"
+],
+"ala-abde-rebbach": [
+"Extremo derecho",
+"Mediapunta"
+],
+"ala-mikel-rodriguez": [
+"Mediapunta"
+],
+"ala-youssef-enriquez": [],
+"ala-pablo-ibanez": [],
+"ala-nicolas-valentini": [],
+"ala-aitor-manas": [],
+"ala-xanet-olaiz": [
+"Lateral izquierdo"
+],
+"ala-selu-diallo": [],
+"ala-angel-perez": [
+"Lateral derecho"
+],
+"rac-sergio-canales": [
+"Extremo derecho",
+"Mediocentro"
+],
+"rac-aaron-martin": [
+"Interior"
+],
+"rac-asier-villalibre": [],
+"rac-inigo-vicente": [
+"Mediapunta",
+"Extremo derecho"
+],
+"rac-ivan-martin": [
+"Mediapunta",
+"Extremo derecho"
+],
+"rac-andre-almeida": [
+"Mediocentro"
+],
+"rac-manu-hernando": [],
+"rac-juan-carlos-arana": [],
+"rac-giorgi-guliashvili": [
+"Delantero centro",
+"Extremo derecho"
+],
+"rac-inigo-sainz-maza": [
+"Pivote"
+],
+"rac-andres-martin": [
+"Delantero centro",
+"Extremo izquierdo"
+],
+"rac-pablo-ramon": [
+"Lateral derecho"
+],
+"rac-alvaro-mantilla": [
+"Defensa central"
+],
+"rac-facundo-gonzalez": [],
+"rac-matteo-prati": [
+"Mediocentro"
+],
+"rac-jeanuel-belocian": [
+"Lateral izquierdo"
+],
+"rac-maguette-gueye": [
+"Mediocentro"
+],
+"rac-pablo-garcia": [
+"Extremo izquierdo",
+"Mediapunta"
+],
+"rac-pedro-felipe": [],
+"rac-yassir-zabiri": [
+"Extremo derecho",
+"Extremo izquierdo"
+],
+"rac-iker-luque": [
+"Extremo izquierdo"
+],
+"rac-jorge-salinas": [
+"Defensa central"
+],
+"elc-pedro-bigas": [
+"Lateral izquierdo"
+],
+"elc-thomas-lemar": [
+"Extremo izquierdo",
+"Extremo derecho"
+],
+"elc-josan": [
+"Lateral derecho"
+],
+"elc-ezequiel-ponce": [
+"Extremo izquierdo",
+"Extremo derecho"
+],
+"elc-tete-morente": [
+"Extremo derecho",
+"Mediapunta"
+],
+"elc-grady-diangana": [
+"Extremo izquierdo",
+"Mediapunta"
+],
+"elc-gonzalo-villar": [],
+"elc-bambo-diaby": [
+"Lateral derecho",
+"Pivote"
+],
+"elc-victor-chust": [],
+"elc-marc-aguado": [
+"Mediocentro"
+],
+"elc-german-valera": [
+"Lateral izquierdo"
+],
+"elc-martim-neto": [
+"Mediapunta"
+],
+"elc-fer-nino": [],
+"elc-kevin-lomonaco": [],
+"elc-ruben-sanchez": [
+"Extremo derecho"
+],
+"elc-yago-santiago": [
+"Mediapunta",
+"Extremo derecho"
+],
+"elc-federico-redondo": [
+"Mediocentro",
+"Defensa central"
+],
+"elc-lucas-cepeda": [
+"Extremo derecho"
+],
+"elc-roy-revivo": [],
+"elc-buba-sangare": [
+"Interior"
+],
+"elc-facundo-buonanotte": [
+"Extremo derecho",
+"Interior"
+],
+"elc-abiel-osorio": [],
+"elc-matia-barzic": [],
+"elc-adam-boayar": [
+"Delantero centro",
+"Mediocentro"
+],
+"elc-ali-houary": [
+"Extremo izquierdo"
+],
+"elc-javi-morcillo": [
+"Defensa central"
+],
+"mga-einar-galilea": [
+"Pivote",
+"Mediocentro"
+],
+"mga-fernando-calero": [],
+"mga-eneko-jauregi": [],
+"mga-joaquin-munoz": [
+"Extremo derecho",
+"Mediapunta"
+],
+"mga-alex-pastor": [
+"Lateral derecho"
+],
+"mga-juan-berrocal": [],
+"mga-jens-cajuste": [
+"Mediocentro"
+],
+"mga-ramon-enriquez": [],
+"mga-pablo-martinez": [
+"Mediapunta"
+],
+"mga-juan-cruz": [
+"Extremo derecho",
+"Mediapunta"
+],
+"mga-carlos-dotor": [
+"Mediapunta"
+],
+"mga-julen-lobete": [
+"Extremo derecho",
+"Delantero centro"
+],
+"mga-diego-murillo": [
+"Lateral derecho",
+"Lateral izquierdo"
+],
+"mga-david-larrubia": [
+"Mediapunta",
+"Extremo izquierdo"
+],
+"mga-haitam-abaida": [
+"Extremo izquierdo",
+"Mediapunta"
+],
+"mga-carlos-puga": [
+"Extremo derecho"
+],
+"mga-chupe": [],
+"mga-jose-salinas": [
+"Extremo izquierdo"
+],
+"mga-angel-recio": [],
+"mga-adrian-nino": [
+"Extremo izquierdo",
+"Extremo derecho"
+],
+"mga-adam-aznou": [
+"Extremo izquierdo",
+"Lateral derecho"
+],
+"mga-dani-lorenzo": [
+"Mediocentro"
+],
+"mga-rafa-rodriguez": [
+"Mediocentro"
+],
+"mga-rafita-garrido": [
+"Extremo derecho",
+"Lateral izquierdo"
+],
+"mga-izan-merino": [
+"Pivote",
+"Defensa central"
+],
+"mga-aaron-ochoa": [
+"Extremo derecho",
+"Mediocentro"
+],
+"lev-aissa-mandi": [
+"Lateral derecho"
+],
+"lev-jeremy-toljan": [
+"Lateral izquierdo",
+"Interior"
+],
+"lev-oriol-rey": [
+"Mediocentro",
+"Defensa central"
+],
+"lev-adrian-dela": [
+"Lateral derecho"
+],
+"lev-roger-brugue": [
+"Extremo derecho",
+"Delantero centro"
+],
+"lev-victor-garcia": [
+"Lateral derecho"
+],
+"lev-manu-sanchez": [
+"Interior"
+],
+"lev-jon-ander-olasagasti": [
+"Pivote",
+"Defensa central"
+],
+"lev-ivan-romero": [
+"Extremo derecho",
+"Extremo izquierdo"
+],
+"lev-enzo-bardeli": [
+"Pivote",
+"Mediapunta"
+],
+"lev-petar-ratkov": [
+"Extremo izquierdo"
+],
+"lev-hugo-sotelo": [],
+"lev-dani-requena": [
+"Mediapunta",
+"Extremo derecho"
+],
+"lev-karl-etta-eyong": [],
+"lev-jorge-cabello": [
+"Lateral izquierdo"
+],
+"lev-axel-tape": [
+"Lateral derecho"
+],
+"lev-thiago-fernandez": [
+"Extremo derecho",
+"Mediapunta"
+],
+"lev-ifeanyi-ndukwe": [],
+"lev-paco-cortes": [
+"Extremo derecho",
+"Mediapunta"
+],
+"lev-yanis-musuayi": [],
+"lev-nacho-perez": [],
+"lev-marc-santos": [
+"Extremo izquierdo"
+],
+"esp-kike-garcia": [],
+"esp-leandro-cabrera": [
+"Lateral izquierdo"
+],
+"esp-pere-milla": [
+"Delantero centro",
+"Mediapunta"
+],
+"esp-andoni-gorosabel": [],
+"esp-unai-nunez": [],
+"esp-vanja-drkusic": [
+"Pivote",
+"Lateral derecho"
+],
+"esp-javi-puado": [
+"Delantero centro",
+"Extremo derecho"
+],
+"esp-pol-lozano": [],
+"esp-edu-exposito": [
+"Mediapunta",
+"Pivote"
+],
+"esp-quilindschy-hartman": [],
+"esp-urko-gonzalez-de-zarate": [
+"Defensa central",
+"Mediocentro"
+],
+"esp-jofre-carreras": [
+"Extremo izquierdo"
+],
+"esp-alex-calatrava": [
+"Extremo derecho",
+"Extremo izquierdo"
+],
+"esp-tyrhys-dolan": [
+"Extremo izquierdo",
+"Delantero centro"
+],
+"esp-clemens-riedel": [
+"Pivote"
+],
+"esp-bryan-zaragoza": [
+"Extremo derecho",
+"Mediapunta"
+],
+"esp-roberto-fernandez": [
+"Extremo izquierdo",
+"Extremo derecho"
+],
+"esp-omar-el-hilali": [
+"Lateral izquierdo",
+"Defensa central"
+],
+"esp-javi-hernandez": [],
+"esp-marcos-fernandez": [
+"Extremo derecho"
+],
+"esp-gabriel-moscardo": [],
+"esp-rafel-bauza": [],
+"esp-roger-hinojo": [
+"Defensa central"
+],
+"esp-alejandro-santiago": [
+"Mediapunta"
+],
+"get-nemanja-gudelj": [
+"Defensa central",
+"Mediocentro"
+],
+"get-kiko-femenia": [
+"Extremo derecho"
+],
+"get-juanmi": [
+"Extremo derecho",
+"Delantero centro"
+],
+"get-daniel-carvajal": [],
+"get-dakonam-djene": [
+"Lateral derecho",
+"Pivote"
+],
+"get-enes-unal": [],
+"get-johan-mojica": [],
+"get-orel-mangala": [
+"Mediocentro"
+],
+"get-borja-mayoral": [],
+"get-abdel-abqar": [],
+"get-francho-serrano": [
+"Extremo derecho",
+"Lateral derecho"
+],
+"get-ivan-azon": [],
+"get-martin-satriano": [
+"Extremo izquierdo"
+],
+"get-saba-sazonov": [
+"Pivote"
+],
+"get-zaid-romero": [
+"Lateral izquierdo"
+],
+"get-ramon-terrats": [
+"Mediapunta",
+"Extremo derecho"
+],
+"get-sebastian-boselli": [
+"Lateral derecho"
+],
+"get-mario-martin": [
+"Mediocentro"
+],
+"get-andres-garcia": [
+"Extremo derecho"
+],
+"get-christantus-uche": [
+"Extremo izquierdo",
+"Mediapunta"
+],
+"get-alberto-risco": [],
+"get-davinchi": [],
+"get-jean-ives-valou": [
+"Lateral izquierdo"
+],
+"osa-ante-budimir": [],
+"osa-moi-gomez": [
+"Mediocentro",
+"Extremo izquierdo"
+],
+"osa-ruben-garcia": [
+"Extremo izquierdo",
+"Mediapunta"
+],
+"osa-lucas-torro": [
+"Mediocentro"
+],
+"osa-diego-rico": [
+"Defensa central"
+],
+"osa-kike-barja": [
+"Extremo izquierdo"
+],
+"osa-romain-del-castillo": [
+"Extremo izquierdo"
+],
+"osa-valentin-rosier": [],
+"osa-alejandro-catena": [],
+"osa-enzo-boyomo": [
+"Lateral derecho"
+],
+"osa-jon-moncayola": [
+"Interior",
+"Lateral derecho"
+],
+"osa-jorge-herrando": [],
+"osa-raul-moro": [
+"Extremo derecho"
+],
+"osa-jonathan-dubasin": [
+"Extremo izquierdo"
+],
+"osa-raul-garcia": [],
+"osa-aimar-oroz": [
+"Mediocentro",
+"Extremo izquierdo"
+],
+"osa-abel-bretones": [
+"Extremo izquierdo"
+],
+"osa-iker-munoz": [
+"Mediocentro"
+],
+"osa-asier-osambela": [
+"Defensa central"
+],
+"osa-mauro-echegoyen": [],
+"osa-inigo-arguibide": [
+"Extremo derecho"
+],
+"osa-unai-santos": [
+"Mediocentro"
+],
+"osa-rockson-yeboah": [],
+"ray-ivan-balliu": [
+"Lateral izquierdo"
+],
+"ray-florian-lejeune": [],
+"ray-raul-de-tomas": [],
+"ray-unai-lopez": [
+"Mediapunta"
+],
+"ray-alvaro-garcia": [
+"Extremo derecho"
+],
+"ray-isi-palazon": [
+"Extremo izquierdo",
+"Extremo derecho"
+],
+"ray-pedro-diaz": [],
+"ray-marash-kumbulla": [],
+"ray-giorgi-tsitaishvili": [
+"Extremo izquierdo",
+"Lateral izquierdo"
+],
+"ray-jorge-de-frutos": [
+"Extremo izquierdo",
+"Delantero centro"
+],
+"ray-luiz-felipe": [],
+"ray-mujaid-sadick": [
+"Lateral derecho"
+],
+"ray-adria-pedrosa": [
+"Extremo izquierdo"
+],
+"ray-sergio-camello": [],
+"ray-oscar-valentin": [
+"Pivote"
+],
+"ray-pathe-ciss": [
+"Pivote",
+"Defensa central"
+],
+"ray-andrei-ratiu": [
+"Extremo derecho"
+],
+"ray-alemao": [
+"Mediapunta",
+"Extremo derecho"
+],
+"ray-randy-nteka": [
+"Delantero centro",
+"Mediocentro"
+],
+"ray-fran-perez": [
+"Extremo izquierdo"
+],
+"ray-pelayo-fernandez": [],
+"ray-jozhua-vertrouwd": [
+"Lateral izquierdo"
+],
+"ray-rayane-belaid": [
+"Extremo derecho",
+"Mediocentro"
+],
+"ray-gnangoro-bouare": [],
+"cel-iago-aspas": [
+"Extremo derecho"
+],
+"cel-marcos-alonso": [
+"Lateral izquierdo"
+],
+"cel-aleix-febas": [
+"Mediapunta"
+],
+"cel-carl-starfelt": [],
+"cel-borja-iglesias": [],
+"cel-javi-galan": [
+"Extremo izquierdo"
+],
+"cel-sebastian-caceres": [],
+"cel-sergio-carreira": [
+"Lateral izquierdo",
+"Defensa central"
+],
+"cel-couhaib-driouech": [
+"Extremo derecho"
+],
+"cel-ferran-jutgla": [
+"Delantero centro",
+"Extremo izquierdo"
+],
+"cel-ilaix-moriba": [
+"Pivote",
+"Mediapunta"
+],
+"cel-alvaro-nunez": [],
+"cel-javi-rueda": [
+"Lateral izquierdo"
+],
+"cel-hugo-gonzalez": [
+"Extremo izquierdo"
+],
+"cel-williot-swedberg": [
+"Mediapunta",
+"Extremo derecho"
+],
+"cel-hugo-alvarez": [
+"Extremo derecho",
+"Interior"
+],
+"cel-miguel-roman": [],
+"cel-pablo-duran": [
+"Extremo derecho",
+"Extremo izquierdo"
+],
+"cel-yoel-lago": [
+"Mediocentro"
+],
+"cel-jones-el-abdellaoui": [
+"Delantero centro",
+"Extremo izquierdo"
+],
+"cel-javi-rodriguez": [
+"Lateral derecho"
+],
+"cel-abdoulaye-faye": [],
+"cel-hugo-burcio": [
+"Defensa central"
+],
+"dep-pierre-emerick-aubameyang": [
+"Extremo derecho",
+"Extremo izquierdo"
+],
+"dep-ximo-navarro": [
+"Defensa central",
+"Lateral izquierdo"
+],
+"dep-adama-traore": [
+"Delantero centro",
+"Extremo izquierdo"
+],
+"dep-jose-maria-gimenez": [],
+"dep-angelino": [],
+"dep-arnau-comas": [],
+"dep-miguel-loureiro": [
+"Defensa central",
+"Lateral izquierdo"
+],
+"dep-giacomo-quagliata": [
+"Interior"
+],
+"dep-adria-altimira": [
+"Extremo derecho"
+],
+"dep-zakaria-eddahchouri": [
+"Mediapunta",
+"Extremo derecho"
+],
+"dep-mario-soriano": [
+"Mediocentro",
+"Extremo derecho"
+],
+"dep-diego-villares": [
+"Mediapunta"
+],
+"dep-riki-rodriguez": [
+"Mediapunta"
+],
+"dep-luismi-cruz": [
+"Mediapunta",
+"Extremo izquierdo"
+],
+"dep-yeremay-hernandez": [
+"Extremo derecho",
+"Mediapunta"
+],
+"dep-marc-casado": [
+"Mediocentro",
+"Lateral derecho"
+],
+"dep-lorenzo-amatucci": [
+"Mediocentro",
+"Mediapunta"
+],
+"dep-david-mella": [
+"Extremo izquierdo",
+"Lateral izquierdo"
+],
+"dep-lucas-noubi": [],
+"dep-jonathan-asp-jensen": [
+"Mediocentro",
+"Extremo izquierdo"
+],
+"dep-dani-barcia": [],
+"dep-bright-ede": [],
+"dep-bil-nsongo": [],
+"dep-noe-carrillo": [
+"Mediapunta"
+],
+"vil-gerard-moreno": [
+"Extremo derecho"
+],
+"vil-ayoze-perez": [
+"Mediapunta",
+"Extremo izquierdo"
+],
+"vil-nicolas-pepe": [
+"Delantero centro",
+"Mediapunta"
+],
+"vil-santi-comesana": [
+"Mediapunta",
+"Pivote"
+],
+"vil-juan-foyth": [
+"Lateral derecho"
+],
+"vil-logan-costa": [],
+"vil-pape-gueye": [],
+"vil-tajon-buchanan": [
+"Extremo izquierdo"
+],
+"vil-sergi-cardona": [],
+"vil-carlos-romero": [
+"Extremo izquierdo"
+],
+"vil-ilias-akhomach": [],
+"vil-georges-mikautadze": [
+"Extremo izquierdo",
+"Mediapunta"
+],
+"vil-alberto-moleiro": [
+"Mediapunta",
+"Extremo derecho"
+],
+"vil-renato-veiga": [
+"Lateral izquierdo",
+"Pivote"
+],
+"vil-nathan-saliba": [],
+"vil-santiago-mourino": [
+"Defensa central"
+],
+"vil-tani-oluwaseyi": [
+"Extremo izquierdo"
+],
+"vil-alex-freeman": [
+"Interior"
+],
+"vil-pau-navarro": [
+"Lateral derecho"
+],
+"vil-alassane-diatta": [],
+"vil-nizar-el-jmili": [
+"Extremo derecho"
+],
+"vil-carlos-macia": [],
+"bet-isco": [
+"Mediocentro",
+"Extremo izquierdo"
+],
+"bet-marc-bartra": [
+"Lateral derecho"
+],
+"bet-hector-bellerin": [],
+"bet-diego-llorente": [
+"Pivote"
+],
+"bet-alvaro-fidalgo": [
+"Mediapunta",
+"Extremo izquierdo"
+],
+"bet-dani-ceballos": [
+"Mediapunta"
+],
+"bet-marc-roca": [
+"Mediocentro"
+],
+"bet-fran-garcia": [],
+"bet-giovani-lo-celso": [
+"Mediocentro"
+],
+"bet-pablo-fornals": [
+"Mediapunta",
+"Extremo derecho"
+],
+"bet-junior-firpo": [
+"Interior"
+],
+"bet-aitor-ruibal": [
+"Lateral derecho",
+"Delantero centro"
+],
+"bet-cucho-hernandez": [],
+"bet-rodrigo-riquelme": [
+"Extremo derecho",
+"Mediapunta"
+],
+"bet-troy-parrott": [
+"Extremo derecho",
+"Extremo izquierdo"
+],
+"bet-antony": [
+"Extremo izquierdo"
+],
+"bet-iker-losada": [
+"Extremo derecho",
+"Extremo izquierdo"
+],
+"bet-abde-ezzalzouli": [
+"Extremo derecho"
+],
+"bet-natan": [],
+"bet-facundo-bernal": [
+"Mediocentro"
+],
+"bet-nelson-deossa": [
+"Mediapunta"
+],
+"bet-angel-ortiz": [
+"Extremo derecho"
+],
+"bet-valentin-gomez": [
+"Lateral izquierdo"
+],
+"bet-jose-antonio-morante": [
+"Extremo izquierdo"
+],
+"rso-goncalo-guedes": [
+"Extremo derecho",
+"Delantero centro"
+],
+"rso-alvaro-odriozola": [],
+"rso-mikel-oyarzabal": [
+"Extremo izquierdo",
+"Extremo derecho"
+],
+"rso-igor-zubeldia": [
+"Pivote"
+],
+"rso-sergio-gomez": [
+"Interior",
+"Extremo izquierdo"
+],
+"rso-carlos-soler": [
+"Interior",
+"Mediapunta"
+],
+"rso-yangel-herrera": [
+"Pivote"
+],
+"rso-takefusa-kubo": [
+"Mediapunta",
+"Extremo izquierdo"
+],
+"rso-luka-sucic": [
+"Mediocentro",
+"Extremo derecho"
+],
+"rso-aihen-munoz": [],
+"rso-arsen-zakharyan": [
+"Extremo izquierdo",
+"Extremo derecho"
+],
+"rso-jon-pacheco": [],
+"rso-ander-barrenetxea": [
+"Extremo derecho"
+],
+"rso-benat-turrientes": [
+"Pivote"
+],
+"rso-orri-oskarsson": [],
+"rso-jon-aramburu": [
+"Lateral izquierdo"
+],
+"rso-jon-gorrotxategi": [
+"Mediocentro",
+"Defensa central"
+],
+"rso-pablo-marin": [
+"Mediocentro"
+],
+"rso-mamadou-sarr": [],
+"rso-hector-fort": [
+"Lateral izquierdo"
+],
+"rso-luken-beitia": [
+"Lateral derecho"
+],
+"rso-jon-martin": [],
+"rso-job-ochieng": [
+"Extremo izquierdo"
+],
+"rso-alex-marchal": [
+"Mediapunta",
+"Extremo derecho"
+],
+"val-dimitri-foulquier": [
+"Interior"
+],
+"val-jose-gaya": [],
+"val-sergi-canos": [
+"Extremo derecho",
+"Mediapunta"
+],
+"val-pablo-maffeo": [
+"Interior"
+],
+"val-luis-rioja": [
+"Extremo izquierdo"
+],
+"val-pepelu": [
+"Mediocentro",
+"Defensa central"
+],
+"val-umar-sadiq": [],
+"val-guido-rodriguez": [
+"Mediocentro"
+],
+"val-mouctar-diakhaby": [
+"Pivote"
+],
+"val-arnaut-danjuma": [
+"Delantero centro",
+"Extremo derecho"
+],
+"val-filip-ugrinic": [
+"Interior",
+"Mediapunta"
+],
+"val-aliou-dieng": [
+"Mediocentro"
+],
+"val-dani-raba": [
+"Delantero centro",
+"Extremo derecho"
+],
+"val-justin-de-haas": [
+"Lateral izquierdo"
+],
+"val-jose-copete": [],
+"val-harvey-elliott": [
+"Mediocentro",
+"Extremo derecho"
+],
+"val-hugo-duro": [
+"Extremo derecho",
+"Extremo izquierdo"
+],
+"val-diego-lopez": [
+"Extremo izquierdo",
+"Delantero centro"
+],
+"val-jesus-vazquez": [
+"Interior",
+"Extremo izquierdo"
+],
+"val-cesar-tarrega": [],
+"val-arnau-martinez": [
+"Defensa central",
+"Interior"
+],
+"val-iker-cordoba": [
+"Lateral izquierdo"
+],
+"val-javi-guerra": [
+"Mediapunta"
+],
+"val-ryunosuke-sato": [
+"Extremo derecho",
+"Delantero centro"
+],
+"val-david-otorbi": [
+"Extremo izquierdo"
+],
+"val-aimar-blazquez": [],
+"val-aaron-mayol": [],
+"ath-yuri-berchiche": [],
+"ath-inigo-ruiz-de-galarreta": [
+"Mediapunta",
+"Pivote"
+],
+"ath-aymeric-laporte": [],
+"ath-yeray-alvarez": [],
+"ath-inaki-williams": [
+"Extremo derecho"
+],
+"ath-alex-berenguer": [
+"Extremo derecho",
+"Mediapunta"
+],
+"ath-gorka-guruzeta": [],
+"ath-jesus-areso": [],
+"ath-dani-vivian": [],
+"ath-robert-navarro": [
+"Extremo izquierdo",
+"Mediapunta"
+],
+"ath-oihan-sancet": [
+"Mediocentro"
+],
+"ath-aitor-paredes": [
+"Lateral derecho"
+],
+"ath-benat-prados": [],
+"ath-nico-serrano": [
+"Extremo izquierdo",
+"Mediapunta"
+],
+"ath-alvaro-djalo": [
+"Extremo derecho",
+"Mediapunta"
+],
+"ath-nico-williams": [
+"Extremo derecho"
+],
+"ath-benat-gerenabarrena": [
+"Lateral derecho"
+],
+"ath-unai-egiluz": [],
+"ath-hugo-rincon": [],
+"ath-alejandro-rego": [
+"Pivote"
+],
+"ath-johaneko-louis-jean": [
+"Lateral derecho"
+],
+"ath-mikel-jauregizar": [
+"Mediapunta"
+],
+"ath-maroan-sannadi": [],
+"ath-peio-canales": [
+"Mediocentro"
+],
+"ath-txus-vizcay": [],
+"sev-fabio-cardoso": [],
+"sev-jon-guridi": [
+"Mediapunta"
+],
+"sev-ruben-vargas": [
+"Extremo derecho",
+"Mediapunta"
+],
+"sev-alfon-gonzalez": [
+"Delantero centro",
+"Extremo derecho"
+],
+"sev-gabriel-suazo": [],
+"sev-juan-iglesias": [
+"Lateral izquierdo",
+"Extremo derecho"
+],
+"sev-giorgi-kochorashvili": [],
+"sev-marcao": [
+"Pivote"
+],
+"sev-felix-correia": [
+"Extremo derecho",
+"Mediapunta"
+],
+"sev-chidera-ejuke": [
+"Extremo derecho",
+"Mediapunta"
+],
+"sev-lucien-agoume": [
+"Mediocentro"
+],
+"sev-youssouf-fofana": [
+"Mediapunta",
+"Pivote"
+],
+"sev-peque-fernandez": [
+"Delantero centro",
+"Extremo izquierdo"
+],
+"sev-lucas-stassin": [],
+"sev-isaac-romero": [
+"Extremo izquierdo"
+],
+"sev-jose-angel-carmona": [
+"Defensa central"
+],
+"sev-andres-castrin": [],
+"sev-kike-salas": [
+"Lateral izquierdo"
+],
+"sev-manu-bueno": [],
+"sev-arouna-sangante": [
+"Lateral derecho"
+],
+"sev-robbie-ure": [],
+"sev-julio-diaz": [
+"Extremo izquierdo"
+],
+"sev-miguel-sierra": [
+"Mediapunta",
+"Extremo izquierdo"
+],
+"sev-nico-guillen": [
+"Mediapunta"
+]
+},
+"nota": "ps (otras posiciones) de Transfermarkt; ids ya consultados"
+}

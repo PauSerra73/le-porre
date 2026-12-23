@@ -155,6 +155,16 @@ nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20
 .evend{text-align:center;padding:22px 14px}.evtit{font:800 18px var(--d);text-transform:uppercase;opacity:.85}.evwin{font:800 34px/1.2 var(--d);color:#ffd54a;margin:6px 0}.evend p{margin:0;opacity:.85}
 .evintro .openb{margin-top:8px}.evopen{width:100%;margin:0 0 10px}
 .seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.seg4{grid-template-columns:repeat(4,1fr);gap:6px}.seg4 button{padding-left:4px;padding-right:4px}
+.xibar{display:flex;gap:8px;margin:8px 0}.xibar select{flex:1}.xibar button{flex:none}
+.xip{background:linear-gradient(180deg,#1f8f4d,#16723c);border:2px solid #e9f5ec;border-radius:14px;padding:10px 4px;display:flex;flex-direction:column;gap:8px;position:relative;box-shadow:inset 0 0 0 2px rgba(255,255,255,.18)}
+.xip:before{content:'';position:absolute;left:8%;right:8%;top:50%;border-top:2px solid rgba(255,255,255,.35)}
+.xir{display:flex;justify-content:space-around;align-items:center;position:relative}
+.xis{width:17.5%;aspect-ratio:3/4;padding:0;border:0;background:none;border-radius:6px;container-type:inline-size;position:relative}.xis .cromo{width:100%;height:100%}
+.xis.empty{border:2px dashed rgba(255,255,255,.65);background:rgba(255,255,255,.1);color:#fff;display:flex;align-items:center;justify-content:center;font:800 22px var(--d)}.xis.empty small{display:block;font:700 10px var(--b);opacity:.85}
+.xis.sel{outline:3px solid #ffd54a;outline-offset:2px}
+.xig{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.xic{padding:0;border:0;background:none;aspect-ratio:3/4;container-type:inline-size;position:relative}.xipe{position:absolute;top:3px;left:50%;transform:translateX(-50%);z-index:5;font:800 9px var(--b);font-style:normal;background:rgba(0,0,0,.72);color:#fff;border-radius:6px;padding:1px 5px}.xih{margin:12px 0 2px;font:800 13px var(--d);text-transform:uppercase;color:var(--muted)}.xic .cromo{width:100%;height:100%}
+.xiq{width:100%;margin-top:8px}
 .seg3 button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
 .pk{display:flex;gap:12px;align-items:center}
 .pk .pkimg,.pkt .pkimg{flex:none;width:64px;aspect-ratio:3/4;border-radius:10px;display:flex;align-items:center;justify-content:center;font:800 26px var(--d);color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.45),0 2px 6px rgba(0,0,0,.25)}
@@ -1340,6 +1350,44 @@ function memFav(t){
   const card=(cls,tit,l,good,txt)=>`<div class="award ${cls}"><small>${tit}</small>${good?`<div class="fvt">${l.slice(0,3).map(o=>shirt(o.c)).join('')}</div><strong>${l.length>3?l.slice(0,3).map(o=>T[o.c]).join(', ')+'…':l.map(o=>T[o.c]).join(', ')}</strong><small>${txt(l[0])}</small>`:'<strong>Nadie</strong><small>Sin diferencias</small>'}</div>`;
   const sg=v=>v>0?'+'+v:v<0?'−'+-v:'0';
   return `<div class="duo" style="margin:0 0 12px">${card('fav','Equipo favorito',f,fm,o=>sg(o.d)+' pts de más')}${card('lvp','Equipo más odiado',h,hm,o=>sg(o.d)+' pts de menos')}</div>`}
+// XIs: tu once ideal con tus cartas. Se guarda en S.cro['xi.<jugador>']=[formación, [11 ids ('' = hueco)], hora]. Cada uno edita el suyo; los demás se pueden mirar.
+const LI='Lateral izquierdo',LD='Lateral derecho',DFC='Defensa central',MCD='Pivote',MC='Mediocentro',INT='Interior',MP='Mediapunta',EI='Extremo izquierdo',ED='Extremo derecho',DC='Delantero centro',SD='Segundo delantero',GK='Portero';
+const XI_F={'433':{n:'4-3-3',r:[[GK],[LI,DFC,DFC,LD],[INT,MCD,INT],[EI,DC,ED]]},'442':{n:'4-4-2',r:[[GK],[LI,DFC,DFC,LD],[EI,MC,MC,ED],[DC,DC]]},'352':{n:'3-5-2',r:[[GK],[DFC,DFC,DFC],[LI,MC,MCD,MC,LD],[DC,DC]]},
+ '4231':{n:'4-2-3-1',r:[[GK],[LI,DFC,DFC,LD],[MCD,MCD],[EI,MP,ED],[DC]]},'532':{n:'5-3-2',r:[[GK],[LI,DFC,DFC,DFC,LD],[INT,MCD,INT],[DC,DC]]},'343':{n:'3-4-3',r:[[GK],[DFC,DFC,DFC],[LI,MC,MC,LD],[EI,DC,ED]]}};
+// Posiciones exactas (como en Transfermarkt): abreviatura, grupo y cuáles se parecen (por orden de cercanía) para ofrecer primero la posición exacta, luego las parecidas y luego el resto del grupo.
+const XI_AB={[GK]:'POR',[DFC]:'DFC',[LD]:'LD',[LI]:'LI',[MCD]:'MCD',[MC]:'MC',[INT]:'INT',[MP]:'MP',[ED]:'ED',[EI]:'EI',[DC]:'DC',[SD]:'SD'};
+const XI_G={[GK]:'POR',[DFC]:'DEF',[LD]:'DEF',[LI]:'DEF',[MCD]:'MED',[MC]:'MED',[INT]:'MED',[MP]:'MED',[ED]:'DEL',[EI]:'DEL',[DC]:'DEL',[SD]:'DEL'};
+const XI_AF={[GK]:[],[LD]:[LI,DFC,ED],[LI]:[LD,DFC,EI],[DFC]:[MCD,LD,LI],[MCD]:[MC,DFC,INT],[MC]:[MCD,INT,MP],[INT]:[MC,MP,ED,EI],[MP]:[INT,SD,MC,ED,EI],[ED]:[EI,MP,SD,DC,INT],[EI]:[ED,MP,SD,DC,INT],[DC]:[SD,ED,EI,MP],[SD]:[DC,MP,ED,EI]};
+const XI_GN={POR:'Porteros',DEF:'Defensas',MED:'Centrocampistas',DEL:'Delanteros'};
+// Cercanía de una carta a una posición: 0 exacta, 1 otra posición suya, 2 posición parecida, 3 resto del grupo (o sin posición concreta), 4 otro grupo.
+function xiTier(c,want){const pe=c.pe,ps=c.ps||[];if(pe===want)return[0,0];if(ps.includes(want))return[1,ps.indexOf(want)];
+  if(pe&&XI_AF[want].includes(pe))return[2,XI_AF[want].indexOf(pe)];
+  const g=pe?XI_G[pe]:c.pos;return(!g||g===XI_G[want])?[3,0]:[4,0]}
+let xiSel=-1,xiAll=false;
+const xiOk=id=>{const c=CRB[id];return !!c&&!c.h&&c.th!=='fun'&&!/^fun-/.test(id)};
+const xiGet=x=>{const v=S.cro['xi.'+x],f=v&&XI_F[v[0]]?v[0]:'433',ids=Array.isArray(v&&v[1])?v[1].slice(0,11).map(id=>xiOk(id)?id:''):[];while(ids.length<11)ids.push('');return{f,ids}};
+const xiPos=(f)=>XI_F[f].r.flat();
+function xiSave(x,f,ids){const key='xi.'+x,v=[f,ids,Date.now()];S.cro[key]=v;touch('set','cro',key,v);persist()}
+function crXI(){
+  const x=crX(),mine=x===me&&me!==null,inv=econ().C.inv[x],{f,ids}=xiGet(x),pos=xiPos(f);
+  if(xiSel>=11||!mine)xiSel=-1;
+  let h=`<label class="sub" for="crwho">XI de</label><select id="crwho" aria-label="XI de">${P.map((p,i)=>`<option value="${i}" ${i==x?'selected':''}>${p}${i===me?' (tú)':''}</option>`).join('')}</select>`;
+  h+=`<div class="xibar"><select id="xif" aria-label="Formación" ${mine?'':'disabled'}>${Object.entries(XI_F).map(([k,o])=>`<option value="${k}" ${k==f?'selected':''}>${o.n}</option>`).join('')}</select>${mine?`<button data-xiclr="1" ${ids.some(Boolean)?'':'disabled'}>Vaciar</button>`:''}</div>`;
+  let i0=0;const rows=XI_F[f].r.map(row=>{const cells=row.map(p=>{const i=i0++,id=ids[i],c=id&&CRB[id];
+    return `<button class="xis ${c?'':'empty'} ${xiSel===i?'sel':''}" data-xislot="${i}" ${mine?'':'disabled'} aria-label="${p} ${c?c.n:'vacío'}">${c?cromoHTML(c,'',true):`<span>${mine?'+':''}<small>${XI_AB[p]}</small></span>`}</button>`});return `<div class="xir">${cells.join('')}</div>`});
+  h+=`<div class="xip">${rows.reverse().join('')}</div>`;
+  const n=ids.filter(Boolean).length;h+=`<p class="sub">${n} / 11 jugadores${mine?'. Toca un hueco para elegir a quién poner.':'.'}</p>`;
+  if(mine&&xiSel>=0){const want=pos[xiSel],used=new Set(ids.filter((_,i)=>i!==xiSel));
+    const rk=c=>c.k=='jug'||!c.k?RCOL.indexOf(c.r):5+(9-crRangoEsp(c));
+    const L=CR.filter(c=>inv[c.id]>0&&!['esc','est','ent'].includes(c.k)&&!c.h&&c.th!=='fun'&&!/^fun-/.test(c.id)&&!used.has(c.id)).map(c=>({c,t:xiTier(c,want)})).filter(o=>xiAll||o.t[0]<4)
+      .sort((a,b)=>a.t[0]-b.t[0]||a.t[1]-b.t[1]||rk(b.c)-rk(a.c)||a.c.n.localeCompare(b.c.n));
+    const hd=['Posición exacta: '+want,'También pueden jugar de '+want.toLowerCase(),'Posiciones parecidas','Resto de '+XI_GN[XI_G[want]].toLowerCase(),'Otras posiciones'];let last=-1;
+    h+=`<div class="card xipick"><div class="meta"><span>Elige para el hueco de ${want.toLowerCase()}</span><button class="link" data-xiall="1">${xiAll?'Ocultar otras posiciones':'Ver todas'}</button></div>`
+      +(ids[xiSel]?`<button class="xiq" data-xipick="">Quitar a ${CRB[ids[xiSel]]?CRB[ids[xiSel]].n:'este jugador'} del hueco</button>`:'');
+    h+=L.length?L.map(o=>{let s='';if(o.t[0]!==last){if(last>=0)s+='</div>';s+=`<h4 class="xih">${hd[o.t[0]]}</h4><div class="xig">`;last=o.t[0]}
+      return s+`<button class="xic" data-xipick="${o.c.id}" aria-label="${o.c.n}">${cromoHTML(o.c,'',true)}${o.c.pe?`<i class="xipe">${XI_AB[o.c.pe]||''}</i>`:''}</button>`}).join('')+'</div>':'<p class="sub">No tienes cartas libres para esa posición. Prueba con «Ver todas».</p>';
+    h+='</div>'}
+  return h}
 // Estado de la gala: i = equipo que se está mostrando (-1 = portada, n = final), auto = pasar solo al siguiente.
 let evSt={i:-1,auto:false,t1:null,t2:null};
 function evClear(){clearTimeout(evSt.t1);clearTimeout(evSt.t2)}
@@ -1414,10 +1462,10 @@ evolucion(){const d=evoData(),n=d.done.length;
 // Pestaña CROMOS: abrir sobres, ver la colección (la tuya o la de otro) y vender repetidos.
 cromos(){
  if(!CR.length)return head('Cromos','Colecciona a los jugadores de LaLiga.')+'<div class="card">Cargando cromos… Si no aparecen, revisa la conexión y vuelve a abrir la app.</div>';
- const subs=[['sobres','Sobres'],['coleccion','Álbum'],['vender','Vender']];
+ const subs=[['sobres','Sobres'],['coleccion','Álbum'],['vender','Vender'],['xi','XIs']];
  return head('Cromos','Abre sobres con tus monedas y completa el álbum.')
-  +`<div class="seg3">${subs.map(([k,l])=>`<button data-crsub="${k}" aria-pressed="${crSub==k}">${l}</button>`).join('')}</div>`
-  +(crSub=='sobres'?crSobres():crSub=='coleccion'?crColeccion():crVender())+crModal()},
+  +`<div class="seg3 seg4">${subs.map(([k,l])=>`<button data-crsub="${k}" aria-pressed="${crSub==k}">${l}</button>`).join('')}</div>`
+  +(crSub=='sobres'?crSobres():crSub=='coleccion'?crColeccion():crSub=='xi'?crXI():crVender())+crModal()},
 // Pestaña APUESTAS: tu saldo, el ranking de monedas y los partidos de la jornada para apostar.
 apuestas(){const X=econ(),me_=me;
  let h=head('Apuestas','Monedas virtuales: solo valen aquí.');
@@ -1470,6 +1518,10 @@ if(d.tsub){tsub=d.tsub;render();scrollTo(0,0);return}
  if(d.crstep){if(lastPack.busy)return;const r=document.querySelector('.stk .rc'),lp=lastPack;
   if(r&&!matchMedia('(prefers-reduced-motion:reduce)').matches){lp.busy=1;r.classList.add(lp.si%2?'out2':'out');setTimeout(()=>{lp.busy=0;if(lastPack===lp){lp.si++;render()}},300)}else{lp.si++;render()}return}
  if(d.crskip){lastPack.si=lastPack.steps.length;render();return}
+ if(d.xislot!==undefined){xiSel=xiSel===+d.xislot?-1:+d.xislot;render();return}
+ if(d.xipick!==undefined){const g=xiGet(me);if(xiSel>=0){g.ids[xiSel]=d.xipick;xiSave(me,g.f,g.ids);xiSel=-1;render()}return}
+ if(d.xiall){xiAll=!xiAll;render();return}
+ if(d.xiclr){const g=xiGet(me);xiSave(me,g.f,Array(11).fill(''));xiSel=-1;render();return}
  if(d.crsub){crSub=d.crsub;crOpen=null;crArm=false;lastPack=null;render();scrollTo(0,0);return}
  if(b.dataset.menu){menuOpen=true;render();return}
 if(d.lgok||d.lgver){if(LGS)lgPut('pop',LGS.lv);if(d.lgver){tab='tabla';tsub='logros';lgWho=null;lgSnap=null;lastPack=null}render();scrollTo(0,0);return}
@@ -1527,7 +1579,9 @@ document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.pre
 // Desplegables (jugador en Admin y jornada): al cambiar, se actualiza y se repinta.
 document.addEventListener('input',e=>{if(e.target.id=='txp')tx.price=e.target.value});
 document.addEventListener('change',e=>{const t=e.target;if(t.id=='txt'){tx.tipo=t.value;txMsg='';render();return}if(t.id=='txo'){tx.to=+t.value;txMsg='';render();return}if(t.id=='txg'){tx.give=t.value;render();return}if(t.id=='txw'){tx.want=t.value;render();return}if(t.id=='txp'){tx.price=t.value;return}if(t.dataset&&t.dataset.cer){const c=CRB[t.dataset.cer];if(c)ceSave(c.id,t.value,c.t);return}if(t.id=='ceq'){ceQ.q=t.value;ceMore=40;render();return}if(t.id=='ceeq'){ceQ.eq=t.value;ceMore=40;render();return}if(t.id=='cerf'){ceQ.r=t.value;ceMore=40;render();return}
-if(e.target.id=='who'){who=+e.target.value;render()}if(e.target.id=='lgwho'){lgWho=+e.target.value;render()}if(e.target.id=='jsel'){jor=+e.target.value;render()}if(e.target.id=='crt'){crQ.t=e.target.value;crMore=60;render()}if(e.target.id=='creq'){crQ.eq=e.target.value;crMore=60;render()}if(e.target.id=='crr'){crQ.r=e.target.value;crMore=60;render()}if(e.target.id=='cro'){crQ.o=e.target.value;crMore=60;render()}if(e.target.id=='crwho'){crWho=+e.target.value;crMore=60;render()}});
+if(e.target.id=='xif'&&me!==null){const g=xiGet(me),np=xiPos(e.target.value),ids=Array(11).fill(''),rest=g.ids.slice();
+  // al cambiar de formación, cada hueco nuevo recibe al jugador del XI anterior que mejor encaje (posición exacta, otra suya o parecida; nunca de otro grupo)
+  np.forEach((p,i)=>{let best=-1,bt=null;rest.forEach((id,k)=>{if(!id||!CRB[id])return;const t=xiTier(CRB[id],p);if(t[0]<4&&(bt===null||t[0]<bt[0]||(t[0]==bt[0]&&t[1]<bt[1]))){bt=t;best=k}});if(best>=0){ids[i]=rest[best];rest[best]=''}});xiSave(me,e.target.value,ids);xiSel=-1;render()}if(e.target.id=='who'){who=+e.target.value;render()}if(e.target.id=='lgwho'){lgWho=+e.target.value;render()}if(e.target.id=='jsel'){jor=+e.target.value;render()}if(e.target.id=='crt'){crQ.t=e.target.value;crMore=60;render()}if(e.target.id=='creq'){crQ.eq=e.target.value;crMore=60;render()}if(e.target.id=='crr'){crQ.r=e.target.value;crMore=60;render()}if(e.target.id=='cro'){crQ.o=e.target.value;crMore=60;render()}if(e.target.id=='crwho'){crWho=+e.target.value;crMore=60;render()}});
 // ARRANQUE: pinta la pantalla, envía lo que hubiera quedado pendiente y descarga lo último del servidor.
 // Los cromos (datos/cromos.json) se cargan antes del primer pintado (máximo 3 s) para que el saldo cuente bien los sobres ya abiertos.
 let crSyncMsg='';
