@@ -153,7 +153,7 @@ nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20
 .evb{position:relative;margin:10px 0 12px}.evr{position:absolute;left:0;right:0;height:34px;display:flex;align-items:center;gap:9px;padding:0 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;transition:transform .9s cubic-bezier(.4,.1,.2,1),background .4s}.evr b{flex:1}.evr em{font:800 18px var(--d);font-style:normal;font-variant-numeric:tabular-nums}.evpos{font:800 14px var(--d);width:16px;color:var(--muted)}.evr.up{background:rgba(255,213,74,.25)}
 .evctl{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.evctl button{flex:1;min-width:110px}.evctl button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
 .evend{text-align:center;padding:22px 14px}.evtit{font:800 18px var(--d);text-transform:uppercase;opacity:.85}.evwin{font:800 34px/1.2 var(--d);color:#ffd54a;margin:6px 0}.evend p{margin:0;opacity:.85}
-.evintro .openb{margin-top:8px}
+.evintro .openb{margin-top:8px}.evopen{width:100%;margin:0 0 10px}
 .seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
 .seg3 button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
 .pk{display:flex;gap:12px;align-items:center}
@@ -245,7 +245,7 @@ nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20
 <script src="cromos-engine.js?v=20261223i"></script>
 <script src="cromo.js?v=20261223i"></script>
 <script src="logros.js?v=20261223i"></script>
-<script src="eurovision.js?v=20261223e1"></script>
+<script src="eurovision.js?v=20261223e2"></script>
 <script>
 // PANTALLA DE ERROR. Está en su propio bloque a propósito: si la app tuviera un fallo, este bloque seguiría funcionando y enseñaría el error en vez de dejar la página en blanco.
 (function(){
@@ -928,7 +928,7 @@ const exportBlock=(kind='porra',title='Exportar porra')=>`<h2>${title}</h2><div 
 const baseRows=()=>{const all=P.map((name,x)=>({name,x,t:0,ex:0,m:0,l:0}));J.forEach((_,j)=>{stats(j).forEach(o=>{all[o.x].t+=o.t;all[o.x].ex+=o.ex});const a=awards(j);if(a&&a.done){a.m.forEach(o=>all[o.x].m++);a.l.forEach(o=>all[o.x].l++)}});return all};
 /* Gala de Eurovisión: puntos extra según la tabla personal de cada jugador (ver eurovision.js). Solo cuentan en la clasificación general cuando la temporada ha terminado (todos los partidos con resultado). */
 const seasonDone=()=>J.every((_,j)=>full(j));
-function evCalc(){const real=tbl(k=>S.res[k]).rows.map(o=>({c:o.c,pts:o.pts})),pers=P.map((_,x)=>table(x).rows.map(o=>({c:o.c,pts:o.pts}))),base=baseRows().map(o=>o.t);return{...Eurovision.gala(real,pers,base),base}}
+function evCalc(){const mp=o=>({c:o.c,pts:o.pts,gd:o.gf-o.gc,gf:o.gf}),real=tbl(k=>S.res[k]).rows.map(mp),pers=P.map((_,x)=>table(x).rows.map(mp)),base=baseRows().map(o=>o.t);return{...Eurovision.gala(real,pers,base),base}}
 const allRows=()=>{const all=baseRows();if(seasonDone()){const G=evCalc();all.forEach(o=>{o.ev=G.ev[o.x];o.t+=G.ev[o.x]})}return all.sort((a,b)=>b.t-a.t||b.ex-a.ex)};
 /* Última jornada con algún resultado (-1 si aún no hay ninguno). */
 const lastPlayed=()=>{let l=-1;J.forEach((ms,j)=>{if(ms.some((_,i)=>S.res[j+'.'+i]))l=j});return l};
@@ -1260,7 +1260,7 @@ function menuModal(){
   const it=(k,ic,t,d)=>`<button class="mitem" data-menugo="${k}"><span class="mic" aria-hidden="true">${ic}</span><span><b>${t}</b><small>${d}</small></span><i aria-hidden="true">›</i></button>`;
   return `<div class="cmodal" role="dialog" aria-label="Menú de ${P[me]}"><button class="cbk" data-menuclose="1" aria-label="Cerrar"></button>
    <div class="card apanel"><h3>${P[me]}</h3>
-   ${PUSH_OK?it('avisos','🔔','Avisos',on?'Activados en este móvil':'Desactivados'):''}${it('logros','🏆','Logros',(LGS&&LGS.nw.length?`<span class="ndot2">${LGS.nw.length} nuevo${LGS.nw.length>1?'s':''}</span> · `:'')+(lg?lg+' desbloqueados':'Tus insignias'))}${it('euro','🎤','Eurovisión','La gala de fin de temporada')}${it('cambiar','👤','Cambiar de jugador','Entrar con otro nombre')}
+   ${PUSH_OK?it('avisos','🔔','Avisos',on?'Activados en este móvil':'Desactivados'):''}${it('logros','🏆','Logros',(LGS&&LGS.nw.length?`<span class="ndot2">${LGS.nw.length} nuevo${LGS.nw.length>1?'s':''}</span> · `:'')+(lg?lg+' desbloqueados':'Tus insignias'))}${it('cambiar','👤','Cambiar de jugador','Entrar con otro nombre')}
    <div class="act"><button data-menuclose="1">Cerrar</button></div></div></div>`}
 // LOGROS: se calculan siempre a partir de lo que ya hay (porras, apuestas y cromos); ver logros.js.
 // AVISO DE LOGROS NUEVOS (por móvil y jugador): 'pop' = niveles ya anunciados en cartel; 'seen' = niveles ya vistos en la pantalla de Logros (punto rojo y etiqueta NUEVO).
@@ -1377,11 +1377,11 @@ miembros(){const sel=mem,t=table(sel),real=sel<0,fp=v=>v>0?'▲'+v:v<0?'▼'+-v:
  +t.rows.map((o,n)=>`<div class="tr ${real?'sm':''} ${zone(n)}"><span>${n+1}</span><span class="tn">${shirt(o.c)}<span>${T[o.c]}</span></span><span>${o.pj}</span><span>${o.gf-o.gc>0?'+':''}${o.gf-o.gc}</span><b>${o.pts}</b>${real?'':`<span>${fp(o.dp)}</span><span>${sg(o.dpts)}</span>`}</div>`).join('')
  +`<p class="sub">Oro: campeón · Azul: Champions · Naranja: Europa League · Verde: Conference · Rosa: descenso. Calculada con ${t.n} partidos.${real?'':' Δ Pos: puestos que el equipo sube (▲) o baja (▼) respecto a la tabla real de esos mismos partidos. Δ Pts: puntos de más (+) o de menos (−).'}</p>`},
 // Pestaña EUROVISIÓN (desde el menú): la gala de fin de temporada. Se recalcula siempre con los datos actuales; "Renderizar" la reproduce paso a paso, del 20.º al 1.º.
-euro(){const G=evCalc(),n=G.steps.length,i=Math.min(evSt.i,n),nP=lastPlayed()<0?0:tbl(k=>S.res[k]).n;
+euro(){if(me!==ADMIN_IDX){tsub='clas';return views.clas()}const G=evCalc(),n=G.steps.length,i=Math.min(evSt.i,n),nP=lastPlayed()<0?0:tbl(k=>S.res[k]).n;
  const ord=t=>P.map((_,x)=>x).sort((a,b)=>t[b]-t[a]||a-b),board=t=>{const o=ord(t);return `<div class="evb" id="evb" style="height:${P.length*38}px">${P.map((p,x)=>`<div class="evr" data-x="${x}" style="transform:translateY(${o.indexOf(x)*38}px)"><span class="evpos">${o.indexOf(x)+1}</span><span class="evd" style="background:var(--c${x})"></span><b>${p}</b><em>${num(t[x])}</em></div>`).join('')}</div>`};
  const ctl=(a,b)=>`<div class="evctl">${a}${b}</div>`;
  let body;
- if(i<0)body=`<div class="card evintro"><h3>🎤 Gala de Eurovisión</h3><p class="sub">Se compara la tabla real de LaLiga con la que sale de las porras de cada uno, empezando por el último clasificado. Por cada equipo: <b>80</b> puntos si clavaste su puesto, <b>50</b> si fallaste por uno y <b>20</b> si lo dejaste en su zona (descenso, Champions o resto de Europa). Quien más se acerca de los que puntúan se lleva <b>+20</b> extra.</p><p class="sub">Ahora mismo se calcula con ${nP} partidos jugados. Los puntos se suman a la clasificación general cuando termina la temporada.</p><button class="openb" data-evgo="next">Renderizar gala</button></div><h2>Puntos de partida (porras)</h2>${board(G.base)}`;
+ if(i<0)body=`<div class="card evintro"><h3>🎤 Gala de Eurovisión</h3><p class="sub">Se compara la tabla real de LaLiga con la que sale de las porras de cada uno, empezando por el último clasificado. Por cada equipo: <b>80</b> puntos si clavaste su puesto, <b>50</b> si fallaste por uno y <b>20</b> si lo dejaste en su zona (Champions 1.º-5.º, resto de Europa 6.º-8.º o descenso). Quien más se acerca de los que puntúan se lleva <b>+20</b> extra (desempata por puntos, diferencia de goles y goles a favor).</p><p class="sub">Ahora mismo se calcula con ${nP} partidos jugados. Los puntos se suman a la clasificación general cuando termina la temporada.</p><button class="openb" data-evgo="next">Renderizar gala</button></div><h2>Puntos de partida (porras)</h2>${board(G.base)}`;
  else if(i>=n){const o=ord(G.total);body=`<div class="ev evend"><div class="evtit">¡Gran final!</div><div class="evwin">🏆 ${P[o[0]]}</div><p>${G.total[o[0]]} puntos en total · ${G.ev[o[0]]} de la gala</p></div>${board(G.total)}<h2>Puntos de la gala</h2><div class="card">${ord(G.ev).map(x=>`<div class="meta"><span>${P[x]}</span><b>+${G.ev[x]}</b></div>`).join('')}</div>${ctl('<button data-evgo="reset">Volver a empezar</button>','')}`}
  else{const s=G.steps[i],prev=i?G.steps[i-1].tot:G.base,od=P.map((_,x)=>x).sort((a,b)=>s.pts[a]-s.pts[b]||a-b),rk=[];od.forEach((x,k)=>rk[x]=k);
   const top=P.map((_,x)=>x).filter(x=>s.pts[x]>=100);
@@ -1420,7 +1420,7 @@ apuestas(){const X=econ(),me_=me;
 
  return h},
 // Pestaña ADMIN (solo Pautist): poner resultados y editar la porra de cualquiera.
-admin(){return head('Admin',mode=='cards'?'Cambia la rareza o las etiquetas de cualquier carta.':mode=='pred'?'Añade o cambia la porra de cualquiera. Queda marcada a la vista del grupo.':'Pon los resultados. Los puntos se recalculan solos.')+`<div class="seg" style="grid-template-columns:repeat(3,1fr)"><button data-m="pred" aria-pressed="${mode=='pred'}">Porras</button><button data-m="res" aria-pressed="${mode=='res'}">Resultados</button><button data-m="cards" aria-pressed="${mode=='cards'}">Cartas</button></div>`+(mode=='cards'?ceHTML()+`<button id="crsync">${crSyncMsg||'Sincronizar cartas'}</button>`:(mode=='pred'?`<select id="who" aria-label="Jugador">${P.map((p,x)=>`<option value="${x}" ${x==who?'selected':''}>Porra de ${p}</option>`).join('')}</select>`:'')+rounds()+J[jor].map((_,i)=>matchCard(jor,i,mode,who)).join('')+`<button id="crsync">${crSyncMsg||'Sincronizar cartas'}</button><button id="reset">${resetArm?'Toca otra vez: sustituye las porras y resultados de TODOS por los del Excel':'Restaurar datos del Excel'}</button><button id="wipe">${wipeArm?'Toca otra vez para borrar todas las porras':'Vaciar todas las porras'}</button><p class="sub">Resultados y porras de las jornadas 1 a 16 vienen del Excel. Una porra 0-0 es la que el Excel daba por defecto a quien no la puso.</p>`)}};
+admin(){return head('Admin',mode=='cards'?'Cambia la rareza o las etiquetas de cualquier carta.':mode=='pred'?'Añade o cambia la porra de cualquiera. Queda marcada a la vista del grupo.':'Pon los resultados. Los puntos se recalculan solos.')+`<div class="seg" style="grid-template-columns:repeat(3,1fr)"><button data-m="pred" aria-pressed="${mode=='pred'}">Porras</button><button data-m="res" aria-pressed="${mode=='res'}">Resultados</button><button data-m="cards" aria-pressed="${mode=='cards'}">Cartas</button></div><button class="evopen" data-evopen="1">🎤 Gala de Eurovisión</button>`+(mode=='cards'?ceHTML()+`<button id="crsync">${crSyncMsg||'Sincronizar cartas'}</button>`:(mode=='pred'?`<select id="who" aria-label="Jugador">${P.map((p,x)=>`<option value="${x}" ${x==who?'selected':''}>Porra de ${p}</option>`).join('')}</select>`:'')+rounds()+J[jor].map((_,i)=>matchCard(jor,i,mode,who)).join('')+`<button id="crsync">${crSyncMsg||'Sincronizar cartas'}</button><button id="reset">${resetArm?'Toca otra vez: sustituye las porras y resultados de TODOS por los del Excel':'Restaurar datos del Excel'}</button><button id="wipe">${wipeArm?'Toca otra vez para borrar todas las porras':'Vaciar todas las porras'}</button><p class="sub">Resultados y porras de las jornadas 1 a 16 vienen del Excel. Una porra 0-0 es la que el Excel daba por defecto a quien no la puso.</p>`)}};
 // render: pinta la pestaña activa y la barra de pestañas de abajo. Se llama cada vez que algo cambia.
 // ICONOS de la barra de pestañas (trazos simples; el nombre va en aria-label para lectores de pantalla).
 const NAVIC={jornada:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',tabla:'<path d="M3 20V11h5.5v9M8.5 20V4h7v16M15.5 20v-6H21v6"/>',porra:'<circle cx="12" cy="12" r="9"/><path d="m12 8 3.4 2.5-1.3 4H9.9l-1.3-4z"/><path d="M12 3v5M20.5 9.5l-5.1 1M17.4 19.6l-3.3-5.1M6.6 19.6l3.3-5.1M3.5 9.5l5.1 1"/>',apuestas:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/>',cromos:'<rect x="8" y="3" width="12" height="16" rx="2"/><path d="M5 7v12a2 2 0 0 0 2 2h10"/>'};
@@ -1446,6 +1446,7 @@ if(d.t){lastPack=null;lgSnap=null;
   tab=d.t;render();scrollTo(0,0);return
 }
 
+if(d.evopen){tab='tabla';tsub='euro';evClear();render();scrollTo(0,0);return}
 if(d.evgo){evAct(d.evgo);return}
 if(d.tsub){tsub=d.tsub;render();scrollTo(0,0);return}
  // CROMOS: data-crsub (subpestaña), data-crpack (abrir sobre), data-crt (filtro tengo/faltan), data-cropen / data-crclose (ver un cromo), data-crmore (ver más), data-crsell y data-crsellall (vender).
@@ -1459,7 +1460,6 @@ if(d.lgok||d.lgver){if(LGS)lgPut('pop',LGS.lv);if(d.lgver){tab='tabla';tsub='log
 if(b.dataset.menuclose){menuOpen=false;render();return}
 if(b.dataset.menugo){const g=b.dataset.menugo;menuOpen=false;
   if(g==='avisos'){pushOpen=true;pushMsg='';render()}
-  else if(g==='euro'){tab='tabla';tsub='euro';evClear();render();scrollTo(0,0)}
   else if(g==='logros'){tab='tabla';tsub='logros';lgWho=null;lgSnap=null;lastPack=null;render();scrollTo(0,0)}
   else{render();askPin()}
   return}

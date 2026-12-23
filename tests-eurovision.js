@@ -20,5 +20,10 @@ const R3=E.gala(real,[same,same],[0,0]);t(R3.steps.every(s=>s.pts[0]==100&&s.pts
 // el plus desempata por puntos cuando hay dos clavados
 const p1=real.map(o=>({...o})),p2=real.map(o=>({...o}));p1[19].pts+=5;p2[19].pts+=1;const R4=E.gala(real,[p1,p2],[0,0]);t(R4.steps[0].bonus[0]===false&&R4.steps[0].bonus[1]===true&&R4.steps[0].pts[0]==80&&R4.steps[0].pts[1]==100,'desempate por puntos de la tabla');
 t(R.total.every((v,i)=>v==[10,20,30][i]+R.ev[i])&&R.steps[19].tot.join()==R.total.join(),'totales cuadran');
-t(E.grupo(0,20)=='ucl'&&E.grupo(3,20)=='ucl'&&E.grupo(4,20)=='eur'&&E.grupo(5,20)=='eur'&&E.grupo(6,20)==''&&E.grupo(16,20)==''&&E.grupo(17,20)=='rel','zonas');
+t(E.grupo(0,20)=='ucl'&&E.grupo(4,20)=='ucl'&&E.grupo(5,20)=='eur'&&E.grupo(7,20)=='eur'&&E.grupo(8,20)==''&&E.grupo(16,20)==''&&E.grupo(17,20)=='rel','zonas');
+// desempate por diferencia de goles y luego goles a favor
+const g1=real.map(o=>({...o,gd:10,gf:30})),g2=real.map(o=>({...o,gd:10,gf:30})),g3=real.map(o=>({...o,gd:10,gf:30})),rr=real.map(o=>({...o,gd:10,gf:30}));
+g1[19]={...g1[19],gd:12};g2[19]={...g2[19],gd:11};g3[19]={...g3[19],gd:11,gf:34};
+const R5=E.gala(rr,[g1,g2,g3],[0,0,0]);t(R5.steps[0].bonus.join()=='false,true,false'&&R5.steps[0].pts.join()=='80,100,80','desempate por DG: gana el más cercano '+R5.steps[0].bonus);
+const g4=rr.map(o=>({...o})),g5=rr.map(o=>({...o}));g4[19]={...g4[19],gf:31};g5[19]={...g5[19],gf:36};const R6=E.gala(rr,[g4,g5],[0,0]);t(R6.steps[0].bonus.join()=='true,false','si empata DG, por goles a favor');
 console.log('ok',ok,'bad',bad);
