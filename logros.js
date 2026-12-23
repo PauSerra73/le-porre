@@ -25,21 +25,29 @@
     {id:'lider',g:'porra',n:'Líder',d:'Jornadas terminadas como líder en solitario',m:'lider',t:[1,3,8]},
     {id:'lvp',g:'porra',n:'Farolillo rojo',d:'Veces último de la jornada (un honor discutible)',m:'lvp',t:[1]},
     // ---- Cromos
-    {id:'sobres',g:'cromos',n:'Abre sobres',d:'Sobres de pago abiertos',m:'sobres',t:[1,10,40]},
-    {id:'album',g:'cromos',n:'Coleccionista',d:'Cromos distintos en el álbum',m:'distintos',t:[50,200,400]},
+    {id:'sobres',g:'cromos',n:'Abre sobres',d:'Sobres de pago abiertos',m:'sobres',t:[1,20,75]},
+    {id:'album',g:'cromos',n:'Coleccionista',d:'Cromos distintos en el álbum',m:'distintos',t:[100,300,550]},
     {id:'equipo',g:'cromos',n:'Equipo completo',d:'Clubes con todos los jugadores',m:'equipos',t:[1,3,8]},
-    {id:'idolo',g:'cromos',n:'Un ídolo',d:'Jugadores Ídolo conseguidos',m:'idolos',t:[1,3,6]},
-    {id:'especial',g:'cromos',n:'Edición especial',d:'Cartas especiales y leyendas conseguidas',m:'especiales',t:[1,5,15]},
-    {id:'secreto',g:'cromos',n:'Lo has encontrado',d:'Cromos secretos conseguidos',m:'secretos',t:[1,2]},
+    {id:'idolo',g:'cromos',n:'Un ídolo',d:'Jugadores Ídolo conseguidos',m:'idolos',t:[1,5,10]},
+    {id:'especial',g:'cromos',n:'Edición especial',d:'Cartas especiales y MVP conseguidas',m:'especiales',t:[1,8,20]},
+    {id:'mito',g:'cromos',n:'Mito viviente',d:'Mitos conseguidos',m:'mitos',t:[1,10,25]},
+    {id:'leyenda',g:'cromos',n:'Leyenda',d:'Leyendas conseguidas',m:'leyendas',t:[1,8,20]},
+    {id:'bdo',g:'cromos',n:'Balón de Oro',d:'Balones de Oro conseguidos',m:'bdo',t:[1,3,6]},
+    {id:'secreto',g:'cromos',n:'Lo has encontrado',d:'Cromos secretos conseguidos',m:'secretos',t:[1,5,10]},
     {id:'trato',g:'cromos',n:'Tratante',d:'Tratos aceptados con otros jugadores',m:'tratos',t:[1,5,15]},
-    {id:'ventas',g:'cromos',n:'Vendedor',d:'Monedas ganadas vendiendo repetidos',m:'ventas',t:[500,3000,10000]},
+    {id:'ventas',g:'cromos',n:'Vendedor',d:'Monedas ganadas vendiendo repetidos',m:'ventas',t:[500,3000,8000]},
     {id:'dia7',g:'cromos',n:'Siete de siete',d:'Veces que has llegado al día 7 de racha del sobre diario',m:'dia7',t:[1,4]},
     // ---- Apuestas
     {id:'apostador',g:'apuestas',n:'Apostador',d:'Apuestas resueltas',m:'apuestas',t:[1,15,50]},
     {id:'ganadas',g:'apuestas',n:'Buen ojo',d:'Apuestas ganadas',m:'ganadas',t:[1,8,25]},
     {id:'exacta',g:'apuestas',n:'Marcador clavado',d:'Apuestas ganadas al marcador exacto',m:'exactas',t:[1,3]},
     {id:'cuota',g:'apuestas',n:'Sorpresa',d:'Apuestas ganadas con cuota de 4,00 o más',m:'cuotaAlta',t:[1,3]},
-    {id:'tiburon',g:'apuestas',n:'Tiburón',d:'Beneficio total en apuestas (monedas)',m:'beneficio',t:[300,1500,6000]}
+    {id:'tiburon',g:'apuestas',n:'Tiburón',d:'Beneficio total en apuestas (monedas)',m:'beneficio',t:[300,1500,6000]},
+    {id:'s-kirk',g:'secretos',sec:1,n:'Kirkified',d:'Has conseguido la carta de Charlie Kirk',m:'s-kirk',card:'esp-charlie-kirk',t:[1]},
+    {id:'s-xavi',g:'secretos',sec:1,n:'Maybe its my person',d:'Has conseguido a Xavi mirando a cámara',m:'s-xavi',card:'esp-xavi-camara',t:[1]},
+    {id:'s-vini',g:'secretos',sec:1,n:'Eu farei x20',d:'Has conseguido a Vinícius con el balón de playa',m:'s-vini',card:'esp-vinicius',t:[1]},
+    {id:'s-ranks',g:'secretos',sec:1,n:'Noelia quiere chatear contigo',d:'Has conseguido la carta de Ranks',m:'s-ranks',card:'esp-ranks',t:[1]},
+    {id:'s-cono',g:'secretos',sec:1,n:'Carta I-cono',d:'Has conseguido la carta de Arbeloa',m:'s-cono',card:'esp-arbeloa-cono',t:[1]}
   ].concat(CLUBES.map(function(c){return{id:'club-'+c[0],g:'clubes',n:c[1],d:'Escudo, estadio, entrenador y capitán del '+c[2],m:'club-'+c[0],t:[4]}}));
   var NIV=['','Bronce','Plata','Oro'];
   function nivelDe(def,v){var n=0;def.t.forEach(function(u){if(v>=u)n++});
@@ -50,9 +58,9 @@
     var porClub={};pool.forEach(function(c){if(c.k&&c.k!=='jug')return;(porClub[c.c]=porClub[c.c]||[]).push(c.id)});
     // piezas de cada club: escudo, estadio, entrenador y capitán
     var piezas={};pool.forEach(function(c){if(c.k==='esc'||c.k==='est'||c.k==='ent'||(c.t&&c.t.indexOf('Capitán')>=0&&(!c.k||c.k==='jug')))(piezas[c.c]=piezas[c.c]||[]).push(c.id)});
-    var rarOf={},kOf={},hOf={};pool.forEach(function(c){rarOf[c.id]=c.r;kOf[c.id]=c.k||'jug';hOf[c.id]=!!c.h});
+    var rarOf={},kOf={},hOf={},mOf={},oroOf={};pool.forEach(function(c){rarOf[c.id]=c.r;kOf[c.id]=c.k||'jug';hOf[c.id]=!!c.h;mOf[c.id]=c.m;oroOf[c.id]=c.th==='oro'});
     for(var x=0;x<nP;x++){var m={exactos:0,puntos:0,exJor:0,racha:0,pleno:0,mvp:0,mvpRacha:0,lider:0,lvp:0,
-        sobres:0,distintos:0,equipos:0,idolos:0,especiales:0,secretos:0,tratos:0,ventas:0,dia7:0,apuestas:0,ganadas:0,exactas:0,cuotaAlta:0,beneficio:0};
+        sobres:0,distintos:0,equipos:0,idolos:0,especiales:0,mitos:0,leyendas:0,bdo:0,secretos:0,tratos:0,ventas:0,dia7:0,apuestas:0,ganadas:0,exactas:0,cuotaAlta:0,beneficio:0};
       // porra
       var rc=0;(ctx.partidos||[]).forEach(function(p){var v=p.pts[x];m.puntos+=v;if(v===5)m.exactos++;if(v>0){rc++;if(rc>m.racha)m.racha=rc}else rc=0});
       var cum=[];for(var i=0;i<nP;i++)cum.push(0);var mr=0;
@@ -66,13 +74,14 @@
       var inv=C.inv[x]||{},ids=Object.keys(inv).filter(function(id){return inv[id]>0});
       m.sobres=C.sobres[x]||0;m.distintos=ids.filter(function(id){return !hOf[id]||true}).length;
       for(var c in porClub){var l=porClub[c];if(l.length&&l.every(function(id){return inv[id]>0}))m.equipos++}
-      ids.forEach(function(id){var k=kOf[id];if(rarOf[id]==='Ídolo'&&(k==='jug'||k==='ido'))m.idolos++;if(k==='mvp'||k==='esp'||k==='leg')m.especiales++;if(hOf[id])m.secretos++});
+      ids.forEach(function(id){var k=kOf[id];if(rarOf[id]==='Ídolo'&&(k==='jug'||k==='ido'))m.idolos++;if(k==='mvp'||k==='esp')m.especiales++;if(k==='leg'){if(mOf[id]==='Mito')m.mitos++;else m.leyendas++}if(k==='esp'&&oroOf[id])m.bdo++;if(hOf[id])m.secretos++});
       for(var u in (C.ofertas||{})){var o=C.ofertas[u];if(o.estado==='aceptada'&&(o.from===x||o.to===x))m.tratos++}
       m.ventas=C.ventas[x]||0;
       for(var k in (ctx.cro||{})){var p=k.split('.');if(p[0]==='d'&&+p[1]===x&&Array.isArray(ctx.cro[k])&&ctx.cro[k][0]===7)m.dia7++}
       // apuestas
       (ctx.bets||[]).forEach(function(b){if(b.x!==x||b.st==='pend')return;m.apuestas++;m.beneficio+=b.pay-b.stake;
         if(b.st==='win'){m.ganadas++;if(b.t==='e')m.exactas++;if(b.t==='r'&&b.q>=4)m.cuotaAlta++}});
+      LISTA.forEach(function(d){if(d.card)m[d.m]=inv[d.card]>0?1:0});
       CLUBES.forEach(function(c){var inv2=inv;m['club-'+c[0]]=(piezas[c[0]]||[]).filter(function(id){return inv2[id]>0}).length});
       var lg=LISTA.map(function(d){var v=m[d.m],n=nivelDe(d,v);return{id:d.id,nivel:n,valor:v,sig:n<d.t.length?d.t[n]:null}});
       out.push({m:m,l:lg})}
