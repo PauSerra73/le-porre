@@ -1353,18 +1353,18 @@ function memFav(t){
   const sg=v=>v>0?'+'+v:v<0?'−'+-v:'0';
   return `<div class="duo" style="margin:0 0 12px">${card('fav','Equipo favorito',f,fm,o=>sg(o.d)+' pts de más')}${card('lvp','Equipo más odiado',h,hm,o=>sg(o.d)+' pts de menos')}</div>`}
 // XIs: tu once ideal con tus cartas. Se guarda en S.cro['xi.<jugador>']=[formación, [11 ids ('' = hueco)], hora]. Cada uno edita el suyo; los demás se pueden mirar.
-const LI='Lateral izquierdo',LD='Lateral derecho',DFC='Defensa central',MCD='Pivote',MC='Mediocentro',INT='Interior',MP='Mediapunta',EI='Extremo izquierdo',ED='Extremo derecho',DC='Delantero centro',SD='Segundo delantero',GK='Portero';
+const LI='Lateral izquierdo',LD='Lateral derecho',DFC='Defensa central',MCD='Pivote',MC='Mediocentro',MP='Mediapunta',EI='Extremo izquierdo',ED='Extremo derecho',DC='Delantero centro',GK='Portero';
 // Cada hueco es una posición o una lista de posiciones válidas (la primera es la principal): p.ej. el lateral de una defensa de 3 puede ser LI o DFC.
-const XI_F={'433':{n:'4-3-3',r:[[GK],[LI,DFC,DFC,LD],[[INT,MC],[MCD,MC],[INT,MC]],[EI,[DC,SD],ED]]},
- '442':{n:'4-4-2',r:[[GK],[LI,DFC,DFC,LD],[[EI,LI],[MC,MCD],[MC,MCD],[ED,LD]],[[DC,SD],[DC,SD]]]},
- '352':{n:'3-5-2',r:[[GK],[[DFC,LI],DFC,[DFC,LD]],[[LI,EI],[MC,MCD],[MCD,MC],[MC,MCD],[LD,ED]],[[DC,SD],[DC,SD]]]},
- '4231':{n:'4-2-3-1',r:[[GK],[LI,DFC,DFC,LD],[[MCD,MC],[MCD,MC]],[[EI,MP],[MP,MC],[ED,MP]],[DC]]},
- '532':{n:'5-3-2',r:[[GK],[[LI,EI],DFC,DFC,DFC,[LD,ED]],[[INT,MC],[MCD,MC],[INT,MC]],[[DC,SD],[DC,SD]]]},
- '343':{n:'3-4-3',r:[[GK],[[DFC,LI],DFC,[DFC,LD]],[[LI,EI],[MC,MCD],[MC,MCD],[LD,ED]],[EI,[DC,SD],ED]]}};
+const XI_F={'433':{n:'4-3-3',r:[[GK],[LI,DFC,DFC,LD],[MC,[MCD,MC],MC],[EI,DC,ED]]},
+ '442':{n:'4-4-2',r:[[GK],[LI,DFC,DFC,LD],[[EI,LI],[MC,MCD],[MC,MCD],[ED,LD]],[DC,DC]]},
+ '352':{n:'3-5-2',r:[[GK],[[DFC,LI],DFC,[DFC,LD]],[[LI,EI],[MC,MCD],[MCD,MC],[MC,MCD],[LD,ED]],[DC,DC]]},
+ '4231':{n:'4-2-3-1',r:[[GK],[LI,DFC,DFC,LD],[[MCD,MC],[MCD,MC]],[EI,MP,ED],[DC]]},
+ '532':{n:'5-3-2',r:[[GK],[[LI,EI],DFC,DFC,DFC,[LD,ED]],[MC,[MCD,MC],MC],[DC,DC]]},
+ '343':{n:'3-4-3',r:[[GK],[[DFC,LI],DFC,[DFC,LD]],[[LI,EI],[MC,MCD],[MC,MCD],[LD,ED]],[EI,DC,ED]]}};
 // Posiciones exactas (como en Transfermarkt): abreviatura, grupo y cuáles se parecen (por orden de cercanía) para ofrecer primero la posición exacta, luego las parecidas y luego el resto del grupo.
-const XI_AB={[GK]:'POR',[DFC]:'DFC',[LD]:'LD',[LI]:'LI',[MCD]:'MCD',[MC]:'MC',[INT]:'INT',[MP]:'MP',[ED]:'ED',[EI]:'EI',[DC]:'DC',[SD]:'SD'};
-const XI_G={[GK]:'POR',[DFC]:'DEF',[LD]:'DEF',[LI]:'DEF',[MCD]:'MED',[MC]:'MED',[INT]:'MED',[MP]:'MED',[ED]:'DEL',[EI]:'DEL',[DC]:'DEL',[SD]:'DEL'};
-const XI_AF={[GK]:[],[LD]:[LI,DFC,ED],[LI]:[LD,DFC,EI],[DFC]:[MCD,LD,LI],[MCD]:[MC,DFC,INT],[MC]:[MCD,INT,MP],[INT]:[MC,MP,ED,EI],[MP]:[INT,SD,MC,ED,EI],[ED]:[EI,MP,SD,DC,INT],[EI]:[ED,MP,SD,DC,INT],[DC]:[SD,ED,EI,MP],[SD]:[DC,MP,ED,EI]};
+const XI_AB={[GK]:'POR',[DFC]:'DFC',[LD]:'LD',[LI]:'LI',[MCD]:'MCD',[MC]:'MC',[MP]:'MP',[ED]:'ED',[EI]:'EI',[DC]:'DC'};
+const XI_G={[GK]:'POR',[DFC]:'DEF',[LD]:'DEF',[LI]:'DEF',[MCD]:'MED',[MC]:'MED',[MP]:'MED',[ED]:'DEL',[EI]:'DEL',[DC]:'DEL'};
+const XI_AF={[GK]:[],[LD]:[LI,DFC,ED],[LI]:[LD,DFC,EI],[DFC]:[MCD,LD,LI],[MCD]:[MC,DFC],[MC]:[MCD,MP],[MP]:[MC,ED,EI],[ED]:[EI,MP,DC],[EI]:[ED,MP,DC],[DC]:[ED,EI,MP]};
 const XI_GN={POR:'Porteros',DEF:'Defensas',MED:'Centrocampistas',DEL:'Delanteros'};
 // Cercanía de una carta a una posición: 0 exacta, 1 otra posición suya, 2 posición parecida, 3 resto del grupo (o sin posición concreta), 4 otro grupo.
 const xiW=w=>Array.isArray(w)?w:[w];
@@ -1389,7 +1389,7 @@ function crXI(){
   h+=`<div class="xip"><svg class="xipl" viewBox="0 0 68 105" preserveAspectRatio="none" aria-hidden="true"><rect x="2" y="2" width="64" height="101"/><line x1="2" y1="52.5" x2="66" y2="52.5"/><circle cx="34" cy="52.5" r="9.15"/><circle class="sp" cx="34" cy="52.5" r=".7"/><rect x="13.84" y="2" width="40.32" height="16.5"/><rect x="24.84" y="2" width="18.32" height="5.5"/><rect x="13.84" y="86.5" width="40.32" height="16.5"/><rect x="24.84" y="97.5" width="18.32" height="5.5"/><circle class="sp" cx="34" cy="13" r=".7"/><circle class="sp" cx="34" cy="92" r=".7"/><path d="M27.3 18.5A9.15 9.15 0 0 0 40.7 18.5"/><path d="M27.3 86.5A9.15 9.15 0 0 1 40.7 86.5"/><path d="M2 4A2 2 0 0 0 4 2"/><path d="M64 2A2 2 0 0 0 66 4"/><path d="M2 101A2 2 0 0 1 4 103"/><path d="M66 101A2 2 0 0 0 64 103"/></svg><div class="xirs">${rows.reverse().join('')}</div></div>`;
   const n=ids.filter(Boolean).length;h+=`<p class="sub">${n} / 11 jugadores${mine?'. Toca un hueco para elegir a quién poner.':'.'}</p>`;
   if(mine&&xiSel>=0){const want=pos[xiSel],used=new Set(ids.filter((_,i)=>i!==xiSel));
-    const rk=c=>c.k=='jug'||!c.k?RCOL.indexOf(c.r):5+(9-crRangoEsp(c));
+    const rk=c=>c.th==='oro'?10:c.k=='leg'?(c.m=='Leyenda'?9:8):c.k=='mvp'?7:(c.k=='esp'||c.r==='Ídolo')?6:RCOL.indexOf(c.r); // Balón de Oro, Leyenda, Mito, MVP, Ídolo (y especiales), Crack, Estrella, Titular, Rotación
     const L=CR.filter(c=>inv[c.id]>0&&!['esc','est','ent'].includes(c.k)&&!c.h&&c.th!=='fun'&&!/^fun-/.test(c.id)&&!used.has(c.id)).map(c=>({c,t:xiTier(c,want)})).filter(o=>xiAll||o.t[0]<4)
       .sort((a,b)=>a.t[0]-b.t[0]||a.t[2]-b.t[2]||a.t[1]-b.t[1]||rk(b.c)-rk(a.c)||a.c.n.localeCompare(b.c.n));
     const W=xiW(want),hd=['Posición exacta: '+W.join(' o ').toLowerCase(),'También pueden jugar de '+W.join(' o ').toLowerCase(),'Posiciones parecidas','Resto de '+[...new Set(W.map(w=>XI_GN[XI_G[w]].toLowerCase()))].join(' y '),'Otras posiciones'];let last=-1;

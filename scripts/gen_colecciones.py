@@ -205,5 +205,16 @@ if os.path.exists(_pos):
         if not r: continue
         if r["posicion_exacta"]: c["pe"] = r["posicion_exacta"]
         if r["otras_posiciones"]: c["ps"] = [x for x in r["otras_posiciones"].split("|") if x]
+# El juego no tiene "Interior" ni "Segundo delantero": se funden con Mediocentro y Delantero centro.
+_FUS = {"Interior": "Mediocentro", "Segundo delantero": "Delantero centro"}
+for c in d:
+    if c.get("pe") in _FUS: c["pe"] = _FUS[c["pe"]]
+    if c.get("ps"):
+        _ps = []
+        for x in c["ps"]:
+            x = _FUS.get(x, x)
+            if x != c.get("pe") and x not in _ps: _ps.append(x)
+        if _ps: c["ps"] = _ps
+        else: c.pop("ps", None)
 json.dump(d, open(p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 print(sum(1 for c in d if c.get("k")=="leg"), "leyendas;", sum(1 for c in d if c.get("k")=="ent"), "entrenadores,", sum(1 for c in d if c.get("k")=="ent" and c.get("f")), "con foto;", sum(1 for c in d if c.get("k")=="est" and c.get("f")), "estadios con dibujo;", sum(1 for c in d if c.get("k") == "esc"), "escudos;", sum(1 for c in d if c.get("k") == "est"), "estadios")
