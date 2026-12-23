@@ -61,7 +61,7 @@ t(d.sobres[1]==0&&d.gasto[1]==0,'ignora venta sin cromo / sobre inválido / juga
 // 6) cartas de jugador especiales (mvp/esp): sin sobre propio; entran en la ranura Ídolo de cualquier sobre con el mismo peso que cada Ídolo. Ídolos (ido) congelado: no sale. h = oculta hasta conseguirla
 {const D2=require('./datos/cromos.json'),pool2=D2.map(p=>({id:p.id,r:p.r,k:p.k||'jug'})),kOf=Object.fromEntries(pool2.map(c=>[c.id,c.k]));
  const DROP=['mvp','esp'],esp=pool2.filter(c=>DROP.includes(c.k));t(esp.length==27&&esp.every(c=>c.r=='Ídolo'),'27 cartas especiales que caen, todas Ídolo');
- t(D2.filter(c=>c.h).map(c=>c.id).sort().join()=='esp-alves-predicador,esp-arbeloa-cono,esp-aupa-athletic,esp-charlie-kirk,esp-figo-traidor,esp-freestyle-rankings,esp-greenwood,esp-hustle-hard,esp-llorente-sol,esp-morata-sueno,esp-owono-balon,esp-ruben-castro,esp-vinicius,esp-xavi-camara,ido-sadiq','Todos los especiales sin categoría (rosa) salen como ??? en el álbum hasta conseguirlos');
+ t(D2.filter(c=>c.h).map(c=>c.id).sort().join()=='esp-alves-predicador,esp-arbeloa-cono,esp-aupa-athletic,esp-charlie-kirk,esp-figo-traidor,esp-greenwood,esp-hustle-hard,esp-llorente-sol,esp-morata-sueno,esp-owono-balon,esp-ranks,esp-ruben-castro,esp-vinicius,esp-xavi-camara,ido-sadiq','Todos los especiales sin categoría (rosa) salen como ??? en el álbum hasta conseguirlos');
  t(C.SOBRES.elite.min=='Crack','élite garantiza Crack');
  const ley=pool2.filter(c=>c.r=='Ídolo'&&(c.k=='jug'||DROP.includes(c.k))).length;
  const cnt={};for(let i=0;i<60000;i++){C.abrirSobre(pool2,'elite').forEach(id=>{cnt[id]=(cnt[id]||0)+1})}

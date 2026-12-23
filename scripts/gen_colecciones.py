@@ -103,7 +103,7 @@ ESPECIALES2 = [
     ("morata-sueno", "Morata", "LEG", "DEL", "21", "Cumpliendo su sueño"),
     ("figo-traidor", "Luís Figo", "RMA", "MED", "10", "El traidor"), ("xavi-camara", "Xavi Hernández", "BAR", "MED", "6", "Mirando a cámara"),
     ("owono-balon", "Jesús Owono", "AND", "POR", "25", "Balón"), ("hustle-hard", "Hustle Hard", "MAR", "DEL", "11", "Especial"),
-    ("freestyle-rankings", "Freestyle Rankings", "SPG", "MED", "17", "Especial"),
+    ("ranks", "Ranks", "SPG", "MED", "17", "Especial"),
 ]
 for id_, n, c, pos, dor, m in ESPECIALES2:
     f = os.path.join(RAIZ, "cromos", "esp-" + id_ + ".webp")
