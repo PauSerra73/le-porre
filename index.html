@@ -157,8 +157,10 @@ nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20
 .seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
 .seg4{grid-template-columns:repeat(4,1fr);gap:6px}.seg4 button{padding-left:4px;padding-right:4px}
 .xibar{display:flex;gap:8px;margin:8px 0}.xibar select{flex:1}.xibar button{flex:none}
-.xip{background:linear-gradient(180deg,#1f8f4d,#16723c);border:2px solid #e9f5ec;border-radius:14px;padding:10px 4px;display:flex;flex-direction:column;gap:8px;position:relative;box-shadow:inset 0 0 0 2px rgba(255,255,255,.18)}
-.xip:before{content:'';position:absolute;left:8%;right:8%;top:50%;border-top:2px solid rgba(255,255,255,.35)}
+.xip{position:relative;aspect-ratio:68/105;border-radius:12px;overflow:hidden;border:3px solid #eaf3ec;box-shadow:0 2px 8px rgba(0,0,0,.25);background:repeating-linear-gradient(180deg,#2e9b56 0 10%,#278a4a 10% 20%)}
+.xip .xipl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.xip .xipl *{fill:none;stroke:rgba(255,255,255,.85);stroke-width:.45;vector-effect:non-scaling-stroke}.xip .xipl .sp{fill:rgba(255,255,255,.85);stroke:none}
+.xirs{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-around;padding:3.5% 2%}
 .xir{display:flex;justify-content:space-around;align-items:center;position:relative}
 .xis{width:17.5%;aspect-ratio:3/4;padding:0;border:0;background:none;border-radius:6px;container-type:inline-size;position:relative}.xis .cromo{width:100%;height:100%}
 .xis.empty{border:2px dashed rgba(255,255,255,.65);background:rgba(255,255,255,.1);color:#fff;display:flex;align-items:center;justify-content:center;font:800 22px var(--d)}.xis.empty small{display:block;font:700 10px var(--b);opacity:.85}
@@ -1375,7 +1377,7 @@ function crXI(){
   h+=`<div class="xibar"><select id="xif" aria-label="Formación" ${mine?'':'disabled'}>${Object.entries(XI_F).map(([k,o])=>`<option value="${k}" ${k==f?'selected':''}>${o.n}</option>`).join('')}</select>${mine?`<button data-xiclr="1" ${ids.some(Boolean)?'':'disabled'}>Vaciar</button>`:''}</div>`;
   let i0=0;const rows=XI_F[f].r.map(row=>{const cells=row.map(p=>{const i=i0++,id=ids[i],c=id&&CRB[id];
     return `<button class="xis ${c?'':'empty'} ${xiSel===i?'sel':''}" data-xislot="${i}" ${mine?'':'disabled'} aria-label="${p} ${c?c.n:'vacío'}">${c?cromoHTML(c,'',true):`<span>${mine?'+':''}<small>${XI_AB[p]}</small></span>`}</button>`});return `<div class="xir">${cells.join('')}</div>`});
-  h+=`<div class="xip">${rows.reverse().join('')}</div>`;
+  h+=`<div class="xip"><svg class="xipl" viewBox="0 0 68 105" preserveAspectRatio="none" aria-hidden="true"><rect x="2" y="2" width="64" height="101"/><line x1="2" y1="52.5" x2="66" y2="52.5"/><circle cx="34" cy="52.5" r="9.15"/><circle class="sp" cx="34" cy="52.5" r=".7"/><rect x="13.84" y="2" width="40.32" height="16.5"/><rect x="24.84" y="2" width="18.32" height="5.5"/><rect x="13.84" y="86.5" width="40.32" height="16.5"/><rect x="24.84" y="97.5" width="18.32" height="5.5"/><circle class="sp" cx="34" cy="13" r=".7"/><circle class="sp" cx="34" cy="92" r=".7"/><path d="M27.3 18.5A9.15 9.15 0 0 0 40.7 18.5"/><path d="M27.3 86.5A9.15 9.15 0 0 1 40.7 86.5"/><path d="M2 4A2 2 0 0 0 4 2"/><path d="M64 2A2 2 0 0 0 66 4"/><path d="M2 101A2 2 0 0 1 4 103"/><path d="M66 101A2 2 0 0 0 64 103"/></svg><div class="xirs">${rows.reverse().join('')}</div></div>`;
   const n=ids.filter(Boolean).length;h+=`<p class="sub">${n} / 11 jugadores${mine?'. Toca un hueco para elegir a quién poner.':'.'}</p>`;
   if(mine&&xiSel>=0){const want=pos[xiSel],used=new Set(ids.filter((_,i)=>i!==xiSel));
     const rk=c=>c.k=='jug'||!c.k?RCOL.indexOf(c.r):5+(9-crRangoEsp(c));
