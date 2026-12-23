@@ -1076,7 +1076,7 @@ function crSellOne(id,n){
   if(me===null)return;const have=econ().C.inv[me][id]||0,k=Math.min(n,have-1);if(k<=0)return;
   const key=Cromos.claveVenta(me,Cromos.uid()),v=[id,k,Date.now()];S.cro[key]=v;touch('set','cro',key,v)}
 function crSellAll(){if(me===null)return;Cromos.repetidos(econ().C.inv[me]).forEach(([id,n])=>crSellOne(id,n))}
-const crVal=id=>Cromos.VENTA[CRB[id].k=='leg'&&CRB[id].m=='Mito'?'Mito':CRB[id].r];
+const crVal=id=>Cromos.VENTA[CRB[id].r];
 // crCromo: dibuja un cromo (si no lo tienes, silueta gris).
 const crCromo=(p,own)=>cromoHTML(own?p:{...p,f:null},'',true);
 // Revelación del sobre carta a carta. Orden: monedas (solo diario) → club (escudo, estadio, entrenador) → Rotación → Titular → Estrella → Crack → especiales.
@@ -1102,9 +1102,9 @@ function crSobres(){
     <div class="dstreak">${Cromos.DIARIO.map((_,i)=>`<i class="${i+1<di.dia||(!di.listo&&i+1==di.dia)?'on':i+1==di.dia?'now':''}">${i+1}</i>`).join('')}</div>
     <button class="openb" data-crdaily="1" ${di.listo?'':'disabled'}>${di.listo?'Abrir sobre diario':'Vuelve mañana'}</button></div>`}
   h+=Object.entries(Cromos.SOBRES).map(([k,s])=>{
-    const sm=!!s.solo,t=sm?1:Object.values(s.pesos).reduce((a,b)=>a+b,0);
-    const desc=sm?`${s.n} cartas: solo Mitos y Leyendas · al menos ${s.minMito} Mito garantizado · sin cartas de club ni especiales`:`${s.n} cartas: ${s.n-1-(s.esp?1:0)} jugadores + 1 escudo, estadio o entrenador${s.esp?' + 1 carta especial o Ídolo garantizada':''}${s.min?' · al menos 1 '+s.min+' o mejor':''}`;
-    const odds=sm?`<span class="o-idolo">${Math.round(s.ley*100)}%<small>Leyenda</small></span><span class="o-crack">${Math.round((1-s.ley)*100)}%<small>Mito</small></span>`:RCOL.map(r=>`<span class="o-${rcls(r)}">${(s.pesos[r]/t*100).toFixed(s.pesos[r]/t<.05?1:0).replace('.',',')}%<small>${r}</small></span>`).join('');
+    const sm=!!s.mito,t=Object.values(s.pesos).reduce((a,b)=>a+b,0);
+    const desc=sm?`${s.n} cartas: ${s.n-1} jugadores + 1 Mito garantizado (con un ${Math.round(s.ley*100)}% de que sea Leyenda) · sin carta de club`:`${s.n} cartas: ${s.n-1-(s.esp?1:0)} jugadores + 1 escudo, estadio o entrenador${s.esp?' + 1 carta especial o Ídolo garantizada':''}${s.min?' · al menos 1 '+s.min+' o mejor':''}`;
+    const odds=RCOL.map(r=>`<span class="o-${rcls(r)}">${(s.pesos[r]/t*100).toFixed(s.pesos[r]/t<.05?1:0).replace('.',',')}%<small>${r}</small></span>`).join('')+(sm?`<span class="o-idolo">${Math.round(s.ley*100)}%<small>Mito→Leyenda</small></span>`:'');
     return `<div class="card"><div class="pk"><div class="pkimg ${k=='elite'?'e':k=='especial'?'s':sm?'m':'b'}">${s.n}</div><div><h3>${s.nombre}</h3><p>${desc}</p></div></div>
     <div class="odds">${odds}</div>
     <button class="openb" data-crpack="${k}" ${me===null||saldo<s.precio?'disabled':''}>Abrir · ${coinIcon}${num(s.precio)}</button></div>`}).join('');

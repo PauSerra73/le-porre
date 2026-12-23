@@ -18,8 +18,8 @@
     elite:{nombre:'Sobre élite',precio:450,n:10,pesos:{Rotación:8,Titular:52,Estrella:28,Crack:10,Ídolo:2},min:'Crack',leg:.005},   // leg = probabilidad por cada carta de jugador de que sea un Histórico (k leg); solo en este sobre
     // Sobre especial: 10 cartas = 8 jugadores (1 Crack o mejor) + 1 carta de club + 1 carta garantizada al azar entre mvp, esp, leg y los jugadores de rareza Ídolo.
     especial:{nombre:'Sobre especial',precio:750,n:10,pesos:{Rotación:8,Titular:52,Estrella:28,Crack:10,Ídolo:2},min:'Crack',esp:1},
-    // Sobre Mitos y Leyendas: 5 cartas, todas Mito o Leyenda (k leg). Cada carta es Leyenda con probabilidad ley (si no, Mito) y siempre hay al menos 1 Mito. Sin cartas de club ni otras especiales.
-    mitos:{nombre:'Mitos y Leyendas',precio:1100,n:5,solo:'leg',ley:.3,minMito:1}
+    // Sobre Mitos y Leyendas: 5 cartas = 4 jugadores normales (mismas probabilidades que el básico, sin cartas especiales) + 1 carta garantizada Mito, que con probabilidad ley es una Leyenda. Sin carta de club.
+    mitos:{nombre:'Mitos y Leyendas',precio:600,n:5,pesos:{Rotación:26,Titular:58,Estrella:12,Crack:3.5,Ídolo:.25},min:null,mito:1,ley:.12}
   };
   // Los sobres de 5 cartas que ya se abrieron antes del cambio siguen valiendo (con su precio de entonces).
   var ANTIGUO={basico:90,elite:300},COMBO=['esc','est','ent'];
@@ -38,22 +38,18 @@
     {coins:[75,150],pesos:{Rotación:12,Titular:45,Estrella:33,Crack:9,Ídolo:1}},
     {coins:[100,250],pesos:{Rotación:5,Titular:40,Estrella:40,Crack:13,Ídolo:2},min:'Estrella'}];
   // Lo que se cobra por vender un repetido (siempre queda al menos 1 de cada cromo). Más bajo que el coste esperado del sobre: no se puede "fabricar" monedas.
-  var VENTA={Rotación:3,Titular:7,Estrella:24,Crack:75,Ídolo:300,Mito:150,Especial:7};
-  // Rareza a efectos de venta: los Mitos valen menos que el resto de Ídolos (Leyendas, MVP, especiales).
-  function rarVenta(c){return c.k==='leg'&&c.m==='Mito'?'Mito':c.r}
+  var VENTA={Rotación:3,Titular:7,Estrella:24,Crack:75,Ídolo:300,Especial:7};
   function rnd(){if(typeof crypto!=='undefined'&&crypto.getRandomValues){return crypto.getRandomValues(new Uint32Array(1))[0]/4294967296}return Math.random()}
   function pick(pesos,min){var rs=RAREZAS.slice(Math.max(0,RAREZAS.indexOf(min||'Rotación')));var t=0,i;for(i=0;i<rs.length;i++)t+=pesos[rs[i]]||0;var u=rnd()*t;for(i=0;i<rs.length;i++){u-=pesos[rs[i]]||0;if(u<0)return rs[i]}return rs[rs.length-1]}
   // pool: lista de cromos {id,r}. Devuelve los ids de un sobre nuevo.
   function abrirSobre(pool,tipo){var s=SOBRES[tipo];if(!s)return null;
-    if(s.solo){var L=pool.filter(function(c){return c.k===s.solo}),M=L.filter(function(c){return c.m==='Mito'}),Y=L.filter(function(c){return c.m!=='Mito'});if(!L.length)return null;if(!M.length||!Y.length){M=Y=L}
-      var o=[],i;for(i=0;i<s.n;i++){var a=rnd()<s.ley?Y:M;o.push(a[Math.floor(rnd()*a.length)].id)}
-      if(M!==Y&&!o.some(function(id){return M.some(function(c){return c.id===id})}))o[Math.floor(rnd()*s.n)]=M[Math.floor(rnd()*M.length)].id;
-      return o}
-var poolAll=pool,ext=pool.filter(function(c){return COMBO.indexOf(c.k)>=0});pool=pool.filter(esJug);var por={};pool.forEach(function(c){(por[c.r]=por[c.r]||[]).push(c.id)});
+var poolAll=pool,ext=pool.filter(function(c){return COMBO.indexOf(c.k)>=0});pool=pool.filter(s.mito?function(c){return !c.k||c.k==='jug'}:esJug);var por={};pool.forEach(function(c){(por[c.r]=por[c.r]||[]).push(c.id)});
     var esp=s.esp?poolAll.filter(function(c){return ESPECIALES.indexOf(c.k)>=0||((!c.k||c.k==='jug')&&c.r==='Ídolo')}):[],legs=s.leg?poolAll.filter(function(c){return c.k==='leg'}):[];
-    var nj=s.n-(ext.length?1:0)-(esp.length?1:0),out=[],g=s.min?Math.floor(rnd()*nj):-1;
+    if(s.mito)ext=[];var MY=s.mito?poolAll.filter(function(c){return c.k==='leg'&&c.m==='Mito'}):[],LY=s.mito?poolAll.filter(function(c){return c.k==='leg'&&c.m!=='Mito'}):[];
+    var nj=s.n-(ext.length?1:0)-(esp.length?1:0)-(s.mito?1:0),out=[],g=s.min?Math.floor(rnd()*nj):-1;
     for(var i=0;i<nj;i++){if(legs.length&&rnd()<s.leg){out.push(legs[Math.floor(rnd()*legs.length)].id);continue}
       var r=pick(s.pesos,i===g?s.min:null);var l=por[r];if(!l||!l.length){l=pool.map(function(c){return c.id})}out.push(l[Math.floor(rnd()*l.length)])}
+    if(s.mito){var pm=(LY.length&&rnd()<s.ley)?LY:(MY.length?MY:LY);if(pm.length)out.push(pm[Math.floor(rnd()*pm.length)].id)}
     if(ext.length)out.push(ext[Math.floor(rnd()*ext.length)].id);
     if(esp.length)out.push(esp[Math.floor(rnd()*esp.length)].id);
     return out}
@@ -63,7 +59,7 @@ var poolAll=pool,ext=pool.filter(function(c){return COMBO.indexOf(c.k)>=0});pool
     return{coins:d.coins[0]+Math.floor(rnd()*(d.coins[1]-d.coins[0]+1)),ids:out}}
   function uid(){return Date.now().toString(36)+Math.floor(rnd()*46656).toString(36)}
   // cro: el objeto S.cro. pool: lista de cromos. nJug: nº de jugadores. Devuelve {inv[x]={id:n}, gasto[x], ventas[x], sobres[x]}.
-  function derivar(cro,pool,nJug){var rar={};pool.forEach(function(c){rar[c.id]=rarVenta(c)});
+  function derivar(cro,pool,nJug){var rar={};pool.forEach(function(c){rar[c.id]=c.r});
     var ev=[],ofe={};for(var k in (cro||{})){var p=k.split('.'),v=cro[k],x=+p[1];if(!(x>=0&&x<nJug)||!Array.isArray(v))continue;
       if(p[0]==='p'&&SOBRES[v[0]]&&Array.isArray(v[1])&&(v[1].length===SOBRES[v[0]].n||(v[1].length===5&&ANTIGUO[v[0]]))&&v[1].every(function(i){return rar[i]}))ev.push({t:'p',x:x,v:v,ts:+v[2]||0,k:k});
       else if(p[0]==='s'&&rar[v[0]]&&v[1]>0&&v[1]%1===0)ev.push({t:'s',x:x,v:v,ts:+v[2]||0,k:k});
