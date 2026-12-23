@@ -1,6 +1,6 @@
 /* Render de cromos. Datos: datos/cromos.json (id,n,eq,c,pos,d,r,t,f). Escudos: escudos/<c>.png */
 (function(w){
-  var CV='?v=20261223x';  // sube este valor cuando cambies una foto, para que los móviles no usen la copia vieja
+  var CV='?v=20261223z1';  // sube este valor cuando cambies una foto, para que los móviles no usen la copia vieja
   // Etiquetas del lateral: Fichajazo manda sobre Promesa y Veterano, que mandan sobre Canterano; Canterano solo sale si no hay ninguna de las dos. Goleador sigue congelado (irá en una colección aparte).
   var SHOW=['Promesa','Veterano'];
   // Fichajazo (fichaje del último mercado de verano) va por encima de Promesa y Veterano: si lo tiene, sale solo.
