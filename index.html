@@ -150,7 +150,7 @@ nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20
 .pk .pkimg,.pkt .pkimg.e{background:linear-gradient(160deg,#4fd5ff,#1250b8)}.pk .pkimg,.pkt .pkimg.s{background:linear-gradient(160deg,#c42a55,#2a0a12)}.pk .pkimg,.pkt .pkimg.t{background:linear-gradient(160deg,#ffcf5a,#b8741a)}.secs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:12px 0}.secs button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 1px;line-height:1.15;font-size:12.5px;min-width:0}.secs button small{font:600 12px var(--b);opacity:.8}.secs button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
 .pkgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;align-items:start}.pkt{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 10px 10px;display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}.pkt .pkimg{width:56px}.pkt h3{margin:8px 0 0;font:800 16px/1.1 var(--d);text-transform:uppercase}.pkt .pkp{margin:2px 0 0;font-size:12px;color:var(--muted)}.pkt .openb{margin-top:8px}
 .pki{position:absolute;top:2px;right:2px;width:34px;height:30px;padding:0;border:0;background:none;font:800 20px/1 var(--b);color:var(--muted);letter-spacing:1px}.pkt.op .pki{color:var(--accent)}
-.pkinfo{width:100%;text-align:left;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}.pkinfo[hidden]{display:none}.pkinfo p{margin:0 0 6px;font-size:12px;color:var(--muted)}.pkinfo .odds{grid-template-columns:repeat(3,1fr);margin:6px 0 0}.pkinfo .dstreak{gap:3px;margin:6px 0 0}.pkinfo .dstreak i{font-size:11px;padding:5px 0}
+.pkinfo{width:100%;text-align:left;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}.pkinfo[hidden]{display:none}.pkinfo p{margin:0 0 6px;font-size:12px;color:var(--muted)}.pkinfo .odds{grid-template-columns:repeat(3,1fr);margin:6px 0 0}.dstreak.dtile{width:100%;gap:2px;margin:8px 0 0}.dstreak.dtile i{font-size:10.5px;padding:5px 0;min-width:0}
 .pk h3{margin:0;font:800 22px/1.1 var(--d);text-transform:uppercase}
 .pk p{margin:2px 0 0;font-size:12px;color:var(--muted)}
 .odds{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:10px 0 2px;font-size:11px;text-align:center}
@@ -1101,15 +1101,15 @@ function crSobres(){
   const saldo=me===null?0:econ().E[me].saldo,di=dailyInfo();
   h+='<div class="pkgrid">';
   if(di){const D=Cromos.DIARIO[di.dia-1];
-    h+=`<div class="pkt"><button class="pki" data-crinfo="1" aria-label="Información del sobre diario">⋯</button><div class="pkimg d">${di.dia}</div><h3>Sobre diario</h3><p class="pkp">${di.listo?'Gratis · día '+di.dia+' de 7':'Ya abierto hoy'}</p>
-    <div class="pkinfo" hidden><p>3 cromos + entre ${D.coins[0]} y ${D.coins[1]} monedas${D.min?' · al menos 1 '+D.min+' o mejor':''}. Cada día seguido mejora el sobre.</p>
-    <div class="dstreak">${Cromos.DIARIO.map((_,i)=>`<i class="${i+1<di.dia||(!di.listo&&i+1==di.dia)?'on':i+1==di.dia?'now':''}">${i+1}</i>`).join('')}</div></div>
+    h+=`<div class="pkt"><button class="pki" data-crinfo="1" aria-label="Información del sobre diario">⋯</button><div class="pkimg d">${di.dia}</div><h3>Sobre diario</h3>
+    <div class="dstreak dtile">${Cromos.DIARIO.map((_,i)=>`<i class="${i+1<di.dia||(!di.listo&&i+1==di.dia)?'on':i+1==di.dia?'now':''}">${i+1}</i>`).join('')}</div>
+    <div class="pkinfo" hidden><p>${di.listo?'Gratis · día '+di.dia+' de 7 de tu racha. ':'Ya abierto hoy: vuelve mañana para seguir la racha. '}3 cromos + entre ${D.coins[0]} y ${D.coins[1]} monedas${D.min?' · al menos 1 '+D.min+' o mejor':''}. Cada día seguido mejora el sobre.</p></div>
     <button class="openb" data-crdaily="1" ${di.listo?'':'disabled'}>${di.listo?'Abrir':'Vuelve mañana'}</button></div>`}
   h+=Object.entries(Cromos.SOBRES).map(([k,s])=>{
     const sm=!!s.mito,t=Object.values(s.pesos).reduce((a,b)=>a+b,0);
     const desc=sm?`${s.n} cartas: ${s.n-1} jugadores + 1 Mito garantizado (con un ${Math.round(s.ley*100)}% de que sea Leyenda) · sin carta de club`:`${s.n} cartas: ${s.n-1-(s.esp?1:0)} jugadores + 1 escudo, estadio o entrenador${s.esp?' + 1 carta especial o Ídolo garantizada':''}${s.min?' · al menos 1 '+s.min+' o mejor':''}`;
     const odds=RCOL.map(r=>`<span class="o-${rcls(r)}">${(s.pesos[r]/t*100).toFixed(s.pesos[r]/t<.05?1:0).replace('.',',')}%<small>${r}</small></span>`).join('')+(sm?`<span class="o-idolo">${Math.round(s.ley*100)}%<small>Mito→Leyenda</small></span>`:'');
-    return `<div class="pkt"><button class="pki" data-crinfo="1" aria-label="Información de ${s.nombre}">⋯</button><div class="pkimg ${k=='elite'?'e':k=='especial'?'s':sm?'m':'b'}">${s.n}</div><h3>${s.nombre}</h3><p class="pkp">${s.n} cartas</p>
+    return `<div class="pkt"><button class="pki" data-crinfo="1" aria-label="Información de ${s.nombre}">⋯</button><div class="pkimg ${k=='elite'?'e':k=='especial'?'s':sm?'m':'b'}">${s.n}</div><h3>${s.nombre}</h3>
     <div class="pkinfo" hidden><p>${desc}</p><div class="odds">${odds}</div></div>
     <button class="openb" data-crpack="${k}" ${me===null||saldo<s.precio?'disabled':''}>${coinIcon}${num(s.precio)}</button></div>`}).join('')+'</div>';
   if(me===null)h+='<p class="sub">Entra con tu nombre (arriba) para abrir sobres.</p>';
