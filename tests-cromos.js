@@ -80,4 +80,13 @@ t(d.sobres[1]==0&&d.gasto[1]==0,'ignora venta sin cromo / sobre inválido / juga
  // históricos en élite: 9 cartas de jugador × 0,5% ≈ 4,4% de los sobres; nunca en básico ni diario
  let e=0,b=0,d=0;for(let i=0;i<40000;i++){if(C.abrirSobre(pool,'elite').some(id=>kOf[id]=='leg'))e++;if(C.abrirSobre(pool,'basico').some(id=>kOf[id]=='leg'))b++;if(C.abrirDiario(pool,7).ids.some(id=>kOf[id]=='leg'))d++}
  t(b==0&&d==0,'históricos no salen en básico ni diario');const pe=e/40000;t(pe>.03&&pe<.06,'históricos en élite ~4,4% de sobres: '+(pe*100).toFixed(2)+'%')}
+// 8) sobre Mitos y Leyendas (1100): 5 cartas, solo k leg, mínimo 1 Mito, ~30% Leyenda, sin club ni otras especiales; la venta de un Mito vale menos
+{const D3=require('./datos/cromos.json'),P=D3.map(p=>({id:p.id,r:p.r,k:p.k||'jug',m:p.m})),by=Object.fromEntries(P.map(c=>[c.id,c]));
+ const S=C.SOBRES.mitos;t(S&&S.precio==1100&&S.n==5,'sobre mitos: 1100 monedas, 5 cartas');
+ let mal=0,ley=0,tot=0,val=0;const N=30000,vistos=new Set();
+ for(let i=0;i<N;i++){const s=C.abrirSobre(P,'mitos');if(s.length!=5||s.some(id=>by[id].k!='leg')||!s.some(id=>by[id].m=='Mito'))mal++;s.forEach(id=>{vistos.add(id);tot++;if(by[id].m!='Mito')ley++;val+=C.VENTA[by[id].m=='Mito'?'Mito':by[id].r]})}
+ t(mal==0,'sobre mitos: composición ('+mal+' mal)');const pl=ley/tot;t(pl>.28&&pl<.36,'sobre mitos: % leyenda '+(pl*100).toFixed(1));
+ t(vistos.size==D3.filter(c=>c.k=='leg').length,'salen todos los mitos y leyendas en su sobre');console.log('mitos precio 1100 valor venta medio',(val/N).toFixed(0));t(val/N<1100,'EV venta < precio en el sobre mitos');
+ const ids=C.abrirSobre(P,'mitos'),cro={'p.5.a':['mitos',ids,1]},d=C.derivar(cro,P,8);t(d.gasto[5]==1100&&d.sobres[5]==1,'derivar cobra 1100 por el sobre mitos');
+ const cro2={'p.5.a':['basico',D3.slice(0,5).map(c=>c.id),1]},d2=C.derivar(cro2,P,8);t(d2.gasto[5]==90,'sobre básico antiguo de 5 sigue costando 90')}
 console.log('ok',ok,'bad',bad);
