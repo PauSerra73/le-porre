@@ -897,7 +897,7 @@ const rounds=()=>`<div class="round"><button data-j="-1" aria-label="Jornada ant
 // head: la cabecera de cada pantalla (título, subtítulo, botón Entrar/tu nombre, Admin y estado de sincronización).
 // tsegs: las tres subpestañas de Tabla (Clasificación · Miembros · Evolución).
 const tsegs=()=>`<div class="seg3">${[['clas','Clasificación'],['miembros','Miembros'],['evolucion','Evolución']].map(([k,l])=>`<button data-tsub="${k}" aria-pressed="${tsub==k}">${l}</button>`).join('')}</div>`;
-const head=(t,s)=>`<header class="top"><h1>${t}</h1><div style="display:flex;gap:6px;flex:none">${me===null?'':`<button class="adm coinbtn" data-t="apuestas" aria-label="Tus monedas">${coinIcon}${num(econ().E[me].saldo)}</button>`}${me===null?'<button class="adm" id="switch-me">Entrar</button>':`<button class="adm" data-menu="1" aria-haspopup="dialog" aria-label="Menú de ${P[me]}">${P[me]} <span aria-hidden="true" style="font-size:10px">▾</span>${LGS&&LGS.nw.length?'<i class="lgdot" aria-hidden="true"></i>':''}</button>`}${me===ADMIN_IDX?`<button class="adm" data-t="admin" aria-label="Admin" title="Admin" ${tab=='admin'?'aria-current="page"':''}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg></button>`:''}</div></header>${syncHtml()}${tab=='tabla'&&tsub!='logros'&&tsub!='euro'?tsegs():tab=='tabla'?'<button class="adm" data-tsub="clas" style="margin:0 0 8px">‹ Clasificación</button>':''}`;
+const head=(t,s)=>`<header class="top"><h1>${t}</h1><div style="display:flex;gap:6px;flex:none">${me===null?'':`<button class="adm coinbtn" data-t="apuestas" aria-label="Tus monedas">${coinIcon}${num(econ().E[me].saldo)}</button>`}${me===null?'<button class="adm" id="switch-me">Entrar</button>':`<button class="adm" data-menu="1" aria-haspopup="dialog" aria-label="Menú de ${P[me]}">${P[me]} <span aria-hidden="true" style="font-size:10px">▾</span>${LGS&&LGS.nw.length?'<i class="lgdot" aria-hidden="true"></i>':''}</button>`}</div></header>${syncHtml()}${tab=='tabla'&&tsub!='logros'&&tsub!='euro'?tsegs():tab=='tabla'?'<button class="adm" data-tsub="clas" style="margin:0 0 8px">‹ Clasificación</button>':''}`;
 // tbl: construye una tabla de LaLiga (3 puntos por victoria, 1 por empate) a partir de unos marcadores. Desempata por diferencia de goles y goles a favor.
 function tbl(pick){const R={};TT.forEach(c=>R[c]={c,pj:0,gf:0,gc:0,pts:0});let n=0;
  J.forEach((ms,j)=>ms.forEach((m,i)=>{const r=pick(j+'.'+i);if(!r)return;n++;
@@ -1072,9 +1072,9 @@ function betCard(j,i,X){const m=J[j][i],k=j+'.'+i,r=S.res[k],closed=started(j,i)
 /* CROMOS (sobres, colección y venta de repetidos). El motor está en cromos-engine.js y el dibujo en cromo.js.
    Se guardan solo eventos en S.cro (ver cromos-engine.js); el inventario y el gasto se calculan en econ(). */
 const CR_FTAGS=['Fichajazo','Promesa','Veterano','Canterano','Capitán'];
-const CR_SECS=[['jug','Jugadores'],['club','Club'],['esp','Especiales']];
+const CR_SECS=[['jug','Jugadores'],['club','Club'],['his','Históricos'],['esp','Especiales']];
 // Sección del álbum de cada carta: Club junta escudo+estadio+entrenador (una fila por club). Una carta con h:1 es un easter egg: no se ve ni cuenta en el álbum hasta que la consigues.
-const crSec=p=>({esc:'club',est:'club',ent:'club',mvp:'esp',esp:'esp',leg:'esp'}[p.k]||'jug')  // los ídolos (k ido) viven dentro de Jugadores;
+const crSec=p=>({esc:'club',est:'club',ent:'club',mvp:'esp',esp:'esp',leg:'his'}[p.k]||'jug')  // los ídolos (k ido) viven dentro de Jugadores;
 let crSub='sobres',crWho=null,crQ={eq:'',r:'',t:'todos',o:'eq',s:'jug'},crOpen=null,crNav=[],crBack=false,crMore=60,lastPack=null,crMsg='',crArm=false;
 const crX=()=>crWho===null?(me===null?0:me):crWho;
 const rcls=r=>r.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -1138,7 +1138,7 @@ function crColeccion(){
   let h=`<label class="sub" for="crwho">Álbum de</label><select id="crwho" aria-label="Álbum de">${P.map((p,i)=>`<option value="${i}" ${i==x?'selected':''}>${p}${i===me?' (tú)':''}</option>`).join('')}</select>`;
   if(secs.length>1)h+=`<div class="secs">${secs.map(([k,l])=>{const a=CR.filter(p=>crSec(p)==k&&vis(p));return `<button data-crsec="${k}" aria-pressed="${sk==k}">${l}<small>${a.filter(p=>inv[p.id]).length} / ${a.length}</small></button>`}).join('')}</div>`;
   h+=`<div class="card"><div class="meta"><span>Cromos distintos</span><b>${own} / ${tot}</b></div><div class="cprog"><i style="width:${tot?own/tot*100:0}%"></i></div><div class="rp">`
-    +(jug?RCOL.map(r=>{const a=CS.filter(p=>p.r==r),o=a.filter(p=>inv[p.id]).length;return `<span class="o-${rcls(r)}" style="width:10px;height:10px;border-radius:50%;display:inline-block"></span><span>${r}</span><b>${o} / ${a.length}</b>`}).join(''):'')+'</div></div>';
+    +(jug?RCOL.map(r=>{const a=CS.filter(p=>p.r==r),o=a.filter(p=>inv[p.id]).length;return `<span class="o-${rcls(r)}" style="width:10px;height:10px;border-radius:50%;display:inline-block"></span><span>${r}</span><b>${o} / ${a.length}</b>`}).join(''):sk=='his'?[['Mito','crack'],['Leyenda','idolo']].map(([m,c])=>{const a=CS.filter(p=>p.m==m),o=a.filter(p=>inv[p.id]).length;return `<span class="o-${c}" style="width:10px;height:10px;border-radius:50%;display:inline-block"></span><span>${m}</span><b>${o} / ${a.length}</b>`}).join(''):'')+'</div></div>';
   const eqs=[...new Map(CS.filter(p=>!['bra','leg','and','mar','spg','fun'].includes(p.c)).map(p=>[p.c,p.eq]))]  // Brasil, Leganés, Andorra, Marruecos y Sporting solo son escudos de especiales (Kirk, Morata), no equipos de la liga
   .sort((a,b)=>a[1].localeCompare(b[1]));
   // Ordenar: si ya filtras por equipo o por rareza, esa opción de orden no tiene sentido y se quita.
@@ -1266,7 +1266,7 @@ function menuModal(){
   const it=(k,ic,t,d)=>`<button class="mitem" data-menugo="${k}"><span class="mic" aria-hidden="true">${ic}</span><span><b>${t}</b><small>${d}</small></span><i aria-hidden="true">›</i></button>`;
   return `<div class="cmodal" role="dialog" aria-label="Menú de ${P[me]}"><button class="cbk" data-menuclose="1" aria-label="Cerrar"></button>
    <div class="card apanel"><h3>${P[me]}</h3>
-   ${PUSH_OK?it('avisos','🔔','Avisos',on?'Activados en este móvil':'Desactivados'):''}${it('logros','🏆','Logros',(LGS&&LGS.nw.length?`<span class="ndot2">${LGS.nw.length} nuevo${LGS.nw.length>1?'s':''}</span> · `:'')+(lg?lg+' desbloqueados':'Tus insignias'))}${it('cambiar','👤','Cambiar de jugador','Entrar con otro nombre')}
+   ${PUSH_OK?it('avisos','🔔','Avisos',on?'Activados en este móvil':'Desactivados'):''}${it('logros','🏆','Logros',(LGS&&LGS.nw.length?`<span class="ndot2">${LGS.nw.length} nuevo${LGS.nw.length>1?'s':''}</span> · `:'')+(lg?lg+' desbloqueados':'Tus insignias'))}${me===ADMIN_IDX?it('admin','🛡️','Admin','Porras, resultados y cartas'):''}${it('cambiar','👤','Cambiar de jugador','Entrar con otro nombre')}
    <div class="act"><button data-menuclose="1">Cerrar</button></div></div></div>`}
 // LOGROS: se calculan siempre a partir de lo que ya hay (porras, apuestas y cromos); ver logros.js.
 // AVISO DE LOGROS NUEVOS (por móvil y jugador): 'pop' = niveles ya anunciados en cartel; 'seen' = niveles ya vistos en la pantalla de Logros (punto rojo y etiqueta NUEVO).
@@ -1476,6 +1476,7 @@ if(d.lgok||d.lgver){if(LGS)lgPut('pop',LGS.lv);if(d.lgver){tab='tabla';tsub='log
 if(b.dataset.menuclose){menuOpen=false;render();return}
 if(b.dataset.menugo){const g=b.dataset.menugo;menuOpen=false;
   if(g==='avisos'){pushOpen=true;pushMsg='';render()}
+  else if(g==='admin'){tab='admin';render();scrollTo(0,0)}
   else if(g==='logros'){tab='tabla';tsub='logros';lgWho=null;lgSnap=null;lastPack=null;render();scrollTo(0,0)}
   else{render();askPin()}
   return}
