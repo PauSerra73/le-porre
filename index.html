@@ -145,12 +145,15 @@ nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20
 /* EUROVISIÓN */
 .ev{background:linear-gradient(160deg,#2a0f5a,#6a1b9a 60%,#c2185b);color:#fff;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 6px 24px rgba(106,27,154,.35)}
 .evhd{display:flex;align-items:center;gap:12px;margin-bottom:12px}.evn{font:800 54px/1 var(--d);color:#ffd54a;min-width:64px;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.35)}.evcl{display:flex;align-items:center;gap:10px;flex:1;min-width:0}.evcl .kit{width:34px;height:34px;object-fit:contain}.evcl b{display:block;font:800 19px/1.1 var(--d);text-transform:uppercase}.evcl small,.evcount{opacity:.8;font-size:12px}
-.evg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.evp{position:relative;display:grid;grid-template-columns:10px 1fr auto;column-gap:7px;align-items:center;background:rgba(255,255,255,.12);border-radius:10px;padding:8px 9px;opacity:0;transform:translateY(8px) scale(.96);animation:evin .45s var(--dl) forwards}.evp b{font-size:14px}.evp small{grid-column:2;font-size:11px;opacity:.75}.evp em{grid-column:3;grid-row:1/3;font:800 22px var(--d);font-style:normal;opacity:.55}
+.evg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.evp{position:relative;display:grid;grid-template-columns:10px 1fr auto;column-gap:7px;align-items:center;background:rgba(255,255,255,.12);border-radius:10px;padding:8px 9px}.evp b{font-size:14px}.evp small{grid-column:2;font-size:11px;opacity:.75}.evp em{grid-column:3;grid-row:1/3;font:800 22px var(--d);font-style:normal;opacity:.55}
 .evp .evd,.evr .evd{width:10px;height:10px;border-radius:50%;grid-row:1/3}.evp i{grid-column:1/-1;margin-top:3px;font:700 11px var(--b);font-style:normal;color:#ffd54a}
 .evp.zona em{color:#9fe8ff;opacity:1}.evp.cerca{background:rgba(255,213,74,.22)}.evp.cerca em{color:#ffd54a;opacity:1}.evp.clavado{background:linear-gradient(135deg,#ffd54a,#ff9800);color:#2a0f5a}.evp.clavado em{opacity:1;color:#2a0f5a}.evp.clavado small,.evp.clavado i{color:#2a0f5a}
-.evban{margin-top:12px;text-align:center;font:800 17px var(--d);color:#ffd54a;opacity:0;animation:evin .5s var(--dl) forwards}
-@keyframes evin{to{opacity:1;transform:none}}
+.evp.hid{background:rgba(255,255,255,.07)}.evp.hid em{opacity:.35}.evp.hid small{visibility:hidden}.evp.pop{animation:evpop .65s cubic-bezier(.2,1.3,.4,1)}
+@keyframes evpop{0%{transform:scale(.55);opacity:0}60%{transform:scale(1.1);opacity:1}100%{transform:none}}
+.evban{margin-top:12px;text-align:center;font:800 17px var(--d);color:#ffd54a}.evban.pop{animation:evpop .65s cubic-bezier(.2,1.3,.4,1)}.evprog{display:block;margin-top:10px;text-align:center}
+.evch{min-width:34px;text-align:right;font:800 12px var(--d)}.evch.g{color:#1b9e4b}.evch.r{color:#d32f2f}
 .evb{position:relative;margin:10px 0 12px}.evr{position:absolute;left:0;right:0;height:34px;display:flex;align-items:center;gap:9px;padding:0 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;transition:transform .9s cubic-bezier(.4,.1,.2,1),background .4s}.evr b{flex:1}.evr em{font:800 18px var(--d);font-style:normal;font-variant-numeric:tabular-nums}.evpos{font:800 14px var(--d);width:16px;color:var(--muted)}.evr.up{background:rgba(255,213,74,.25)}
+.evcfg label{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0}.evcfg input{width:84px;text-align:center}.evcfg button{width:100%;margin-top:6px}
 .evctl{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.evctl button{flex:1;min-width:110px}.evctl button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
 .evend{text-align:center;padding:22px 14px}.evtit{font:800 18px var(--d);text-transform:uppercase;opacity:.85}.evwin{font:800 34px/1.2 var(--d);color:#ffd54a;margin:6px 0}.evend p{margin:0;opacity:.85}
 .evintro .openb{margin-top:8px}.evopen{width:100%;margin:0 0 10px}
@@ -943,7 +946,8 @@ const exportBlock=(kind='porra',title='Exportar porra')=>`<h2>${title}</h2><div 
 const baseRows=()=>{const all=P.map((name,x)=>({name,x,t:0,ex:0,m:0,l:0}));J.forEach((_,j)=>{stats(j).forEach(o=>{all[o.x].t+=o.t;all[o.x].ex+=o.ex});const a=awards(j);if(a&&a.done){a.m.forEach(o=>all[o.x].m++);a.l.forEach(o=>all[o.x].l++)}});return all};
 /* Gala de Eurovisión: puntos extra según la tabla personal de cada jugador (ver eurovision.js). Solo cuentan en la clasificación general cuando la temporada ha terminado (todos los partidos con resultado). */
 const seasonDone=()=>J.every((_,j)=>full(j));
-function evCalc(){const mp=o=>({c:o.c,pts:o.pts,gd:o.gf-o.gc,gf:o.gf}),real=tbl(k=>S.res[k]).rows.map(mp),pers=P.map((_,x)=>table(x).rows.map(mp)),base=baseRows().map(o=>o.t);return{...Eurovision.gala(real,pers,base),base}}
+const EV_DEF=Eurovision.PTS,evCfg=()=>{const v=S.cro['ev.cfg'],o={};Object.keys(EV_DEF).forEach((k,n)=>{const x=v&&+v[n];o[k]=v&&v[n]!==''&&x>=0&&x<=999?x:EV_DEF[k]});return o};
+function evCalc(){const mp=o=>({c:o.c,pts:o.pts,gd:o.gf-o.gc,gf:o.gf}),real=tbl(k=>S.res[k]).rows.map(mp),pers=P.map((_,x)=>table(x).rows.map(mp)),base=baseRows().map(o=>o.t);return{...Eurovision.gala(real,pers,base,evCfg()),base}}
 const allRows=()=>{const all=baseRows();if(seasonDone()){const G=evCalc();all.forEach(o=>{o.ev=G.ev[o.x];o.t+=G.ev[o.x]})}return all.sort((a,b)=>b.t-a.t||b.ex-a.ex)};
 /* Última jornada con algún resultado (-1 si aún no hay ninguno). */
 const lastPlayed=()=>{let l=-1;J.forEach((ms,j)=>{if(ms.some((_,i)=>S.res[j+'.'+i]))l=j});return l};
@@ -1400,21 +1404,32 @@ function crXI(){
     h+='</div>'}
   return h}
 // Estado de la gala: i = equipo que se está mostrando (-1 = portada, n = final), auto = pasar solo al siguiente.
-let evSt={i:-1,auto:false,t1:null,t2:null};
+let evSt={i:-1,j:0,auto:false,t1:null,t2:null,ch:null,pend:false};
 function evClear(){clearTimeout(evSt.t1);clearTimeout(evSt.t2)}
-// Tras mostrar los puntos de un equipo, la clasificación se reordena y los números suben.
-function evBoard(){const G=evCalc(),s=G.steps[evSt.i];if(!s||tsub!='euro')return;const b=document.getElementById('evb');if(!b)return;
- const o=P.map((_,x)=>x).sort((a,c)=>s.tot[c]-s.tot[a]||a-c),prev=evSt.i?G.steps[evSt.i-1].tot:G.base;
- b.querySelectorAll('.evr').forEach(r=>{const x=+r.dataset.x,k=o.indexOf(x),em=r.querySelector('em'),a=prev[x],z=s.tot[x],t0=performance.now();r.style.transform=`translateY(${k*38}px)`;r.querySelector('.evpos').textContent=k+1;r.classList.toggle('up',z>a);
-  (function f(t){const p=Math.min(1,(t-t0)/900);em.textContent=num(a+(z-a)*p);if(p<1)requestAnimationFrame(f)})(t0)})}
-function evNext(){const n=evCalc().steps.length;evClear();if(evSt.i>=n)return;evSt.i++;render();scrollTo(0,0);if(evSt.i>=n){evSt.auto=false;return}
- evSt.t1=setTimeout(evBoard,.3*1000+(P.length*.28+.9)*1000);
- if(evSt.auto)evSt.t2=setTimeout(evNext,(P.length*.28+.9)*1000+4200)}
-function evAct(a){evClear();const n=evCalc().steps.length;
+// Cada clic revela los puntos de UN jugador (de menos a más puntos, como en Eurovisión) y la clasificación de abajo se reordena sola, con los puestos que gana o pierde cada uno.
+const evOrd=t=>P.map((_,x)=>x).sort((a,b)=>t[b]-t[a]||a-b);
+const evRev=(G,i)=>{const s=G.steps[i];return P.map((_,x)=>x).sort((a,b)=>s.pts[a]-s.pts[b]||a-b)};
+const evTot=(G,i,j)=>{const t=(i?G.steps[i-1].tot:G.base).slice(),s=G.steps[i];evRev(G,i).slice(0,j).forEach(x=>t[x]+=s.pts[x]);return t};
+const evChips=(a,b)=>{const oa=evOrd(a),ob=evOrd(b);return P.map((_,x)=>oa.indexOf(x)-ob.indexOf(x))}; // + sube, − baja
+function evChip(r,d){const c=r.querySelector('.evch');if(!c)return;c.textContent=d?(d>0?'▲'+d:'▼'+(-d)):'';c.className='evch'+(d>0?' g':d<0?' r':'')}
+function evBoard(){const G=evCalc(),i=evSt.i,j=evSt.j;if(i<0||i>=G.steps.length||tsub!='euro')return;const b=document.getElementById('evb');if(!b)return;
+ const t=evTot(G,i,j),pv=evTot(G,i,Math.max(0,j-1)),o=evOrd(t);evSt.pend=false;
+ b.querySelectorAll('.evr').forEach(r=>{const x=+r.dataset.x,k=o.indexOf(x),em=r.querySelector('em'),a=pv[x],z=t[x],t0=performance.now();r.style.transform=`translateY(${k*38}px)`;r.querySelector('.evpos').textContent=k+1;r.classList.toggle('up',z>a);evChip(r,evSt.ch?evSt.ch[x]:0);
+  (function f(tt){const p=Math.min(1,(tt-t0)/800);em.textContent=num(a+(z-a)*p);if(p<1)requestAnimationFrame(f)})(t0)})}
+function evNext(){const G=evCalc(),n=G.steps.length,np=P.length;evClear();
+ if(evSt.i<0){evSt.i=0;evSt.j=0;evSt.ch=null;evSt.pend=false;render();scrollTo(0,0)}
+ else if(evSt.i>=n)return;
+ else if(evSt.j<np){evSt.j++;evSt.ch=evChips(evTot(G,evSt.i,0),evTot(G,evSt.i,evSt.j));evSt.pend=true;render();evSt.t1=setTimeout(evBoard,650)}
+ else{evSt.i++;evSt.j=0;evSt.ch=null;evSt.pend=false;render();scrollTo(0,0);if(evSt.i>=n){evSt.auto=false;return}}
+ if(evSt.auto)evSt.t2=setTimeout(evNext,evSt.j>=np?3200:2400)}
+function evAct(a){evClear();const G=evCalc(),n=G.steps.length,np=P.length;
  if(a=='next'){evNext();return}
- if(a=='auto'){evSt.auto=!evSt.auto;if(evSt.auto){if(evSt.i>=n||evSt.i<0)evSt.i=-1;evNext()}else render();return}
- if(a=='end'){evSt.auto=false;evSt.i=n;render();return}
- if(a=='reset'){evSt.auto=false;evSt.i=-1;render();scrollTo(0,0)}}
+ if(a=='all'){if(evSt.i>=0&&evSt.i<n&&evSt.j<np){const i=evSt.i;evSt.j=np;evSt.ch=evChips(evTot(G,i,0),evTot(G,i,np));evSt.pend=false;render()}return}
+ if(a=='auto'){evSt.auto=!evSt.auto;if(evSt.auto){if(evSt.i>=n)evSt.i=-1;evNext()}else render();return}
+ if(a=='cfgreset'){delete S.cro['ev.cfg'];touch('del','cro','ev.cfg');persist();render();return}
+ if(a=='undo'){evSt.auto=false;evSt.pend=false;if(evSt.i<0)return;if(evSt.i>=n){evSt.i=n-1;evSt.j=np}else if(evSt.j>0)evSt.j--;else if(evSt.i>0){evSt.i--;evSt.j=np}else evSt.i=-1;const i=evSt.i;evSt.ch=i>=0&&evSt.j>0?evChips(evTot(G,i,0),evTot(G,i,evSt.j)):null;render();return}
+ if(a=='end'){evSt.auto=false;evSt.i=n;evSt.j=0;evSt.ch=null;render();return}
+ if(a=='reset'){evSt.auto=false;evSt.i=-1;evSt.j=0;evSt.ch=null;render();scrollTo(0,0)}}
 const views={
 // Pestaña PORRA: tus partidos de la jornada (primero los abiertos), contadores para tus goles y botones de exportar.
 porra(){const open=J[jor].map((_,i)=>i).filter(i=>!started(jor,i)),done=open.filter(i=>S.pred[jor+'.'+i+'.'+me]).length;
@@ -1451,18 +1466,18 @@ miembros(){const sel=mem,t=table(sel),real=sel<0,fp=v=>v>0?'▲'+v:v<0?'▼'+-v:
  +`<p class="sub">Oro: campeón · Azul: Champions · Naranja: Europa League · Verde: Conference · Rosa: descenso. Calculada con ${t.n} partidos.${real?'':' Δ Pos: puestos que el equipo sube (▲) o baja (▼) respecto a la tabla real de esos mismos partidos. Δ Pts: puntos de más (+) o de menos (−).'}</p>`},
 // Pestaña EUROVISIÓN (desde el menú): la gala de fin de temporada. Se recalcula siempre con los datos actuales; "Renderizar" la reproduce paso a paso, del 20.º al 1.º.
 euro(){if(me!==ADMIN_IDX){tsub='clas';return views.clas()}const G=evCalc(),n=G.steps.length,i=Math.min(evSt.i,n),nP=lastPlayed()<0?0:tbl(k=>S.res[k]).n;
- const ord=t=>P.map((_,x)=>x).sort((a,b)=>t[b]-t[a]||a-b),board=t=>{const o=ord(t);return `<div class="evb" id="evb" style="height:${P.length*38}px">${P.map((p,x)=>`<div class="evr" data-x="${x}" style="transform:translateY(${o.indexOf(x)*38}px)"><span class="evpos">${o.indexOf(x)+1}</span><span class="evd" style="background:var(--c${x})"></span><b>${p}</b><em>${num(t[x])}</em></div>`).join('')}</div>`};
- const ctl=(a,b)=>`<div class="evctl">${a}${b}</div>`;
+ const ord=t=>P.map((_,x)=>x).sort((a,b)=>t[b]-t[a]||a-b),board=(t,ch)=>{const o=ord(t);return `<div class="evb" id="evb" style="height:${P.length*38}px">${P.map((p,x)=>{const d=ch?ch[x]:0;return `<div class="evr" data-x="${x}" style="transform:translateY(${o.indexOf(x)*38}px)"><span class="evpos">${o.indexOf(x)+1}</span><span class="evd" style="background:var(--c${x})"></span><b>${p}</b><span class="evch ${d>0?'g':d<0?'r':''}">${d?(d>0?'▲'+d:'▼'+(-d)):''}</span><em>${num(t[x])}</em></div>`}).join('')}</div>`};
+ const ctl=(a,b)=>`<div class="evctl">${a}${b}</div>`,C=evCfg(),und=i>=0?`<button data-evgo="undo">↶ Deshacer</button>`:'',cfgH=`<h2>Reparto de puntos</h2><div class="card evcfg"><p class="sub">Cambia aquí los puntos y la gala se recalcula sola.</p>${[['clavado','Clavar el puesto'],['cerca','A un puesto'],['zona','Misma zona'],['plus','Extra al más cercano']].map(([k,l])=>`<label><span>${l}</span><input type="number" inputmode="numeric" min="0" max="999" data-evcfg="${k}" value="${C[k]}"></label>`).join('')}<button data-evgo="cfgreset">Valores originales</button></div>`;
  let body;
- if(i<0)body=`<div class="card evintro"><h3>🎤 Gala de Eurovisión</h3><p class="sub">Se compara la tabla real de LaLiga con la que sale de las porras de cada uno, empezando por el último clasificado. Por cada equipo: <b>80</b> puntos si clavaste su puesto, <b>50</b> si fallaste por uno y <b>20</b> si lo dejaste en su zona (Champions 1.º-5.º, resto de Europa 6.º-8.º o descenso). Quien más se acerca de los que puntúan se lleva <b>+20</b> extra (desempata por puntos, diferencia de goles y goles a favor).</p><p class="sub">Ahora mismo se calcula con ${nP} partidos jugados. Los puntos se suman a la clasificación general cuando termina la temporada.</p><button class="openb" data-evgo="next">Renderizar gala</button></div><h2>Puntos de partida (porras)</h2>${board(G.base)}`;
- else if(i>=n){const o=ord(G.total);body=`<div class="ev evend"><div class="evtit">¡Gran final!</div><div class="evwin">🏆 ${P[o[0]]}</div><p>${G.total[o[0]]} puntos en total · ${G.ev[o[0]]} de la gala</p></div>${board(G.total)}<h2>Puntos de la gala</h2><div class="card">${ord(G.ev).map(x=>`<div class="meta"><span>${P[x]}</span><b>+${G.ev[x]}</b></div>`).join('')}</div>${ctl('<button data-evgo="reset">Volver a empezar</button>','')}`}
- else{const s=G.steps[i],prev=i?G.steps[i-1].tot:G.base,od=P.map((_,x)=>x).sort((a,b)=>s.pts[a]-s.pts[b]||a-b),rk=[];od.forEach((x,k)=>rk[x]=k);
-  const top=P.map((_,x)=>x).filter(x=>s.pts[x]>=100);
+ if(i<0)body=`<div class="card evintro"><h3>🎤 Gala de Eurovisión</h3><p class="sub">Se compara la tabla real de LaLiga con la que sale de las porras de cada uno, empezando por el último clasificado. Por cada equipo: <b>${C.clavado}</b> puntos si clavaste su puesto, <b>${C.cerca}</b> si fallaste por uno y <b>${C.zona}</b> si lo dejaste en su zona (Champions 1.º-5.º, resto de Europa 6.º-8.º o descenso). Quien más se acerca (puntúe o no) se lleva <b>+${C.plus}</b> extra (desempata por puestos, puntos, diferencia de goles y goles a favor).</p><p class="sub">Ahora mismo se calcula con ${nP} partidos jugados. Los puntos se suman a la clasificación general cuando termina la temporada.</p><button class="openb" data-evgo="next">Renderizar gala</button></div><h2>Puntos de partida (porras)</h2>${board(G.base)}`;
+ else if(i>=n){const o=ord(G.total);body=`<div class="ev evend"><div class="evtit">¡Gran final!</div><div class="evwin">🏆 ${P[o[0]]}</div><p>${G.total[o[0]]} puntos en total · ${G.ev[o[0]]} de la gala</p></div>${board(G.total)}<h2>Puntos de la gala</h2><div class="card">${ord(G.ev).map(x=>`<div class="meta"><span>${P[x]}</span><b>+${G.ev[x]}</b></div>`).join('')}</div>${ctl('<button data-evgo="reset">Volver a empezar</button>',und)}`}
+ else{const s=G.steps[i],j=Math.min(evSt.j,P.length),np=P.length,od=evRev(G,i),shown=od.slice(0,j),last=j?od[j-1]:-1;
+  const top=shown.filter(x=>s.pts[x]>=100),bt=evSt.pend?evTot(G,i,Math.max(0,j-1)):evTot(G,i,j);
   body=`<div class="ev"><div class="evhd"><div class="evn">${s.n}</div><div class="evcl">${shirt(s.c)}<div><b>${T[s.c]}</b><small>Puesto real · ${s.rpts} pts</small></div></div><small class="evcount">${n-i} de ${n}</small></div>
-   <div class="evg">${P.map((p,x)=>`<div class="evp ${s.tier[x]||'no'}" style="--dl:${(.3+rk[x]*.28).toFixed(2)}s"><span class="evd" style="background:var(--c${x})"></span><b>${p}</b><small>lo puso ${s.q[x]}.º</small><em>${s.pts[x]?'+'+s.pts[x]:'—'}</em>${s.bonus[x]?'<i>★ +20 más cerca</i>':''}</div>`).join('')}</div>
-   ${top.length?`<div class="evban" style="--dl:${(.3+P.length*.28).toFixed(2)}s">✨ ¡Cien puntos para ${top.map(x=>P[x]).join(' y ')}!</div>`:''}</div>${board(prev)}`
-   +ctl(`<button data-evgo="next">Siguiente ›</button>`,`<button data-evgo="auto" aria-pressed="${evSt.auto}">${evSt.auto?'Pausa':'Automático ▶'}</button><button data-evgo="end">Saltar al final</button>`)}
- return head('Eurovisión','La gala de fin de temporada.')+body+(i>=0&&i<n&&false?'':'')},
+   <div class="evg">${P.map((p,x)=>{const sh=shown.includes(x);return `<div class="evp ${sh?(s.tier[x]||'no'):'hid'} ${x===last?'pop':''}"><span class="evd" style="background:var(--c${x})"></span><b>${p}</b><small>${sh?`lo puso ${s.q[x]}.º`:'&nbsp;'}</small><em>${sh?(s.pts[x]?'+'+s.pts[x]:'—'):'?'}</em>${sh&&s.bonus[x]?'<i>★ +20 más cerca</i>':''}</div>`}).join('')}</div>
+   ${top.length?`<div class="evban ${top.includes(last)?'pop':'on'}">✨ ¡Cien puntos para ${top.map(x=>P[x]).join(' y ')}!</div>`:''}<small class="evcount evprog">${j} de ${np} jugadores</small></div>${board(bt,evSt.pend?null:evSt.ch)}`
+   +ctl(`<button data-evgo="next">${j<np?'Revelar ›':i==n-1?'Ver el final ›':'Siguiente equipo ›'}</button>`,(j<np?`<button data-evgo="all">Revelar todos</button>`:'')+`<button data-evgo="auto" aria-pressed="${evSt.auto}">${evSt.auto?'Pausa':'Auto ▶'}</button><button data-evgo="end">Saltar al final</button>`+und)}
+ return head('Eurovisión','La gala de fin de temporada.')+body+cfgH},
 // Pestaña EVOLUCIÓN: gráfica y tabla de cómo cambian los puestos y los puntos jornada a jornada.
 evolucion(){const d=evoData(),n=d.done.length;
  if(!n)return head('Evolución','Aún no hay resultados.')+'<div class="card">Cuando el admin ponga el primer resultado verás aquí cómo cambia la clasificación jornada a jornada.</div>';
@@ -1589,7 +1604,7 @@ if(b.dataset.bell){pushOpen=true;pushMsg='';render();return}
 document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.pref){pushPref(e.target.dataset.pref)}});
 // Desplegables (jugador en Admin y jornada): al cambiar, se actualiza y se repinta.
 document.addEventListener('input',e=>{if(e.target.id=='txp')tx.price=e.target.value});
-document.addEventListener('change',e=>{const t=e.target;if(t.id=='txt'){tx.tipo=t.value;txMsg='';render();return}if(t.id=='txo'){tx.to=+t.value;txMsg='';render();return}if(t.id=='txg'){tx.give=t.value;render();return}if(t.id=='txw'){tx.want=t.value;render();return}if(t.id=='txp'){tx.price=t.value;return}if(t.dataset&&t.dataset.cer){const c=CRB[t.dataset.cer];if(c)ceSave(c.id,t.value,c.t);return}if(t.id=='ceq'){ceQ.q=t.value;ceMore=40;render();return}if(t.id=='ceeq'){ceQ.eq=t.value;ceMore=40;render();return}if(t.id=='cerf'){ceQ.r=t.value;ceMore=40;render();return}
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.evcfg){const ks=Object.keys(EV_DEF),c=evCfg();c[t.dataset.evcfg]=t.value===''?EV_DEF[t.dataset.evcfg]:Math.max(0,Math.min(999,Math.round(+t.value)||0));const v=ks.map(k=>c[k]);S.cro['ev.cfg']=v;touch('set','cro','ev.cfg',v);persist();render();return}if(t.id=='txt'){tx.tipo=t.value;txMsg='';render();return}if(t.id=='txo'){tx.to=+t.value;txMsg='';render();return}if(t.id=='txg'){tx.give=t.value;render();return}if(t.id=='txw'){tx.want=t.value;render();return}if(t.id=='txp'){tx.price=t.value;return}if(t.dataset&&t.dataset.cer){const c=CRB[t.dataset.cer];if(c)ceSave(c.id,t.value,c.t);return}if(t.id=='ceq'){ceQ.q=t.value;ceMore=40;render();return}if(t.id=='ceeq'){ceQ.eq=t.value;ceMore=40;render();return}if(t.id=='cerf'){ceQ.r=t.value;ceMore=40;render();return}
 if(e.target.id=='xif'&&me!==null){const g=xiGet(me),np=xiPos(e.target.value),ids=Array(11).fill(''),rest=g.ids.slice();
   // al cambiar de formación, cada hueco nuevo recibe al jugador del XI anterior que mejor encaje (posición exacta, otra suya o parecida; nunca de otro grupo)
   np.forEach((p,i)=>{let best=-1,bt=null;rest.forEach((id,k)=>{if(!id||!CRB[id])return;const t=xiTier(CRB[id],p);if(t[0]<4&&(bt===null||t[0]<bt[0]||(t[0]==bt[0]&&t[1]<bt[1]))){bt=t;best=k}});if(best>=0){ids[i]=rest[best];rest[best]=''}});xiSave(me,e.target.value,ids);xiSel=-1;render()}if(e.target.id=='who'){who=+e.target.value;render()}if(e.target.id=='lgwho'){lgWho=+e.target.value;render()}if(e.target.id=='jsel'){jor=+e.target.value;render()}if(e.target.id=='crt'){crQ.t=e.target.value;crMore=60;render()}if(e.target.id=='creq'){crQ.eq=e.target.value;crMore=60;render()}if(e.target.id=='crr'){crQ.r=e.target.value;crMore=60;render()}if(e.target.id=='cro'){crQ.o=e.target.value;crMore=60;render()}if(e.target.id=='crwho'){crWho=+e.target.value;crMore=60;render()}});

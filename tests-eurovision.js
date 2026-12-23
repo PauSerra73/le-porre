@@ -26,4 +26,10 @@ const g1=real.map(o=>({...o,gd:10,gf:30})),g2=real.map(o=>({...o,gd:10,gf:30})),
 g1[19]={...g1[19],gd:12};g2[19]={...g2[19],gd:11};g3[19]={...g3[19],gd:11,gf:34};
 const R5=E.gala(rr,[g1,g2,g3],[0,0,0]);t(R5.steps[0].bonus.join()=='false,true,false'&&R5.steps[0].pts.join()=='80,100,80','desempate por DG: gana el más cercano '+R5.steps[0].bonus);
 const g4=rr.map(o=>({...o})),g5=rr.map(o=>({...o}));g4[19]={...g4[19],gf:31};g5[19]={...g5[19],gf:36};const R6=E.gala(rr,[g4,g5],[0,0]);t(R6.steps[0].bonus.join()=='true,false','si empata DG, por goles a favor');
+// el +20 se reparte siempre, aunque nadie puntúe: gana el que más cerca se quedó (aquí a 3 puestos, sin zona)
+const q1=real.map(o=>({...o})),q2=real.map(o=>({...o}));[q1[8],q1[11]]=[q1[11],q1[8]];[q2[8],q2[13]]=[q2[13],q2[8]];
+const R7=E.gala(real,[q1,q2],[0,0]),s8=R7.steps.find(s=>s.c=='t8');t(s8.tier.join()==','&&s8.bonus.join()=='true,false'&&s8.pts.join()=='20,0','+20 sin que nadie puntúe '+s8.pts+' '+s8.bonus);
+// puntos configurables
+const R8=E.gala(real,[same,sw],[0,0],{clavado:10,cerca:5,zona:2,plus:1});t(R8.steps[0].pts[0]==11&&R8.steps[0].pts[1]==5,'cfg de puntos '+R8.steps[0].pts);
+const R9=E.gala(real,[same],[0],{plus:0});t(R9.steps[0].pts[0]==80,'cfg parcial usa el resto por defecto');
 console.log('ok',ok,'bad',bad);
