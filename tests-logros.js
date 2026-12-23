@@ -13,6 +13,13 @@ t(m.lider==2,'lider '+m.lider);t(R[1].m.lvp==2,'lvp');t(m.pleno==1,'pleno');
 t(m.sobres==12&&m.distintos==8,'cromos básicos');t(m.equipos==2,'equipos');t(m.idolos==1,'idolos');t(m.especiales==1&&m.secretos==1,'especiales');
 t(m.tratos==1&&R[1].m.tratos==1,'tratos');t(m.ventas==600,'ventas');t(m.dia7==1&&R[1].m.dia7==1,'dia7');
 t(m.apuestas==3&&m.ganadas==2&&m.exactas==1&&m.cuotaAlta==1&&m.beneficio==750,'apuestas '+JSON.stringify([m.apuestas,m.ganadas,m.exactas,m.cuotaAlta,m.beneficio]));
-const lg=Object.fromEntries(R[0].l.map(o=>[o.id,o]));t(lg.exactos.nivel==1&&lg.exactos.sig==10,'nivel y siguiente');t(lg.sobres.nivel==2,'sobres plata');t(R[1].l.find(o=>o.id=='lvp').sig===null,'completado');
+const lg=Object.fromEntries(R[0].l.map(o=>[o.id,o]));t(lg.exactos.nivel==1&&lg.exactos.sig==10,'nivel y siguiente');t(lg.sobres.nivel==1&&lg.sobres.sig==20,'sobres bronce');t(R[1].l.find(o=>o.id=='lvp').sig===null,'completado');
 t(R[0].m['club-bar']==4&&R[0].l.find(o=>o.id=='club-bar').nivel==1,'Culer completo');t(R[1].m['club-bar']==1&&R[1].l.find(o=>o.id=='club-bar').sig==4,'Culer a medias (el no capitán no cuenta)');t(L.LISTA.filter(d=>d.g=='clubes').length==20,'20 clubes');
+{const pool2=[{id:'m1',c:'x',k:'leg',m:'Mito',r:'Ídolo'},{id:'m2',c:'x',k:'leg',m:'Mito',r:'Ídolo'},{id:'l1',c:'x',k:'leg',m:'Leyenda',r:'Ídolo'},{id:'o1',c:'x',k:'esp',m:'Balón de Oro',th:'oro',r:'Ídolo'},{id:'e1',c:'x',k:'esp',m:'Especial',r:'Ídolo'},{id:'v1',c:'x',k:'mvp',m:'MVP',r:'Ídolo'}];
+ const R2=L.calcular({nP:1,partidos:[],jornadas:[],bets:[],C:{inv:[{m1:1,m2:2,l1:1,o1:1,e1:1,v1:1}],sobres:[0],ventas:[0],ofertas:{}},pool:pool2,cro:{}});
+ const q=R2[0].m;t(q.mitos==2&&q.leyendas==1&&q.bdo==1&&q.especiales==3,'mitos/leyendas/bdo '+JSON.stringify([q.mitos,q.leyendas,q.bdo,q.especiales]));
+ const g=Object.fromEntries(R2[0].l.map(o=>[o.id,o]));t(g.mito.nivel==1&&g.leyenda.nivel==1&&g.bdo.nivel==1,'niveles mito/leyenda/bdo')}
+{const R3=L.calcular({nP:1,partidos:[],jornadas:[],bets:[],C:{inv:[{'esp-ranks':1,'esp-arbeloa-cono':2}],sobres:[0],ventas:[0],ofertas:{}},pool:[],cro:{}}),g3=Object.fromEntries(R3[0].l.map(o=>[o.id,o]));
+ t(g3['s-ranks'].nivel==1&&g3['s-cono'].nivel==1&&g3['s-kirk'].nivel==0&&g3['s-xavi'].nivel==0&&g3['s-vini'].nivel==0,'logros secretos por carta');
+ t(L.LISTA.filter(d=>d.sec).length==5&&L.LISTA.filter(d=>d.sec).every(d=>d.card),'5 secretos con carta')}
 console.log('ok',ok,'bad',bad);

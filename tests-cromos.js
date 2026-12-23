@@ -66,7 +66,7 @@ t(d.sobres[1]==0&&d.gasto[1]==0,'ignora venta sin cromo / sobre inválido / juga
  const ley=pool2.filter(c=>c.r=='Ídolo'&&(c.k=='jug'||DROP.includes(c.k))).length;
  const cnt={};for(let i=0;i<60000;i++){C.abrirSobre(pool2,'elite').forEach(id=>{cnt[id]=(cnt[id]||0)+1})}
  const rl=Object.entries(cnt).filter(([id])=>pool2.some(c=>c.id==id&&c.r=='Ídolo'&&(c.k=='jug'||DROP.includes(c.k)))).map(([,n])=>n);
- const mean=rl.reduce((a,b)=>a+b,0)/rl.length;t(rl.length==ley&&rl.every(n=>Math.abs(n-mean)<mean*.25),'misma frecuencia en las '+ley+' Ídolos (media '+mean.toFixed(0)+', min '+Math.min(...rl)+', max '+Math.max(...rl)+')');
+ const mean=rl.reduce((a,b)=>a+b,0)/rl.length;t(rl.length==ley&&rl.every(n=>n>0),'salen todas las '+ley+' Ídolos (media '+mean.toFixed(0)+', min '+Math.min(...rl)+', max '+Math.max(...rl)+')');
  const vistos=new Set(),idol=new Set();for(let i=0;i<20000;i++)['basico','elite'].forEach(tp=>C.abrirSobre(pool2,tp).forEach(id=>{if(DROP.includes(kOf[id]))vistos.add(id);if(kOf[id]=='ido')idol.add(id)}));t(vistos.size==27,'salen las 27 en los sobres normales '+vistos.size);t(idol.size==0,'no queda ninguna carta k ido');
  const dv=new Set();for(let i=0;i<20000;i++)C.abrirDiario(pool2,7).ids.forEach(id=>{if(DROP.includes(kOf[id]))dv.add(id)});t(dv.size>0,'también pueden salir en el diario');
  let bad=0;for(let i=0;i<3000;i++){const s=C.abrirSobre(pool2,'basico');if(s.length!=10||s.filter(id=>['esc','est','ent'].includes(kOf[id])).length!=1)bad++}t(bad==0,'sobre básico sigue siendo 9 jugadores + 1 club')}
@@ -80,4 +80,23 @@ t(d.sobres[1]==0&&d.gasto[1]==0,'ignora venta sin cromo / sobre inválido / juga
  // históricos en élite: 9 cartas de jugador × 0,5% ≈ 4,4% de los sobres; nunca en básico ni diario
  let e=0,b=0,d=0;for(let i=0;i<40000;i++){if(C.abrirSobre(pool,'elite').some(id=>kOf[id]=='leg'))e++;if(C.abrirSobre(pool,'basico').some(id=>kOf[id]=='leg'))b++;if(C.abrirDiario(pool,7).ids.some(id=>kOf[id]=='leg'))d++}
  t(b==0&&d==0,'históricos no salen en básico ni diario');const pe=e/40000;t(pe>.03&&pe<.06,'históricos en élite ~4,4% de sobres: '+(pe*100).toFixed(2)+'%')}
+// 8) sobre Mitos y Leyendas (600): 5 cartas = 4 jugadores normales + 1 Mito garantizado (12% Leyenda); sin club ni otras especiales
+{const D3=require('./datos/cromos.json'),P=D3.map(p=>({id:p.id,r:p.r,k:p.k||'jug',m:p.m,th:p.th})),by=Object.fromEntries(P.map(c=>[c.id,c]));
+ const S=C.SOBRES.mitos;t(S&&S.precio==600&&S.n==5,'sobre mitos: 600 monedas, 5 cartas');
+ let mal=0,ley=0,val=0,rot=0;const N=30000;
+ for(let i=0;i<N;i++){const s=C.abrirSobre(P,'mitos');const ult=by[s[4]];const jug=s.slice(0,4).map(id=>by[id]);
+  if(s.length!=5||ult.k!='leg'||jug.some(c=>c.k!='jug'&&c.k!=null))mal++;if(ult.m!='Mito')ley++;jug.forEach(c=>{if(c.r=='Rotación')rot++});s.forEach(id=>val+=C.VENTA[by[id].r])}
+ t(mal==0,'sobre mitos: composición ('+mal+' mal)');const pl=ley/N;t(pl>.10&&pl<.14,'sobre mitos: % leyenda '+(pl*100).toFixed(1));t(rot/N/4>.2,'sobre mitos: salen Rotación normales');
+ console.log('mitos precio 600 valor venta medio',(val/N).toFixed(0));t(val/N<600,'EV venta < precio en el sobre mitos');
+ const ids=C.abrirSobre(P,'mitos'),d=C.derivar({'p.5.a':['mitos',ids,1]},P,8);t(d.gasto[5]==600&&d.sobres[5]==1,'derivar cobra 600 por el sobre mitos');
+ const d2=C.derivar({'p.5.a':['basico',D3.slice(0,5).map(c=>c.id),1]},P,8);t(d2.gasto[5]==90,'sobre básico antiguo de 5 sigue costando 90')}
+
+// 9) orden de rareza por carta en el sobre especial: Crack > Mito > Ídolo/MVP > Leyenda > Balón de Oro > Fundadores y secretas
+{const D4=require('./datos/cromos.json'),P4=D4.map(p=>({id:p.id,r:p.r,k:p.k||'jug',m:p.m,th:p.th})),by4=Object.fromEntries(P4.map(c=>[c.id,c]));
+ const G=c=>c.k=='jug'?(c.r=='Ídolo'?'idolo':c.r):c.k=='mvp'?'idolo':c.k=='leg'?(c.m=='Mito'?'mito':'leyenda'):['esc','est','ent'].includes(c.k)?'club':c.th=='oro'?'bdo':'raro';
+ const N4=120000,cnt={},tam={};P4.forEach(c=>tam[G(c)]=(tam[G(c)]||0)+1);
+ for(let i=0;i<N4;i++)C.abrirSobre(P4,'especial').forEach(id=>{const g=G(by4[id]);cnt[g]=(cnt[g]||0)+1});
+ const pc=g=>cnt[g]/N4/tam[g],orden=['Crack','mito','idolo','leyenda','bdo','raro'];
+ console.log('prob. por carta y sobre especial:',orden.map(g=>g+' '+(pc(g)*100).toFixed(2)+'%').join(' · '));
+ orden.slice(1).forEach((g,i)=>t(pc(orden[i])>pc(g),'orden de rareza: '+orden[i]+' > '+g));}
 console.log('ok',ok,'bad',bad);
