@@ -1375,7 +1375,8 @@ function xiTier1(c,want){const pe=c.pe,ps=c.ps||[];if(pe===want)return[0,0];if(p
 // Con varias posiciones válidas vale la mejor de ellas; el tercer número dice cuál (0 = la principal del hueco).
 function xiTier(c,want){let best=null;xiW(want).forEach((w,i)=>{const t=xiTier1(c,w);if(!best||t[0]<best[0]||(t[0]==best[0]&&t[1]<best[1]))best=[t[0],t[1],i]});return best}
 let xiSel=-1,xiAll=false;
-const xiOk=id=>{const c=CRB[id];return !!c&&!c.h&&c.th!=='fun'&&!/^fun-/.test(id)};
+// Fuera del XI: Fundadores y cartas de broma sin posición (Kirk, Ranks...). Las especiales de jugadores reales sí valen.
+const xiOk=id=>{const c=CRB[id];return !!c&&c.th!=='fun'&&!/^fun-/.test(id)&&!(c.k=='esp'&&!c.pe)};
 const xiGet=x=>{const v=S.cro['xi.'+x],f=v&&XI_F[v[0]]?v[0]:'433',ids=Array.isArray(v&&v[1])?v[1].slice(0,11).map(id=>xiOk(id)?id:''):[];while(ids.length<11)ids.push('');return{f,ids}};
 const xiPos=(f)=>XI_F[f].r.flat();
 function xiSave(x,f,ids){const key='xi.'+x,v=[f,ids,Date.now()];S.cro[key]=v;touch('set','cro',key,v);persist()}
@@ -1390,7 +1391,7 @@ function crXI(){
   const n=ids.filter(Boolean).length;h+=`<p class="sub">${n} / 11 jugadores${mine?'. Toca un hueco para elegir a quién poner.':'.'}</p>`;
   if(mine&&xiSel>=0){const want=pos[xiSel],used=new Set(ids.filter((_,i)=>i!==xiSel));
     const rk=c=>c.th==='oro'?10:c.k=='leg'?(c.m=='Leyenda'?9:8):c.k=='mvp'?7:(c.k=='esp'||c.r==='Ídolo')?6:RCOL.indexOf(c.r); // Balón de Oro, Leyenda, Mito, MVP, Ídolo (y especiales), Crack, Estrella, Titular, Rotación
-    const L=CR.filter(c=>inv[c.id]>0&&!['esc','est','ent'].includes(c.k)&&!c.h&&c.th!=='fun'&&!/^fun-/.test(c.id)&&!used.has(c.id)).map(c=>({c,t:xiTier(c,want)})).filter(o=>xiAll||o.t[0]<4)
+    const L=CR.filter(c=>inv[c.id]>0&&!['esc','est','ent'].includes(c.k)&&xiOk(c.id)&&!used.has(c.id)).map(c=>({c,t:xiTier(c,want)})).filter(o=>xiAll||o.t[0]<4)
       .sort((a,b)=>a.t[0]-b.t[0]||a.t[2]-b.t[2]||a.t[1]-b.t[1]||rk(b.c)-rk(a.c)||a.c.n.localeCompare(b.c.n));
     const W=xiW(want),hd=['Posición exacta: '+W.join(' o ').toLowerCase(),'También pueden jugar de '+W.join(' o ').toLowerCase(),'Posiciones parecidas','Resto de '+[...new Set(W.map(w=>XI_GN[XI_G[w]].toLowerCase()))].join(' y '),'Otras posiciones'];let last=-1;
     h+=`<div class="card xipick"><div class="meta"><span>Elige para el hueco de ${xiW(want).join(' o ').toLowerCase()}</span><button class="link" data-xiall="1">${xiAll?'Ocultar otras posiciones':'Ver todas'}</button></div>`
