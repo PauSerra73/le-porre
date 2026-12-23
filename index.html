@@ -1072,9 +1072,9 @@ function betCard(j,i,X){const m=J[j][i],k=j+'.'+i,r=S.res[k],closed=started(j,i)
 /* CROMOS (sobres, colección y venta de repetidos). El motor está en cromos-engine.js y el dibujo en cromo.js.
    Se guardan solo eventos en S.cro (ver cromos-engine.js); el inventario y el gasto se calculan en econ(). */
 const CR_FTAGS=['Fichajazo','Promesa','Veterano','Canterano','Capitán'];
-const CR_SECS=[['jug','Jugadores'],['club','Club'],['esp','Especiales']];
+const CR_SECS=[['jug','Jugadores'],['club','Club'],['his','Históricos'],['esp','Especiales']];
 // Sección del álbum de cada carta: Club junta escudo+estadio+entrenador (una fila por club). Una carta con h:1 es un easter egg: no se ve ni cuenta en el álbum hasta que la consigues.
-const crSec=p=>({esc:'club',est:'club',ent:'club',mvp:'esp',esp:'esp',leg:'esp'}[p.k]||'jug')  // los ídolos (k ido) viven dentro de Jugadores;
+const crSec=p=>({esc:'club',est:'club',ent:'club',mvp:'esp',esp:'esp',leg:'his'}[p.k]||'jug')  // los ídolos (k ido) viven dentro de Jugadores;
 let crSub='sobres',crWho=null,crQ={eq:'',r:'',t:'todos',o:'eq',s:'jug'},crOpen=null,crNav=[],crBack=false,crMore=60,lastPack=null,crMsg='',crArm=false;
 const crX=()=>crWho===null?(me===null?0:me):crWho;
 const rcls=r=>r.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -1138,7 +1138,7 @@ function crColeccion(){
   let h=`<label class="sub" for="crwho">Álbum de</label><select id="crwho" aria-label="Álbum de">${P.map((p,i)=>`<option value="${i}" ${i==x?'selected':''}>${p}${i===me?' (tú)':''}</option>`).join('')}</select>`;
   if(secs.length>1)h+=`<div class="secs">${secs.map(([k,l])=>{const a=CR.filter(p=>crSec(p)==k&&vis(p));return `<button data-crsec="${k}" aria-pressed="${sk==k}">${l}<small>${a.filter(p=>inv[p.id]).length} / ${a.length}</small></button>`}).join('')}</div>`;
   h+=`<div class="card"><div class="meta"><span>Cromos distintos</span><b>${own} / ${tot}</b></div><div class="cprog"><i style="width:${tot?own/tot*100:0}%"></i></div><div class="rp">`
-    +(jug?RCOL.map(r=>{const a=CS.filter(p=>p.r==r),o=a.filter(p=>inv[p.id]).length;return `<span class="o-${rcls(r)}" style="width:10px;height:10px;border-radius:50%;display:inline-block"></span><span>${r}</span><b>${o} / ${a.length}</b>`}).join(''):'')+'</div></div>';
+    +(jug?RCOL.map(r=>{const a=CS.filter(p=>p.r==r),o=a.filter(p=>inv[p.id]).length;return `<span class="o-${rcls(r)}" style="width:10px;height:10px;border-radius:50%;display:inline-block"></span><span>${r}</span><b>${o} / ${a.length}</b>`}).join(''):sk=='his'?[['Mito','crack'],['Leyenda','idolo']].map(([m,c])=>{const a=CS.filter(p=>p.m==m),o=a.filter(p=>inv[p.id]).length;return `<span class="o-${c}" style="width:10px;height:10px;border-radius:50%;display:inline-block"></span><span>${m}</span><b>${o} / ${a.length}</b>`}).join(''):'')+'</div></div>';
   const eqs=[...new Map(CS.filter(p=>!['bra','leg','and','mar','spg'].includes(p.c)).map(p=>[p.c,p.eq]))]  // Brasil, Leganés, Andorra, Marruecos y Sporting solo son escudos de especiales (Kirk, Morata), no equipos de la liga
   .sort((a,b)=>a[1].localeCompare(b[1]));
   // Ordenar: si ya filtras por equipo o por rareza, esa opción de orden no tiene sentido y se quita.
