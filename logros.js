@@ -43,6 +43,10 @@
     {id:'exacta',g:'apuestas',n:'Marcador clavado',d:'Apuestas ganadas al marcador exacto',m:'exactas',t:[1,3]},
     {id:'cuota',g:'apuestas',n:'Sorpresa',d:'Apuestas ganadas con cuota de 4,00 o más',m:'cuotaAlta',t:[1,3]},
     {id:'tiburon',g:'apuestas',n:'Tiburón',d:'Beneficio total en apuestas (monedas)',m:'beneficio',t:[300,1500,6000]},
+    {id:'salvavidas',g:'apuestas',n:'Salvavidas',d:'Apuestas perdidas que un cupón seguro te ha devuelto',m:'salvadas',t:[1,3,8]},
+    {id:'tipster',g:'apuestas',n:'Tipster',d:'Monedas extra ganadas en apuestas gracias a los boosts',m:'extraBoost',t:[200,1000,4000]},
+    {id:'aldiez',g:'apuestas',n:'Todo al diez',d:'Apuestas ganadas con un Boost x10',m:'boost10',t:[1,3]},
+    {id:'cliente',g:'apuestas',n:'Cliente de la tienda',d:'Objetos comprados en la tienda de Apuestas',m:'compras',t:[1,5,15]},
     {id:'s-kirk',g:'secretos',sec:1,n:'Kirkified',d:'Has conseguido la carta de Charlie Kirk',m:'s-kirk',card:'esp-charlie-kirk',t:[1]},
     {id:'s-xavi',g:'secretos',sec:1,n:'Maybe its my person',d:'Has conseguido a Xavi mirando a cámara',m:'s-xavi',card:'esp-xavi-camara',t:[1]},
     {id:'s-vini',g:'secretos',sec:1,n:'Eu farei x20',d:'Has conseguido a Vinícius con el balón de playa',m:'s-vini',card:'esp-vinicius',t:[1]},
@@ -60,7 +64,7 @@
     var piezas={};pool.forEach(function(c){if(c.k==='esc'||c.k==='est'||c.k==='ent'||(c.t&&c.t.indexOf('Capitán')>=0&&(!c.k||c.k==='jug')))(piezas[c.c]=piezas[c.c]||[]).push(c.id)});
     var rarOf={},kOf={},hOf={},mOf={},oroOf={};pool.forEach(function(c){rarOf[c.id]=c.r;kOf[c.id]=c.k||'jug';hOf[c.id]=!!c.h;mOf[c.id]=c.m;oroOf[c.id]=c.th==='oro'});
     for(var x=0;x<nP;x++){var m={exactos:0,puntos:0,exJor:0,racha:0,pleno:0,mvp:0,mvpRacha:0,lider:0,lvp:0,
-        sobres:0,distintos:0,equipos:0,idolos:0,especiales:0,mitos:0,leyendas:0,bdo:0,secretos:0,tratos:0,ventas:0,dia7:0,apuestas:0,ganadas:0,exactas:0,cuotaAlta:0,beneficio:0};
+        sobres:0,distintos:0,equipos:0,idolos:0,especiales:0,mitos:0,leyendas:0,bdo:0,secretos:0,tratos:0,ventas:0,dia7:0,apuestas:0,ganadas:0,exactas:0,cuotaAlta:0,beneficio:0,salvadas:0,extraBoost:0,boost10:0,compras:0};
       // porra
       var rc=0;(ctx.partidos||[]).forEach(function(p){var v=p.pts[x];m.puntos+=v;if(v===5)m.exactos++;if(v>0){rc++;if(rc>m.racha)m.racha=rc}else rc=0});
       var cum=[];for(var i=0;i<nP;i++)cum.push(0);var mr=0;
@@ -80,7 +84,9 @@
       for(var k in (ctx.cro||{})){var p=k.split('.');if(p[0]==='d'&&+p[1]===x&&Array.isArray(ctx.cro[k])&&ctx.cro[k][0]===7)m.dia7++}
       // apuestas
       (ctx.bets||[]).forEach(function(b){if(b.x!==x||b.st==='pend')return;m.apuestas++;m.beneficio+=b.pay-b.stake;
+        if(b.st==='ref')m.salvadas++;if(b.st==='win'&&b.bm>1){m.extraBoost+=b.pay-Math.floor(b.stake*b.q);if(b.bm>=10)m.boost10++}
         if(b.st==='win'){m.ganadas++;if(b.t==='e')m.exactas++;if(b.t==='r'&&b.q>=4)m.cuotaAlta++}});
+      for(var k2 in (ctx.cro||{})){var p2=k2.split('.');if(p2[0]==='m'&&+p2[1]===x&&Array.isArray(ctx.cro[k2]))m.compras++}
       LISTA.forEach(function(d){if(d.card)m[d.m]=inv[d.card]>0?1:0});
       CLUBES.forEach(function(c){var inv2=inv;m['club-'+c[0]]=(piezas[c[0]]||[]).filter(function(id){return inv2[id]>0}).length});
       var lg=LISTA.map(function(d){var v=m[d.m],n=nivelDe(d,v);return{id:d.id,nivel:n,valor:v,sig:n<d.t.length?d.t[n]:null}});

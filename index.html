@@ -278,7 +278,7 @@ nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20
 <nav id="nav"></nav>
 <script src="cromos-engine.js?v=20261224z5"></script>
 <script src="cromo.js?v=20261223z1"></script>
-<script src="logros.js?v=20261223z1"></script>
+<script src="logros.js?v=20261224z1"></script>
 <script src="eurovision.js?v=20261223z2"></script>
 <script>
 // PANTALLA DE ERROR. Está en su propio bloque a propósito: si la app tuviera un fallo, este bloque seguiría funcionando y enseñaría el error en vez de dejar la página en blanco.
@@ -1445,7 +1445,7 @@ function lgCtx(){const E=econ(),partidos=[],jornadas=[];
     if(!ms.some((_,i)=>S.res[j+'.'+i]))return;
     const a=awards(j),done=!!(a&&a.done);
     jornadas.push({done,pts:st.map(o=>o.t),ex:st.map(o=>o.ex),mvp:done?a.m.map(o=>o.x):[],lvp:done?a.l.map(o=>o.x):[],pleno:P.map((_,x)=>done&&ms.every((_,i)=>pts(S.pred[j+'.'+i+'.'+x],S.res[j+'.'+i])>0))})});
-  const bets=E.bets.map(b=>{const r=E.res[b.k]||betResult(b);return{x:b.x,t:b.t,q:b.q,st:r.st,stake:r.stake,pay:r.pay}});
+  const bets=E.bets.map(b=>{const r=E.res[b.k]||betResult(b);return{x:b.x,t:b.t,q:b.q,st:r.st,stake:r.stake,pay:r.pay,bm:(b.fx&&b.fx.m)||1}});
   return{nP:P.length,partidos,jornadas,bets,C:E.C,pool:CR,cro:S.cro}}
 // Dibujo propio de cada logro (SVG de trazo, 24x24); los de club usan su escudo.
 const LG_ICO={
@@ -1479,9 +1479,13 @@ apostador:'<rect x="3.500" y="3.500" width="17" height="17" rx="3.500" fill="cur
 ojo:'<path d="M1.500 12S5.500 5 12 5s10.500 7 10.500 7-4 7-10.500 7S1.500 12 1.500 12z" fill="currentColor" fill-opacity=".15"/><circle cx="12" cy="12" r="3.500"/><circle cx="12" cy="12" r="1.200" fill="currentColor"/>',
 exacta:'<circle cx="12" cy="12" r="9.500"/><path d="M12 7.500l3.700 2.700-1.400 4.400H9.700l-1.400-4.400z" fill="currentColor" fill-opacity=".3"/><path d="M12 2.500v5M20.500 9l-4.800 1.200M17.500 19.500l-3.200-4.900M6.500 19.500l3.200-4.900M3.500 9l4.800 1.200" stroke-width="1.400"/>',
 sorpresa:'<path d="M12 2l2.200 4.800L19 5l-1.300 5L22 12l-4.300 2 1.300 5-4.800-1.800L12 22l-2.200-4.800L5 19l1.300-5L2 12l4.300-2L5 5l4.800 1.800z" fill="currentColor" fill-opacity=".2"/><path d="M12 8v5" stroke-width="2.200"/><circle cx="12" cy="16" r="1" fill="currentColor"/>',
+salvavidas:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M5.600 5.600l3.500 3.500M14.900 14.900l3.500 3.500M18.400 5.600l-3.500 3.500M9.100 14.900l-3.500 3.500"/>',
+tipster:'<path d="M13 2L5 13h6l-1 9 8-11h-6z" fill="currentColor" fill-opacity=".25"/>',
+aldiez:'<path d="M13 2L5 13h6l-1 9 8-11h-6z"/><path d="M19 4v5M17 6.500h4" />',
+cliente:'<path d="M3 4h2l2.500 11h10l2-8H6.500"/><circle cx="9" cy="19" r="1.300"/><circle cx="17" cy="19" r="1.300"/>',
 tiburon:'<path d="M2 19c3-1 6-1 8 0 1.500-5 5-11 9-15 0 5 1 9 3 13-3-1-5-1-8 .5-3-1.500-8-1.500-12 1.500z" fill="currentColor" fill-opacity=".25"/><path d="M2 21.500c2 .8 3.500-.8 5.500 0s3.500-.8 5.500 0 3.500-.8 5.500 0 2.500-.5 3.500 0" stroke-width="1.400"/>'
 };
-const LG_ID={"exactos": "exactos", "puntos": "puntos", "trio": "trio", "racha": "racha", "pleno": "pleno", "mvp": "mvp", "mvp2": "mvp2", "lider": "lider", "lvp": "lvp", "sobres": "sobres", "album": "album", "equipo": "equipo", "idolo": "idolo", "especial": "especial", "mito": "mito", "leyenda": "leyenda", "bdo": "bdo", "s-kirk": "kirk", "s-xavi": "camara", "s-vini": "vini", "s-ranks": "labios", "s-cono": "cono", "secreto": "secreto", "trato": "trato", "ventas": "ventas", "dia7": "dia7", "apostador": "apostador", "ganadas": "ojo", "exacta": "exacta", "cuota": "sorpresa", "tiburon": "tiburon"};
+const LG_ID={"exactos": "exactos", "puntos": "puntos", "trio": "trio", "racha": "racha", "pleno": "pleno", "mvp": "mvp", "mvp2": "mvp2", "lider": "lider", "lvp": "lvp", "sobres": "sobres", "album": "album", "equipo": "equipo", "idolo": "idolo", "especial": "especial", "mito": "mito", "leyenda": "leyenda", "bdo": "bdo", "s-kirk": "kirk", "s-xavi": "camara", "s-vini": "vini", "s-ranks": "labios", "s-cono": "cono", "secreto": "secreto", "trato": "trato", "ventas": "ventas", "dia7": "dia7", "apostador": "apostador", "ganadas": "ojo", "exacta": "exacta", "cuota": "sorpresa", "tiburon": "tiburon", "salvavidas": "salvavidas", "tipster": "tipster", "aldiez": "aldiez", "cliente": "cliente"};
 const lgIco=(d)=>d.g=='clubes'?`<img src="escudos/${d.id.slice(5)}.png" alt="">`:`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LG_ICO[LG_ID[d.id]]||''}</svg>`;
 const LG_G=[['porra','Porra'],['cromos','Cromos'],['apuestas','Apuestas'],['clubes','Clubes'],['secretos','Secretos']];
 // Equipo favorito y equipo más odiado de un miembro: el que más puntos de más (sobrestimado) y el que más puntos de menos (infravalorado) le da en su tabla respecto a la real. Desempata por diferencia de goles de más/menos; si aún empatan salen todos.
