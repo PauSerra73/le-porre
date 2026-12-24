@@ -99,4 +99,13 @@ t(d.sobres[1]==0&&d.gasto[1]==0,'ignora venta sin cromo / sobre inválido / juga
  const pc=g=>cnt[g]/N4/tam[g],orden=['Crack','mito','idolo','leyenda','bdo','raro'];
  console.log('prob. por carta y sobre especial:',orden.map(g=>g+' '+(pc(g)*100).toFixed(2)+'%').join(' · '));
  orden.slice(1).forEach((g,i)=>t(pc(orden[i])>pc(g),'orden de rareza: '+orden[i]+' > '+g));}
+
+// 5) regalo de Navidad: 1 club + 5-7 jugadores + 2-3 históricos + 1 Fundador (último), monedas, valida y se cobra una vez
+{const PG=D.map(p=>({id:p.id,r:p.r,k:p.k||'jug',m:p.m,th:p.th})),by=Object.fromEntries(PG.map(c=>[c.id,c])),isF=id=>by[id].th==='fun';let cuentaOk=true;
+ for(let i=0;i<3000;i++){const r=C.abrirRegalo(PG,'navidad26',{});const ids=r.ids,u=ids.slice(1,-1),club=['esc','est','ent'].includes(by[ids[0]].k),nh=u.filter(id=>by[id].k==='leg').length,nj=u.length-nh;
+  if(!(r.coins==1000&&club&&isF(ids[ids.length-1])&&ids.slice(0,-1).every(id=>!isF(id))&&nh>=2&&nh<=3&&nj>=5&&nj<=7&&new Set(u.filter(id=>by[id].k==='leg')).size==nh)){cuentaOk=false;console.log('mal',ids.map(id=>by[id].k+':'+by[id].m))}}
+ t(cuentaOk,'composición del regalo');
+ const tengo={};PG.filter(c=>c.th==='fun').slice(0,9).forEach(c=>tengo[c.id]=1);const falta=PG.filter(c=>c.th==='fun')[9].id;let f=0;for(let i=0;i<200;i++)if(C.abrirRegalo(PG,'navidad26',tengo).ids.slice(-1)[0]==falta)f++;t(f==200,'el Fundador es de los que faltan');
+ const r=C.abrirRegalo(PG,'navidad26',{}),cg={};cg['g.0.navidad26']=[1000,r.ids,5];cg['g.1.navidad26']=[999,r.ids,5];cg['g.2.navidad26']=[1000,r.ids.slice().reverse(),5];cg['g.3.otro']=[1000,r.ids,5];
+ const dg=C.derivar(cg,PG,8);t(dg.bonus[0]==1000&&Object.values(dg.inv[0]).reduce((a,b)=>a+b,0)==r.ids.length,'regalo válido suma monedas y cartas');t(dg.bonus[1]==0&&dg.bonus[2]==0&&dg.bonus[3]==0,'regalo inválido ignorado (monedas, orden del Fundador, nombre)');}
 console.log('ok',ok,'bad',bad);

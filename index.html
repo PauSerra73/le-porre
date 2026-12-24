@@ -221,6 +221,11 @@ nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20
 .lgs em{margin-left:auto;font-style:normal;font-size:12px;color:var(--muted,#6a736e);font-variant-numeric:tabular-nums}
 .cromo.qq{display:grid;place-items:center;border-radius:8px;background:repeating-linear-gradient(135deg,#1b1e27 0 10px,#222634 10px 20px);border:1px dashed #4a5166;color:#8b93a7;font-size:26px;letter-spacing:2px;opacity:.85}
 .cn{position:absolute;z-index:8;right:4px;top:4px;background:var(--fg);color:var(--bg);font:800 12px var(--d);border-radius:10px;padding:1px 7px}
+.xmasfab{position:fixed;right:14px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:40;display:flex;align-items:center;gap:6px;padding:10px 14px;border:0;border-radius:999px;background:linear-gradient(135deg,#c62828,#2e7d32);color:#fff;font:800 14px var(--b);box-shadow:0 6px 18px rgba(0,0,0,.35);animation:xmasb 2.2s ease-in-out infinite}.xmasfab span{font-size:13px}
+@keyframes xmasb{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.xmasm{position:fixed;inset:0;z-index:55;display:flex;align-items:center;justify-content:center;padding:16px}.xmasm .cbk{position:absolute;inset:0;width:100%;border:0;border-radius:0;background:rgba(0,0,0,.75);min-height:0}
+.xmasc{position:relative;width:min(88vw,340px);text-align:center;color:#fff;padding:22px 18px 16px;border-radius:20px;background:radial-gradient(circle at 50% 0,#d32f2f,#7f0f1a 70%);border:2px solid #ffd54a;box-shadow:0 12px 40px rgba(0,0,0,.5)}.xmasc h3{margin:2px 0 10px;font:800 22px var(--d);color:#ffd54a;letter-spacing:.5px}.xmasc small{font-size:13px;opacity:.9}.xmasbow{font-size:56px;line-height:1;animation:xmasb 2.2s ease-in-out infinite}
+.xmasc ul{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:5px;font-size:15px}.xmasc li b{color:#ffd54a}.xmasc .openb{width:100%;background:#ffd54a;color:#7f0f1a;border:0}.xmasc .link{margin-top:8px;color:#fff;opacity:.9;background:transparent;border:0;text-decoration:underline;box-shadow:none;min-height:36px}
 .cmodal{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
 .cmodal .cbk{position:absolute;inset:0;width:100%;border:0;border-radius:0;background:rgba(0,0,0,.75);min-height:0}
 .cmodal>.big{position:relative;width:min(72vw,300px);perspective:1100px}
@@ -260,7 +265,7 @@ nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20
 <div id="app"></div>
 <!-- Barra de pestañas de abajo (también la rellena el JavaScript). -->
 <nav id="nav"></nav>
-<script src="cromos-engine.js?v=20261223z1"></script>
+<script src="cromos-engine.js?v=20261224z1"></script>
 <script src="cromo.js?v=20261223z1"></script>
 <script src="logros.js?v=20261223z1"></script>
 <script src="eurovision.js?v=20261223z2"></script>
@@ -1108,6 +1113,18 @@ function crOpenDaily(){
   const seen={...econ().C.inv[me]},r=Cromos.abrirDiario(CRP,di.dia),key=Cromos.claveDiario(me,di.hoy),v=[di.dia,r.coins,r.ids,Date.now()];
   S.cro[key]=v;touch('set','cro',key,v);
   lastPack=crPackInit({tipo:'diario',dia:di.dia,coins:r.coins,cards:r.ids.map(id=>{const nuevo=!seen[id];seen[id]=(seen[id]||0)+1;return{id,nuevo}})});crMsg=''}
+// REGALO DE NAVIDAD: ventana flotante en Cromos. giftInfo(): null si no hay regalo; {abierto,listo}.
+let giftShow=true;
+function giftInfo(){if(me===null)return null;const g=Cromos.REGALOS.navidad26,hoy=madridDay();if(hoy<g.desde||hoy>g.hasta)return null;return{g,listo:!S.cro[Cromos.claveRegalo(me,'navidad26')]}}
+function crOpenGift(){
+  const gi=giftInfo();if(!gi||!gi.listo||!CR.length){crMsg=gi&&!gi.listo?'Ya has abierto tu regalo de Navidad.':'El regalo de Navidad no está disponible.';return}
+  const seen={...econ().C.inv[me]},r=Cromos.abrirRegalo(CRP,'navidad26',econ().C.inv[me]);if(!r){crMsg='No se ha podido preparar el regalo.';return}
+  const key=Cromos.claveRegalo(me,'navidad26'),v=[r.coins,r.ids,Date.now()];S.cro[key]=v;touch('set','cro',key,v);
+  crSub='sobres';giftShow=false;lastPack=crPackInit({tipo:'regalo',coins:r.coins,cards:r.ids.map(id=>{const nuevo=!seen[id];seen[id]=(seen[id]||0)+1;return{id,nuevo}})});crMsg=''}
+function giftUI(){
+  const gi=giftInfo();if(!gi||!gi.listo||crOpen||(lastPack&&lastPack.si<lastPack.steps.length))return '';const g=gi.g;
+  if(!giftShow)return `<button class="xmasfab" data-gift="show" aria-label="Regalo de Navidad">🎁<span>Regalo</span></button>`;
+  return `<div class="xmasm" role="dialog" aria-label="${g.nombre}"><button class="cbk" data-gift="hide" aria-label="Cerrar"></button><div class="xmasc"><div class="xmasbow">🎁</div><small>¡Feliz Navidad!</small><h3>PAQUETE DE NAVIDAD</h3><ul><li><b>${num(g.coins)}</b> monedas</li><li><b>1</b> cromo de club</li><li><b>${g.jug[0]}-${g.jug[1]}</b> jugadores</li><li><b>${g.his[0]}-${g.his[1]}</b> históricos</li><li><b>1 Fundador</b> garantizado, el último en salir</li></ul><button class="openb" data-gift="open">Abrir regalo</button><button class="link" data-gift="hide">Ahora no</button></div></div>`}
 function crSellOne(id,n){
   if(me===null)return;const have=econ().C.inv[me][id]||0,k=Math.min(n,have-1);if(k<=0)return;
   const key=Cromos.claveVenta(me,Cromos.uid()),v=[id,k,Date.now()];S.cro[key]=v;touch('set','cro',key,v)}
@@ -1117,9 +1134,9 @@ const crVal=id=>Cromos.VENTA[CRB[id].r];
 const crCromo=(p,own)=>cromoHTML(own?p:{...p,f:null},'',true);
 // Revelación del sobre carta a carta. Orden: monedas (solo diario) → club (escudo, estadio, entrenador) → Rotación → Titular → Estrella → Crack → especiales.
 function crPackInit(lp){
-  const rk=c=>{const p=CRB[c.id]||{};if(p.k=='esc')return 0;if(p.k=='est')return 0.1;if(p.k=='ent')return 0.2;if(p.k=='leg'&&p.m!='Mito')return 9.5;if(p.k=='mvp'||p.k=='esp'||p.k=='leg'||p.r=='Ídolo')return 9;const i=Cromos.RAREZAS.indexOf(p.r);return 1+(i<0?0:i)};
+  const rk=c=>{const p=CRB[c.id]||{};if(p.k=='esc')return 0;if(p.k=='est')return 0.1;if(p.k=='ent')return 0.2;if(p.th=='fun'||/^fun-/.test(c.id))return 10;if(p.k=='leg'&&p.m!='Mito')return 9.5;if(p.k=='mvp'||p.k=='esp'||p.k=='leg'||p.r=='Ídolo')return 9;const i=Cromos.RAREZAS.indexOf(p.r);return 1+(i<0?0:i)};
   lp.cards=lp.cards.map((c,i)=>({c,i})).sort((a,b)=>rk(a.c)-rk(b.c)||a.i-b.i).map(o=>o.c);
-  lp.steps=(lp.tipo=='diario'?[{coins:lp.coins}]:[]).concat(lp.cards.map(c=>({card:c})));lp.si=0;return lp}
+  lp.steps=(lp.coins!=null?[{coins:lp.coins}]:[]).concat(lp.cards.map(c=>({card:c})));lp.si=0;return lp}
 const crEtq=p=>({esc:'Escudo',est:'Estadio',ent:'Entrenador'}[p.k]||(p.k=='mvp'||p.k=='esp'||p.k=='leg'||p.r=='Ídolo'?(p.m||'Especial'):p.r));
 function crStage(lp){
   const st=lp.steps[lp.si],n=lp.steps.length;
@@ -1128,7 +1145,7 @@ function crStage(lp){
   return `<button class="stage" data-crstep="1" aria-label="Siguiente"><small class="stg">${etq}</small><div class="stk"><div class="stb ${st.coins!=null?'rd':''}"></div>${body}</div><small class="tap">Toca para continuar</small></button><div style="text-align:center"><button class="link" data-crskip="1">Saltar</button></div>`}
 function crSobres(){
   let h='';
-  if(lastPack){h+=`<div class="card"><div class="meta"><span>${lastPack.tipo=='diario'?'Sobre diario · día '+lastPack.dia+' · +'+lastPack.coins+' monedas':Cromos.SOBRES[lastPack.tipo].nombre}</span><span>${lastPack.si<lastPack.steps.length?'':lastPack.cards.filter(c=>c.nuevo).length+' nuevos · '}<button class="link" data-crlastx="1">Cerrar</button></span></div>${lastPack.si<lastPack.steps.length?crStage(lastPack):''}<div class="rev" ${lastPack.si<lastPack.steps.length?'hidden':''}>`
+  if(lastPack){h+=`<div class="card"><div class="meta"><span>${lastPack.tipo=='regalo'?'Paquete de Navidad · +'+num(lastPack.coins)+' monedas':lastPack.tipo=='diario'?'Sobre diario · día '+lastPack.dia+' · +'+lastPack.coins+' monedas':Cromos.SOBRES[lastPack.tipo].nombre}</span><span>${lastPack.si<lastPack.steps.length?'':lastPack.cards.filter(c=>c.nuevo).length+' nuevos · '}<button class="link" data-crlastx="1">Cerrar</button></span></div>${lastPack.si<lastPack.steps.length?crStage(lastPack):''}<div class="rev" ${lastPack.si<lastPack.steps.length?'hidden':''}>`
     +lastPack.cards.map((c,i)=>`<div class="rc" style="--i:${i}"><span class="nw ${c.nuevo?'':'dup'}">${c.nuevo?'¡Nuevo!':'Repetido'}</span>${cromoHTML(CRB[c.id],'',true)}</div>`).join('')+'</div></div>'}
   if(crMsg)h+=`<p class="sub bmsg" style="color:var(--shame)">${crMsg}</p>`;
   const saldo=me===null?0:econ().E[me].saldo,di=dailyInfo();
@@ -1493,7 +1510,7 @@ cromos(){
  const subs=[['sobres','Sobres'],['coleccion','Álbum'],['vender','Vender'],['xi','XIs']];
  return head('Cromos','Abre sobres con tus monedas y completa el álbum.')
   +`<div class="seg3 seg4">${subs.map(([k,l])=>`<button data-crsub="${k}" aria-pressed="${crSub==k}">${l}</button>`).join('')}</div>`
-  +(crSub=='sobres'?crSobres():crSub=='coleccion'?crColeccion():crSub=='xi'?crXI():crVender())+crModal()},
+  +(crSub=='sobres'?crSobres():crSub=='coleccion'?crColeccion():crSub=='xi'?crXI():crVender())+crModal()+giftUI()},
 // Pestaña APUESTAS: tu saldo, el ranking de monedas y los partidos de la jornada para apostar.
 apuestas(){const X=econ(),me_=me;
  let h=head('Apuestas','Monedas virtuales: solo valen aquí.');
@@ -1566,6 +1583,7 @@ if(b.dataset.bell){pushOpen=true;pushMsg='';render();return}
  if(b.dataset.pushoff){pushOff();return}
  if(b.dataset.pushtest){pushTest();return}
  if(d.crinfo){const t=b.closest('.pkt'),i=t.querySelector('.pkinfo'),w=i.hidden;crInfoClose();i.hidden=!w;t.classList.toggle('op',w);return}
+ if(d.gift){if(d.gift=='open'){crOpenGift();persist();render();scrollTo(0,0);return}giftShow=d.gift=='show';render();return}
  if(d.crdaily){crOpenDaily();persist();render();if(lastPack&&!crMsg)scrollTo(0,0);return}
  if(d.crpack){crOpenPack(d.crpack);persist();render();if(lastPack&&!crMsg)scrollTo(0,0);return}
  if(d.crt){crQ.t=d.crt;crMore=60;render();return}
