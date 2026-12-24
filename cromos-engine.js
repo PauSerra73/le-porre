@@ -78,22 +78,36 @@ var poolAll=pool,ext=pool.filter(function(c){return COMBO.indexOf(c.k)>=0});pool
     var hh=his.slice();for(i=0;i<nh&&hh.length;i++){var h=wsel(hh);out.push(h.id);hh.splice(hh.indexOf(h),1)}
     var nuevos=fun.filter(function(c){return !tengo[c.id]});l=nuevos.length?nuevos:fun;out.push(l[Math.floor(rnd()*l.length)].id);
     return{coins:g.coins,ids:out}}
-  // RULETA: cada entrada es una casilla de la rueda (mismo tamaño en pantalla) y peso = probabilidad relativa de caer en ella. Cambiando esto se ajusta la ruleta.
+  // RULETA: cada entrada es una casilla de la rueda (mismo tamaño en pantalla) y peso = probabilidad relativa de caer en ella.
+  // Tipos: nada · monedas(valor) · ticket(valor = nº de tickets) · cromo · sobre(valor = tipo de sobre) · boost(mult, equipo: '' = cualquiera, 'azar' = un equipo al azar al tirar, o el código de un equipo) · seguro.
+  // El admin puede cambiar las casillas desde la app (se guardan en S.cro['ru.cfg']); esto es lo que hay si no ha tocado nada.
   var RULETA=[
-    {k:'nada',peso:20},
-    {k:'monedas',valor:25,peso:16},{k:'monedas',valor:50,peso:14},{k:'monedas',valor:100,peso:10},{k:'monedas',valor:250,peso:5},{k:'monedas',valor:500,peso:2},
-    {k:'ticket',peso:10},
-    {k:'cromo',peso:12},
-    {k:'sobre',valor:'basico',peso:7},{k:'sobre',valor:'elite',peso:1.5}];
+    {k:'nada',peso:14},
+    {k:'monedas',valor:25,peso:12},{k:'monedas',valor:50,peso:11},{k:'monedas',valor:100,peso:8},{k:'monedas',valor:250,peso:4},{k:'monedas',valor:500,peso:1.5},
+    {k:'ticket',valor:2,peso:7},{k:'ticket',valor:3,peso:2},
+    {k:'cromo',peso:9},
+    {k:'sobre',valor:'basico',peso:6},{k:'sobre',valor:'elite',peso:1.5},
+    {k:'boost',mult:2,equipo:'azar',peso:4},{k:'boost',mult:2,equipo:'',peso:3},{k:'boost',mult:5,equipo:'azar',peso:1.5},{k:'boost',mult:10,equipo:'azar',peso:.5},
+    {k:'seguro',peso:4}];
+  function casillaOk(q){if(!q||typeof q!=='object'||!(q.peso>=0)||q.peso>1000)return false;var v=q.valor;
+    switch(q.k){case'nada':case'cromo':case'seguro':return true;
+      case'monedas':return v>=1&&v<=1000000&&v%1===0;case'ticket':return v>=1&&v<=99&&v%1===0;
+      case'sobre':return !!SOBRES[v];case'boost':return q.mult>=2&&q.mult<=100&&q.mult%1===0&&/^[A-Za-z0-9]{0,8}$/.test(q.equipo||'');}return false}
+  // casillas válidas (de 2 a 24 con algún peso > 0) o las de por defecto
+  function casillas(cfg){if(Array.isArray(cfg)&&cfg.length>=2&&cfg.length<=24&&cfg.every(casillaOk)&&cfg.some(function(q){return q.peso>0}))return cfg;return RULETA}
   function premioOk(v,rar){var k=v[0],val=v[1],ids=v[2];if(!Array.isArray(ids)||!ids.every(function(i){return rar[i]}))return false;
-    return RULETA.some(function(q){if(q.k!==k||(q.valor!==undefined&&q.valor!==val))return false;
-      if(k==='cromo')return ids.length===1;if(k==='sobre')return ids.length===SOBRES[val].n;return ids.length===0&&(q.valor!==undefined||val===0)})}
+    switch(k){case'nada':case'seguro':return ids.length===0&&val===0;case'monedas':return ids.length===0&&val>=1&&val<=1000000&&val%1===0;
+      case'ticket':return ids.length===0&&val>=1&&val<=99&&val%1===0;case'cromo':return ids.length===1;
+      case'sobre':return !!SOBRES[val]&&ids.length===SOBRES[val].n;
+      case'boost':{var b=/^(\d+)\|([A-Za-z0-9]{0,8})$/.exec(val);return ids.length===0&&!!b&&+b[1]>=2&&+b[1]<=100}}return false}
   // Devuelve {i: casilla, k, valor, ids}. Los cromos salen con las probabilidades del sobre básico; el sobre, como al abrirlo en la tienda (pero gratis).
-  function abrirRuleta(pool){var tot=0,i;RULETA.forEach(function(q){tot+=q.peso});var r=rnd()*tot,idx=0;for(i=0;i<RULETA.length;i++){r-=RULETA[i].peso;if(r<0){idx=i;break}}
-    var q=RULETA[idx],ids=[];
+  // equipos: códigos de equipo entre los que elegir cuando el boost es «al azar».
+  function abrirRuleta(pool,cas,equipos){cas=casillas(cas);var tot=0,i;cas.forEach(function(q){tot+=q.peso});var r=rnd()*tot,idx=0;for(i=0;i<cas.length;i++){r-=cas[i].peso;if(r<0){idx=i;break}}
+    var q=cas[idx],ids=[],valor=q.valor===undefined?0:q.valor;
     if(q.k==='cromo'){var jug=pool.filter(esJug),por={};jug.forEach(function(c){(por[c.r]=por[c.r]||[]).push(c)});var rr=pick(SOBRES.basico.pesos,null),l=por[rr];if(!l||!l.length)l=jug;ids=[(rr==='Ídolo'?wsel(l):l[Math.floor(rnd()*l.length)]).id]}
     else if(q.k==='sobre')ids=abrirSobre(pool,q.valor);
-    return{i:idx,k:q.k,valor:q.valor===undefined?0:q.valor,ids:ids}}
+    else if(q.k==='boost'){var eq=q.equipo||'';if(eq==='azar')eq=equipos&&equipos.length?equipos[Math.floor(rnd()*equipos.length)]:'';valor=q.mult+'|'+eq}
+    return{i:idx,k:q.k,valor:valor,ids:ids}}
   function uid(){return Date.now().toString(36)+Math.floor(rnd()*46656).toString(36)}
   // cro: el objeto S.cro. pool: lista de cromos. nJug: nº de jugadores. Devuelve {inv[x]={id:n}, gasto[x], ventas[x], sobres[x]}.
   function derivar(cro,pool,nJug){var rar={},fun={};pool.forEach(function(c){rar[c.id]=c.r;if(esFun(c))fun[c.id]=1});
@@ -106,7 +120,7 @@ var poolAll=pool,ext=pool.filter(function(c){return COMBO.indexOf(c.k)>=0});pool
       else if(p[0]==='w'&&/^\d{4}-\d\d-\d\d$/.test(p[2])&&/^[0-9a-z]{1,12}$/.test(p[3]||'')&&premioOk(v,rar))ev.push({t:'w',x:x,v:v,ts:+v[3]||0,k:k,n:p[3]});
       else if(p[0]==='d'&&/^\d{4}-\d\d-\d\d$/.test(p[2])&&DIARIO[v[0]-1]&&v[1]>=DIARIO[v[0]-1].coins[0]&&v[1]<=DIARIO[v[0]-1].coins[1]&&Array.isArray(v[2])&&v[2].length===3&&v[2].every(function(i){return rar[i]}))ev.push({t:'d',x:x,v:v,ts:+v[3]||0,k:k})}
     ev.sort(function(a,b){return a.ts-b.ts||(a.k<b.k?-1:1)});
-    var inv=[],gasto=[],ventas=[],sobres=[],bonus=[],trato=[],tickets=[];for(var i=0;i<nJug;i++){tickets.push(0);inv.push({});gasto.push(0);ventas.push(0);sobres.push(0);bonus.push(0);trato.push(0)}
+    var inv=[],gasto=[],ventas=[],sobres=[],bonus=[],trato=[],tickets=[],items=[];for(var i=0;i<nJug;i++){tickets.push(0);items.push([]);inv.push({});gasto.push(0);ventas.push(0);sobres.push(0);bonus.push(0);trato.push(0)}
     ev.forEach(function(e){var I=inv[e.x];
       if(e.t==='t'){ofe[e.x+'.'+e.uid]={uid:e.uid,from:e.x,to:e.v[1],tipo:e.v[0],give:e.v[2],extra:e.v[3],ts:e.ts,estado:'abierta'};return}
       if(e.t==='u'){var o=ofe[e.v[2]+'.'+e.uid];if(!o||o.estado!=='abierta')return;
@@ -120,13 +134,14 @@ var poolAll=pool,ext=pool.filter(function(c){return COMBO.indexOf(c.k)>=0});pool
         if(o.tipo==='venta'){trato[o.to]-=o.extra;trato[o.from]+=o.extra}
         o.estado='aceptada';return}
       if(e.t==='w'){if(e.n!=='0'){if(tickets[e.x]<=0)return;tickets[e.x]--}
-        if(e.v[0]==='monedas')bonus[e.x]+=e.v[1];else if(e.v[0]==='ticket')tickets[e.x]++;e.v[2].forEach(function(id){I[id]=(I[id]||0)+1});return}
+        if(e.v[0]==='monedas')bonus[e.x]+=e.v[1];else if(e.v[0]==='ticket')tickets[e.x]+=e.v[1];
+        else if(e.v[0]==='boost'){var bb=e.v[1].split('|');items[e.x].push({id:e.k,k:'boost',m:+bb[0],eq:bb[1]})}else if(e.v[0]==='seguro')items[e.x].push({id:e.k,k:'seguro'});e.v[2].forEach(function(id){I[id]=(I[id]||0)+1});return}
       if(e.t==='g'){bonus[e.x]+=e.v[0];e.v[1].forEach(function(id){I[id]=(I[id]||0)+1});return}
       if(e.t==='d'){bonus[e.x]+=e.v[1];e.v[2].forEach(function(id){I[id]=(I[id]||0)+1});return}
       if(e.t==='p'){gasto[e.x]+=(e.v[1].length===5&&ANTIGUO[e.v[0]])?ANTIGUO[e.v[0]]:SOBRES[e.v[0]].precio;sobres[e.x]++;e.v[1].forEach(function(id){I[id]=(I[id]||0)+1})}
       else{var id=e.v[0],n=Math.min(e.v[1],(I[id]||0)-1);if(n<=0)return;I[id]-=n;ventas[e.x]+=n*VENTA[rar[id]]}});
-    return{inv:inv,tickets:tickets,gasto:gasto,ventas:ventas,sobres:sobres,bonus:bonus,trato:trato,ofertas:ofe,neto:gasto.map(function(g,i){return g-ventas[i]})}}
-  root.Cromos={RAREZAS:RAREZAS,SOBRES:SOBRES,DIARIO:DIARIO,abrirDiario:abrirDiario,REGALOS:REGALOS,RULETA:RULETA,abrirRuleta:abrirRuleta,claveRuleta:function(x,fecha,n){return'w.'+x+'.'+fecha+'.'+(n||'0')},abrirRegalo:abrirRegalo,claveRegalo:function(x,n){return'g.'+x+'.'+n},claveDiario:function(x,fecha){return'd.'+x+'.'+fecha},VENTA:VENTA,abrirSobre:abrirSobre,derivar:derivar,uid:uid,
+    return{inv:inv,tickets:tickets,items:items,gasto:gasto,ventas:ventas,sobres:sobres,bonus:bonus,trato:trato,ofertas:ofe,neto:gasto.map(function(g,i){return g-ventas[i]})}}
+  root.Cromos={RAREZAS:RAREZAS,SOBRES:SOBRES,DIARIO:DIARIO,abrirDiario:abrirDiario,REGALOS:REGALOS,RULETA:RULETA,casillas:casillas,casillaOk:casillaOk,abrirRuleta:abrirRuleta,claveRuleta:function(x,fecha,n){return'w.'+x+'.'+fecha+'.'+(n||'0')},abrirRegalo:abrirRegalo,claveRegalo:function(x,n){return'g.'+x+'.'+n},claveDiario:function(x,fecha){return'd.'+x+'.'+fecha},VENTA:VENTA,abrirSobre:abrirSobre,derivar:derivar,uid:uid,
     claveSobre:function(x,id){return'p.'+x+'.'+id},claveVenta:function(x,id){return's.'+x+'.'+id},claveOferta:function(x,id){return't.'+x+'.'+id},claveResp:function(z,id){return'u.'+z+'.'+id},
     repetidos:function(inv){var o=[];for(var id in inv)if(inv[id]>1)o.push([id,inv[id]-1]);return o}};
   if(typeof module!=='undefined')module.exports=root.Cromos;

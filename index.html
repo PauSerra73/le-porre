@@ -130,6 +130,7 @@ nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20
 .b3 small{font-size:11px;color:var(--muted)}
 .b3 button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
 .b3 button[aria-pressed=true] small{color:var(--on)}
+.fxr{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0}.fxr small{width:100%;color:var(--mut)}.fxr button{flex:0 0 auto;padding:6px 10px;min-height:34px;font-size:13px;border-radius:999px}.fxr button[aria-pressed=true]{background:#f2b705;color:#2b2000;border-color:#b07d00}
 .stk{display:flex;align-items:center;gap:4px;margin-top:8px}
 .stk button{flex:1;min-width:0;padding:0;font-size:13px}
 .stk .amt{flex:1.4;text-align:center;font:800 20px var(--d);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -226,7 +227,10 @@ nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20
 .xmasm{position:fixed;inset:0;z-index:55;display:flex;align-items:center;justify-content:center;padding:16px}.xmasm .cbk{position:absolute;inset:0;width:100%;border:0;border-radius:0;background:rgba(0,0,0,.75);min-height:0}
 .xmasc{position:relative;width:min(88vw,340px);text-align:center;color:#fff;padding:22px 18px 16px;border-radius:20px;background:radial-gradient(circle at 50% 0,#d32f2f,#7f0f1a 70%);border:2px solid #ffd54a;box-shadow:0 12px 40px rgba(0,0,0,.5)}.xmasc h3{margin:2px 0 10px;font:800 22px var(--d);color:#ffd54a;letter-spacing:.5px}.xmasc small{font-size:13px;opacity:.9}.xmasbow{font-size:56px;line-height:1;animation:xmasb 2.2s ease-in-out infinite}
 .xmasp{margin:6px 0 18px;font-size:16px;line-height:1.4}.xmasc .openb{width:100%;background:#ffd54a;color:#7f0f1a;border:0}.xmasc .link{margin-top:8px;color:#fff;opacity:.9;background:transparent;border:0;text-decoration:underline;box-shadow:none;min-height:36px}
-.ruwrap{position:relative;width:250px;height:250px;margin:12px auto 10px}.ruw{position:relative;width:100%;height:100%;border-radius:50%;border:5px solid #1b1b1b;box-shadow:0 6px 18px rgba(0,0,0,.3)}.rul{position:absolute;left:50%;top:50%;width:0;height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7);white-space:nowrap;line-height:1}.rul i{font-style:normal;font-size:22px}.rul em{font-style:normal;font-size:13px;margin-top:1px}.ruhub{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px;border-radius:50%;background:#fff;border:4px solid #1b1b1b}
+.rua .rur{border:1px solid var(--line,#d6dcd6);border-radius:12px;padding:8px;margin:8px 0}.rurh{display:flex;align-items:center;gap:6px}.rurh b{width:22px;text-align:center}.rurh select{flex:1;min-width:0}.rurh button{min-height:36px;padding:0 9px}.rupc{font-weight:800;min-width:46px;text-align:right}
+.rurb{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.rurb label{display:flex;flex-direction:column;font-size:12px;gap:2px;flex:1 1 0;min-width:84px}.rurb input,.rurb select{min-height:36px;width:100%;min-width:0;box-sizing:border-box}
+.rua .evap{display:flex;gap:8px;margin-top:8px}.rua .evap button{flex:1}.rua .evap .on{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.ruwrap{position:relative;width:250px;height:250px;margin:12px auto 10px}.ruw{position:relative;width:100%;height:100%;border-radius:50%;border:5px solid #1b1b1b;box-shadow:0 6px 18px rgba(0,0,0,.3)}.rul{position:absolute;left:50%;top:50%;width:0;height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7);white-space:nowrap;line-height:1}.rul i{font-style:normal;font-size:22px}.rul.sm i{font-size:18px}.rul.sm em{font-size:11px}.rul em{font-style:normal;font-size:13px;margin-top:1px}.ruhub{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px;border-radius:50%;background:#fff;border:4px solid #1b1b1b}
 .rup{position:absolute;left:50%;top:-9px;margin-left:-11px;z-index:2;border:11px solid transparent;border-top:20px solid #c62828;border-bottom:0;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}.rures{text-align:center;font:800 18px var(--d);margin:4px 0 10px}
 .cmodal{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
 .cmodal .cbk{position:absolute;inset:0;width:100%;border:0;border-radius:0;background:rgba(0,0,0,.75);min-height:0}
@@ -267,7 +271,7 @@ nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20
 <div id="app"></div>
 <!-- Barra de pestañas de abajo (también la rellena el JavaScript). -->
 <nav id="nav"></nav>
-<script src="cromos-engine.js?v=20261224z2"></script>
+<script src="cromos-engine.js?v=20261224z3"></script>
 <script src="cromo.js?v=20261223z1"></script>
 <script src="logros.js?v=20261223z1"></script>
 <script src="eurovision.js?v=20261223z2"></script>
@@ -1024,31 +1028,36 @@ const outcome=r=>r[0]>r[1]?0:r[0]==r[1]?1:2;
 // allBets: lista las apuestas válidas de S.bet (ignora cualquier dato raro que llegue del servidor).
 function allBets(){const o=[];for(const k in S.bet){const[j,i,x,t]=k.split('.'),v=S.bet[k];
   if(!Array.isArray(v)||(t!=='r'&&t!=='e')||!J[+j]||!J[+j][+i]||!P[+x])continue;
-  if(t==='r'&&(v.length<2||v.length>3||![0,1,2].includes(v[0])))continue;
-  if(t==='e'&&v.length!=3)continue;
+  if(t==='r'&&(v.length<2||v.length>5||![0,1,2].includes(v[0])))continue;
+  if(t==='e'&&(v.length<3||v.length>5))continue;
   const stake=t==='r'?v[1]:v[2];if(!(stake>0))continue;
   const q=t==='r'?(v[2]>1?v[2]:cuotas(J[+j][+i][0],J[+j][+i][1],+j)[v[0]]):COIN.exactMult;  // q = cuota de la apuesta
-  o.push({k,j:+j,i:+i,x:+x,t,v,m:j+'.'+i,stake,q})}return o}
+  o.push({k,j:+j,i:+i,x:+x,t,v,m:j+'.'+i,stake,q,bo:String(v[3]||''),sg:String(v[4]||'')})}return o}
 // betResult: qué pasó con una apuesta. st = 'pend' (partido sin resultado) · 'win' · 'lose'. pay = lo que cobra (0 si pierde).
 //  Cuotas fijas: si aciertas cobras la cantidad × la cuota que tenía al apostar (1X2) o × exactMult (marcador exacto). Se redondea hacia abajo.
 function betResult(b){const r=S.res[b.m],stake=b.stake;
   if(!r)return{st:'pend',pay:0,stake};
-  const w=b.t==='e'?b.v[0]==r[0]&&b.v[1]==r[1]:b.v[0]==outcome(r);
-  return{st:w?'win':'lose',pay:w?Math.floor(stake*b.q):0,stake}}
+  const w=b.t==='e'?b.v[0]==r[0]&&b.v[1]==r[1]:b.v[0]==outcome(r),f=b.fx||{};
+  // Boost: multiplica las GANANCIAS (lo que cobras de más sobre lo apostado). Cupón seguro: si pierdes te devuelven la apuesta (st 'ref').
+  if(w){const p0=Math.floor(stake*b.q);return{st:'win',pay:f.m>1?stake+(p0-stake)*f.m:p0,stake}}
+  return f.sg?{st:'ref',pay:stake,stake}:{st:'lose',pay:0,stake}}
 // econ: calcula todo de una vez. E[x] = cuentas del jugador x (ini, pts, mvp, bet = ganado/perdido en apuestas ya resueltas, lock = apostado en partidos sin jugar, saldo = lo que puede gastar).
 //  bets = lista de apuestas · res = resultado de cada apuesta.
-function econ(){const bets=allBets(),res={};
+// itemsFx: reparte los boosts y cupones entre las apuestas. Un objeto solo vale si es tuyo, no está ya usado en otra apuesta y (boost de equipo) el partido es de ese equipo.
+function itemsFx(bets,C){const used={};bets.slice().sort((a,b)=>a.k<b.k?-1:1).forEach(b=>{b.fx={};const mine=C.items[b.x]||[],m=J[b.j][b.i];
+  const bo=mine.find(o=>o.id===b.bo&&o.k=='boost'&&!used[o.id]&&(!o.eq||o.eq==m[0]||o.eq==m[1])),sg=mine.find(o=>o.id===b.sg&&o.k=='seguro'&&!used[o.id]);
+  if(bo){used[bo.id]=b.k;b.fx.m=bo.m;b.fx.bid=bo.id}if(sg){used[sg.id]=b.k;b.fx.sg=1;b.fx.sid=sg.id}});return used}
+function econ(){const C=Cromos.derivar(S.cro,CRP,P.length),bets=allBets(),res={},used=itemsFx(bets,C);
   const E=P.map(()=>({ini:COIN.start,pts:0,mvp:0,bet:0,lock:0,saldo:0}));
   J.forEach((_,j)=>{stats(j).forEach(o=>{E[o.x].pts+=o.t*COIN.perPt});const a=awards(j);if(a&&a.done)a.m.forEach(o=>{E[o.x].mvp+=COIN.mvp})});
   bets.forEach(b=>{const r=res[b.k]=betResult(b);if(r.st=='pend')E[b.x].lock+=r.stake;else E[b.x].bet+=r.pay-r.stake});
-  const C=Cromos.derivar(S.cro,CRP,P.length);
   E.forEach((e,x)=>{e.cro=C.neto[x];e.dia=C.bonus[x];e.trato=C.trato[x];e.saldo=e.ini+e.pts+e.mvp+e.bet-e.lock-e.cro+e.dia+e.trato});
-  return{E,bets,res,C}}
+  return{E,bets,res,C,used}}
 // Borradores de apuesta (lo que estás eligiendo antes de pulsar Apostar). No se guardan: solo viven mientras la app está abierta.
 const drafts={};let betMsg={};
 // dr(k,t): el borrador del partido k y tipo t (r = 1X2, e = exacto). Si ya apostaste, empieza con tu apuesta.
 function dr(k,t){const id=k+'.'+t;if(!drafts[id]){const c=S.bet[k+'.'+me+'.'+t];
-  drafts[id]=t==='r'?{p:c?c[0]:null,s:c?c[1]:50}:{a:c?c[0]:1,b:c?c[1]:0,s:c?c[2]:20}}return drafts[id]}
+  drafts[id]=t==='r'?{p:c?c[0]:null,s:c?c[1]:50,bo:c&&c[3]||'',sg:c&&c[4]||''}:{a:c?c[0]:1,b:c?c[1]:0,s:c?c[2]:20,bo:c&&c[3]||'',sg:c&&c[4]||''}}return drafts[id]}
 // maxStake: lo máximo que puedes poner en esta apuesta = tu saldo + lo que ya tenías puesto en ella.
 const maxStake=(k,t,X)=>{const c=S.bet[k+'.'+me+'.'+t];return Math.max(0,Math.floor(X.E[me].saldo+(c?(t==='r'?c[1]:c[2]):0)))};
 // saveBet: guarda tu apuesta si el partido no ha empezado y tienes monedas. Con cantidad 0 quita la apuesta que tuvieras. Avisa con un mensaje si algo falla.
@@ -1060,7 +1069,9 @@ function saveBet(k,t){const[j,i]=k.split('.').map(Number),key=k+'.'+me+'.'+t,msg
   if(!(x.s>=COIN.min)){betMsg[msg]='La apuesta mínima es '+COIN.min+'.';return}
   const libre=maxStake(k,t,econ());
   if(x.s>libre){betMsg[msg]='No te llegan las monedas: puedes apostar hasta '+num(libre)+'.';return}
-  const v=t==='r'?[x.p,x.s,cuotas(J[j][i][0],J[j][i][1],j)[x.p]]:[x.a,x.b,x.s];S.bet[key]=v;touch('set','bet',key,v);betMsg[msg]='Apuesta guardada ✓'}
+  const E=econ(),ok=(id,kind)=>{if(!id)return '';const o=(E.C.items[me]||[]).find(q=>q.id===id&&q.k==kind);return o&&(!E.used[id]||E.used[id]===key)&&(!o.eq||o.eq==J[j][i][0]||o.eq==J[j][i][1])?id:''};
+  const bo=ok(x.bo,'boost'),sg=ok(x.sg,'seguro');if((x.bo&&!bo)||(x.sg&&!sg)){x.bo=bo;x.sg=sg;betMsg[msg]='Ese objeto ya no está disponible para esta apuesta.';return}
+  const v=(t==='r'?[x.p,x.s,cuotas(J[j][i][0],J[j][i][1],j)[x.p]]:[x.a,x.b,x.s]).concat(bo||sg?[bo,sg]:[]);S.bet[key]=v;touch('set','bet',key,v);betMsg[msg]='Apuesta guardada ✓'}
 // delBet: quita tu apuesta (solo antes de que empiece el partido); las monedas vuelven al saldo.
 function delBet(k,t){const[j,i]=k.split('.').map(Number),key=k+'.'+me+'.'+t;
   if(started(j,i)){betMsg[k+t]='El partido ya ha empezado: apuestas cerradas.';return}
@@ -1070,26 +1081,33 @@ function betAction(d){betMsg={};if(me===null)return;
   if(d.bp){const[k,p]=d.bp.split('|');dr(k,'r').p=+p}
   if(d.bs){const[k,t,n]=d.bs.split('|'),x=dr(k,t);x.s=Math.max(0,Math.min(maxStake(k,t,econ()),x.s+ +n))}
   if(d.bg){const[k,f,n]=d.bg.split('|'),x=dr(k,'e');x[f]=Math.max(0,Math.min(20,x[f]+ +n))}
+  if(d.bfx){const[k,t,id,kind]=d.bfx.split('|'),x=dr(k,t),f=kind=='boost'?'bo':'sg';x[f]=x[f]===id?'':id}
   if(d.bsave){const[k,t]=d.bsave.split('|');saveBet(k,t)}
   if(d.bdel){const[k,t]=d.bdel.split('|');delBet(k,t)}}
 // stakeRow: la fila "− 100  − 10  [cantidad]  + 10  + 100". Baja hasta 0 y sube hasta tu máximo (mx): los botones que ya no pueden moverse salen desactivados.
 const stakeRow=(k,t,s,mx)=>`<div class="stk">${[-100,-10].map(n=>`<button data-bs="${k}|${t}|${n}" ${s<=0?'disabled':''} aria-label="Restar ${-n} monedas">−${-n}</button>`).join('')}<span class="amt">${coinIcon}${num(s)}</span>${[10,100].map(n=>`<button data-bs="${k}|${t}|${n}" ${s>=mx?'disabled':''} aria-label="Sumar ${n} monedas">+${n}</button>`).join('')}</div>`;
 // saveRow: botones Apostar / Cambiar / Quitar y el mensaje de resultado.
+const fxPay=(s,q,d,X)=>{const p0=Math.floor(s*q),o=d.bo&&(X.C.items[me]||[]).find(i=>i.id===d.bo);return o?s+(p0-s)*o.m:p0};
+// fxRow: los boosts y cupones que tienes libres para esta apuesta (se activan/desactivan tocándolos; se guardan al pulsar Apostar).
+const itLab=o=>o.k=='boost'?'⚡ Boost ×'+o.m+(o.eq?' '+T[o.eq]:''):'🛡️ Cupón seguro';
+function fxRow(k,t,X,m){const key=k+'.'+me+'.'+t,x=dr(k,t),mine=(X.C.items[me]||[]).filter(o=>(!X.used[o.id]||X.used[o.id]===key)&&(o.k=='seguro'||!o.eq||o.eq==m[0]||o.eq==m[1]));
+  if(!mine.length)return '';
+  return `<div class="fxr"><small>Tus objetos</small>${mine.map(o=>`<button data-bfx="${k}|${t}|${o.id}|${o.k}" aria-pressed="${x[o.k=='boost'?'bo':'sg']===o.id}">${itLab(o)}</button>`).join('')}</div>`}
 const saveRow=(k,t,cur)=>`<div class="brow"><button class="bsave" data-bsave="${k}|${t}">${cur?'Cambiar apuesta':'Apostar'}</button>${cur?`<button data-bdel="${k}|${t}">Quitar</button>`:''}</div>${betMsg[k+t]?`<p class="sub bmsg">${betMsg[k+t]}</p>`:''}`;
 // betCard: la tarjeta de apuestas de un partido. Antes de empezar: formulario. Cuando empieza: se ven las apuestas de todos.
 function betCard(j,i,X){const m=J[j][i],k=j+'.'+i,r=S.res[k],closed=started(j,i),cq=cuotas(m[0],m[1],j);
   let h=`<div class="card"><div class="meta"><span>${M(j,i).txt}${closed?' · cerrado':''}</span><span>Cuotas fijas</span></div><div class="row">${shirt(m[0])}<span class="name">${T[m[0]]}</span><span class="score">${r?r[0]+' - '+r[1]:'vs'}</span><span class="name" style="text-align:right">${T[m[1]]}</span>${shirt(m[1])}</div>`;
   if(closed){
     const bs=X.bets.filter(b=>b.m===k).sort((a,b)=>a.x-b.x||(a.t<b.t?-1:1));
-    h+=bs.length?'<div class="picks one">'+bs.map(b=>{const q=X.res[b.k],txt=(b.t==='r'?['1','X','2'][b.v[0]]:'exacto '+b.v[0]+'-'+b.v[1])+' '+fx(b.q),net=q.st=='pend'?'…':q.st=='lose'?'−'+num(q.stake):q.st=='ref'?'0':'+'+num(q.pay-q.stake);
+    h+=bs.length?'<div class="picks one">'+bs.map(b=>{const q=X.res[b.k],txt=(b.t==='r'?['1','X','2'][b.v[0]]:'exacto '+b.v[0]+'-'+b.v[1])+' '+fx(b.q)+(b.fx&&b.fx.m?' ⚡×'+b.fx.m:'')+(b.fx&&b.fx.sg?' 🛡️':''),net=q.st=='pend'?'…':q.st=='lose'?'−'+num(q.stake):q.st=='ref'?'0':'+'+num(q.pay-q.stake);
       return `<div class="pick ${q.st=='win'?'hit':''}"><span>${P[b.x]} · ${txt} · ${num(b.stake)}</span><b class="pts">${net}</b></div>`}).join('')+'</div>':'<p class="sub">Nadie apostó en este partido.</p>';
   }else if(me===null){h+='<p class="sub">Entra con tu nombre para apostar.</p>'}
   else{
     const a=dr(k,'r'),e=dr(k,'e'),cr=S.bet[k+'.'+me+'.r'],ce=S.bet[k+'.'+me+'.e'],mr=maxStake(k,'r',X),me2=maxStake(k,'e',X);a.s=Math.min(a.s,mr);e.s=Math.min(e.s,me2);
     h+=`<h3 class="bh">Resultado (1X2)</h3><div class="b3">`+[0,1,2].map(o=>`<button data-bp="${k}|${o}" aria-pressed="${a.p===o}"><b>${['1','X','2'][o]}</b><span>${o==1?'Empate':T[m[o==0?0:1]]}</span><small>${fx(cq[o])}</small></button>`).join('')+'</div>'
-      +stakeRow(k,'r',a.s,mr)+(a.p!=null&&a.s>0?`<p class="sub">Si aciertas cobras ${coinIcon}${num(Math.floor(a.s*cq[a.p]))} (${fx(cq[a.p])}).</p>`:'')+saveRow(k,'r',cr)+(cr?`<p class="sub">Tu apuesta: ${['1','X','2'][cr[0]]} · ${num(cr[1])} · ${fx(cr[2]>1?cr[2]:cq[cr[0]])}</p>`:'')
+      +stakeRow(k,'r',a.s,mr)+fxRow(k,'r',X,m)+(a.p!=null&&a.s>0?`<p class="sub">Si aciertas cobras ${coinIcon}${num(fxPay(a.s,cq[a.p],a,X))} (${fx(cq[a.p])}${a.bo?' con boost':''}).${a.sg?' Si fallas, te devuelven la apuesta.':''}</p>`:'')+saveRow(k,'r',cr)+(cr?`<p class="sub">Tu apuesta: ${['1','X','2'][cr[0]]} · ${num(cr[1])} · ${fx(cr[2]>1?cr[2]:cq[cr[0]])}</p>`:'')
       +`<h3 class="bh">Marcador exacto (paga ×${COIN.exactMult})</h3><div class="exrow"><div class="step"><button data-bg="${k}|a|-1" aria-label="Restar gol local">−</button><span class="num">${e.a}</span><button data-bg="${k}|a|1" aria-label="Sumar gol local">+</button></div><b class="dash">–</b><div class="step"><button data-bg="${k}|b|-1" aria-label="Restar gol visitante">−</button><span class="num">${e.b}</span><button data-bg="${k}|b|1" aria-label="Sumar gol visitante">+</button></div></div>`
-      +stakeRow(k,'e',e.s,me2)+(e.s>0?`<p class="sub">Si aciertas cobras ${coinIcon}${num(e.s*COIN.exactMult)}.</p>`:'')+saveRow(k,'e',ce)+(ce?`<p class="sub">Tu apuesta: ${ce[0]}-${ce[1]} · ${num(ce[2])}</p>`:'');
+      +stakeRow(k,'e',e.s,me2)+fxRow(k,'e',X,m)+(e.s>0?`<p class="sub">Si aciertas cobras ${coinIcon}${num(fxPay(e.s,COIN.exactMult,e,X))}${e.bo?' con boost':''}.${e.sg?' Si fallas, te devuelven la apuesta.':''}</p>`:'')+saveRow(k,'e',ce)+(ce?`<p class="sub">Tu apuesta: ${ce[0]}-${ce[1]} · ${num(ce[2])}</p>`:'');
   }
   return h+'</div>'}
 /* CROMOS (sobres, colección y venta de repetidos). El motor está en cromos-engine.js y el dibujo en cromo.js.
@@ -1118,33 +1136,65 @@ function crOpenDaily(){
   S.cro[key]=v;touch('set','cro',key,v);
   lastPack=crPackInit({tipo:'diario',dia:di.dia,coins:r.coins,cards:r.ids.map(id=>{const nuevo=!seen[id];seen[id]=(seen[id]||0)+1;return{id,nuevo}})});crMsg=''}
 // RULETA DIARIA: una tirada gratis al día + tiradas extra que gastan tickets (que da la propia ruleta).
-const RU_L=q=>q.k=='nada'?'<i>🫵🏻</i><i>😂</i>':q.k=='monedas'?'<i>🪙</i><em>'+q.valor+'</em>':q.k=='ticket'?'<i>🎟️</i>':q.k=='cromo'?'<i>🃏</i>':q.valor=='elite'?'<i>🎁</i><em>élite</em>':'<i>📦</i>';
-const RU_T=(r,sob)=>r.k=='nada'?'Nada… 🫵🏻😂':r.k=='monedas'?'+'+num(r.valor)+' monedas 🪙':r.k=='ticket'?'¡Un ticket! 🎟️ Ya puedes tirar otra vez':r.k=='cromo'?'¡Un cromo!':'¡Un '+Cromos.SOBRES[r.valor].nombre.toLowerCase()+' gratis!';
+const RU_L=q=>q.k=='nada'?'<i>🫵🏻</i><i>😂</i>':q.k=='monedas'?'<i>🪙</i><em>'+q.valor+'</em>':q.k=='ticket'?'<i>🎟️</i><em>×'+q.valor+'</em>':q.k=='cromo'?'<i>🃏</i>':q.k=='sobre'?(q.valor=='basico'?'<i>📦</i>':'<i>🎁</i><em>'+Cromos.SOBRES[q.valor].nombre.replace('Sobre ','').slice(0,6)+'</em>'):q.k=='boost'?'<i>⚡</i><em>×'+q.mult+'</em>':'<i>🛡️</i>';
+const ruEq=e=>e=='azar'?'de un equipo al azar':e?'de '+(T[e]||e):'';
+const RU_T=r=>r.k=='nada'?'Nada… 🫵🏻😂':r.k=='monedas'?'+'+num(r.valor)+' monedas 🪙':r.k=='ticket'?'¡'+r.valor+' tickets! 🎟️ Ya puedes tirar más veces':r.k=='cromo'?'¡Un cromo!':r.k=='boost'?(()=>{const[m,e]=String(r.valor).split('|');return '⚡ Boost ×'+m+(e?' '+(T[e]||e):' (vale para cualquier partido)')+'. Úsalo en Apuestas'})():r.k=='seguro'?'🛡️ ¡Cupón de apuesta segura! Úsalo en Apuestas':'¡Un '+Cromos.SOBRES[r.valor].nombre.toLowerCase()+' gratis!';
 let ruAng=0,ruBusy=false,ruRes=null;
 function ruInfo(){if(me===null)return null;const hoy=madridDay();return{hoy,listo:!S.cro[Cromos.claveRuleta(me,hoy,'0')],tickets:econ().C.tickets[me]}}
+const ruCfg=()=>Cromos.casillas((S.cro['ru.cfg']||[])[0]);
 function crSpin(extra){
   const ri=ruInfo();if(!ri||ruBusy||!CR.length)return;if(extra?ri.tickets<1:!ri.listo)return;
-  const seen={...econ().C.inv[me]},r=Cromos.abrirRuleta(CRP),n=extra?Date.now().toString(36)+Math.floor(Math.random()*36).toString(36)+Math.floor(Math.random()*36).toString(36):'0',key=Cromos.claveRuleta(me,ri.hoy,n),v=[r.k,r.valor,r.ids,Date.now()];
+  const seen={...econ().C.inv[me]},r=Cromos.abrirRuleta(CRP,ruCfg(),Object.keys(T)),n=extra?Date.now().toString(36)+Math.floor(Math.random()*36).toString(36)+Math.floor(Math.random()*36).toString(36):'0',key=Cromos.claveRuleta(me,ri.hoy,n),v=[r.k,r.valor,r.ids,Date.now()];
   S.cro[key]=v;touch('set','cro',key,v);persist();ruBusy=true;ruRes=null;
   // no se vuelve a pintar hasta que la rueda se pare: así no se adivina el premio por el saldo de monedas
   document.querySelectorAll('[data-crspin],[data-crdaily]').forEach(b=>b.disabled=true);
-  const w=document.getElementById('ruw'),base=Math.ceil(ruAng/360)*360,fin=base+360*5+360-(r.i*36+18)+(Math.random()*20-10);ruAng=fin;
+  const w=document.getElementById('ruw'),base=Math.ceil(ruAng/360)*360,seg=360/ruCfg().length,fin=base+360*5+360-(r.i*seg+seg/2)+(Math.random()-.5)*seg*.6;ruAng=fin;
   if(w){w.style.transition='transform 4.2s cubic-bezier(.12,.7,.12,1)';w.style.transform='rotate('+fin+'deg)'}
   setTimeout(()=>{ruBusy=false;ruRes=r;
     if(r.ids.length)lastPack=crPackInit({tipo:'ruleta',cards:r.ids.map(id=>{const nuevo=!seen[id];seen[id]=(seen[id]||0)+1;return{id,nuevo}})});
     else if(r.k=='monedas')lastPack=crPackInit({tipo:'ruleta',coins:r.valor,cards:[]});
     crMsg='';render();scrollTo(0,0)},w?4400:0)}
 function ruletaHTML(){
-  const ri=ruInfo();if(!ri)return '';const R=Cromos.RULETA,N=R.length,seg=360/N,cols=['#1f7a4d','#e8b730'];
-  const bg='conic-gradient('+R.map((q,i)=>(q.k=='nada'?'#8a2a3a':cols[i%2])+' '+i*seg+'deg '+(i+1)*seg+'deg').join(',')+')';
-  const lab=R.map((q,i)=>{const a=i*seg+seg/2;return `<span class="rul" style="transform:rotate(${a}deg) translateY(-86px) rotate(${-a}deg)">${RU_L(q)}</span>`}).join('');
-  const t=R.reduce((a,q)=>a+q.peso,0),odds=[['nada','Nada'],['monedas','Monedas'],['ticket','Ticket'],['cromo','Cromo'],['sobre','Sobre']].map(([k,l])=>l+' '+Math.round(R.filter(q=>q.k==k).reduce((a,q)=>a+q.peso,0)/t*100)+'%').join(' · ');
+  const ri=ruInfo();if(!ri)return '';const R=ruCfg(),N=R.length,seg=360/N,cols=['#1f7a4d','#e8b730'];
+  const bg='conic-gradient('+R.map((q,i)=>(q.k=='nada'?'#8a2a3a':i==N-1&&N%2?'#2a5db0':cols[i%2])+' '+i*seg+'deg '+(i+1)*seg+'deg').join(',')+')';
+  const lab=R.map((q,i)=>{const a=i*seg+seg/2;return `<span class="rul ${N>14?'sm':''}" style="transform:rotate(${a}deg) translateY(-${N>14?90:86}px) rotate(${-a}deg)">${RU_L(q)}</span>`}).join('');
+  const t=R.reduce((a,q)=>a+q.peso,0),odds=[['nada','Nada'],['monedas','Monedas'],['ticket','Tickets'],['cromo','Cromo'],['sobre','Sobre'],['boost','Boost'],['seguro','Cupón']].map(([k,l])=>[l,R.filter(q=>q.k==k).reduce((a,q)=>a+q.peso,0)/t*100]).filter(o=>o[1]>0).map(([l,p])=>l+' '+(p<1?p.toFixed(1).replace('.',','):Math.round(p))+'%').join(' · ');
+  const E=econ(),mis=(E.C.items[me]||[]).filter(o=>!E.used[o.id]);
   return `<div class="card ruc"><div class="meta"><span><b>Ruleta diaria</b></span><span>🎟️ ${ri.tickets} ticket${ri.tickets==1?'':'s'}</span></div>
   <div class="ruwrap"><i class="rup"></i><div class="ruw" id="ruw" style="background:${bg};transform:rotate(${ruAng}deg)">${lab}<b class="ruhub"></b></div></div>
   ${ruRes&&!ruBusy?`<p class="rures">${RU_T(ruRes)}</p>`:''}
   <button class="openb" data-crspin="free" ${ri.listo&&!ruBusy?'':'disabled'}>${ri.listo?'Girar gratis':'Ya has girado hoy'}</button>
   <button class="link" data-crspin="ticket" ${ri.tickets>0&&!ruBusy?'':'disabled'} style="display:block;margin:8px auto 0">Girar con un ticket 🎟️</button>
+  ${mis.length?`<p class="sub" style="margin:10px 0 0;text-align:center">Tus objetos para apuestas: ${mis.map(itLab).join(' · ')}</p>`:''}
   <p class="sub" style="margin:8px 0 0;text-align:center">${odds}</p></div>`}
+// ADMIN · RULETA: editor de casillas (tipo, cantidades, equipo del boost y probabilidad). ruDr = borrador sin guardar; "Guardar" lo manda a todos (S.cro['ru.cfg']).
+let ruDr=null,ruAdm='';
+const RU_TIPOS=[['nada','Nada 🫵🏻😂'],['monedas','Monedas'],['ticket','Tickets'],['cromo','Cromo suelto'],['sobre','Sobre gratis'],['boost','Boost de apuesta'],['seguro','Cupón seguro']];
+const ruNew=k=>({nada:{k,peso:5},monedas:{k,valor:100,peso:5},ticket:{k,valor:2,peso:5},cromo:{k,peso:5},sobre:{k,valor:'basico',peso:5},boost:{k,mult:2,equipo:'azar',peso:5},seguro:{k,peso:5}})[k];
+function ruAdmin(){
+  const base=ruCfg(),D=ruDr||base.map(q=>({...q})),tot=D.reduce((a,q)=>a+(+q.peso||0),0),dif=!!ruDr&&JSON.stringify(ruDr)!=JSON.stringify(base),teams=Object.keys(T).sort((a,b)=>T[a].localeCompare(T[b],'es'));
+  const num=(i,f,v,min,st)=>`<input type="number" inputmode="decimal" min="${min}" step="${st||1}" data-ruf="${i}|${f}" value="${v}" aria-label="${f}">`;
+  const rows=D.map((q,i)=>`<div class="rur"><div class="rurh"><b>${i+1}</b><select data-ruf="${i}|k" aria-label="Tipo">${RU_TIPOS.map(([k,l])=>`<option value="${k}" ${q.k==k?'selected':''}>${l}</option>`).join('')}</select><span class="rupc">${tot>0?((+q.peso||0)/tot*100).toFixed(1).replace('.',','):'0'}%</span><button data-rua="up|${i}" aria-label="Subir" ${i?'':'disabled'}>▲</button><button data-rua="dn|${i}" aria-label="Bajar" ${i<D.length-1?'':'disabled'}>▼</button><button data-rua="del|${i}" aria-label="Quitar" ${D.length>2?'':'disabled'}>✕</button></div>
+    <div class="rurb">${q.k=='monedas'?`<label>Monedas${num(i,'valor',q.valor,1)}</label>`:q.k=='ticket'?`<label>Tickets${num(i,'valor',q.valor,1)}</label>`:q.k=='sobre'?`<label>Sobre<select data-ruf="${i}|valor">${Object.entries(Cromos.SOBRES).map(([k,s])=>`<option value="${k}" ${q.valor==k?'selected':''}>${s.nombre}</option>`).join('')}</select></label>`:q.k=='boost'?`<label>Multiplica ×${num(i,'mult',q.mult,2)}</label><label>Equipo<select data-ruf="${i}|equipo"><option value="" ${!q.equipo?'selected':''}>Cualquiera</option><option value="azar" ${q.equipo=='azar'?'selected':''}>Uno al azar</option>${teams.map(t=>`<option value="${t}" ${q.equipo==t?'selected':''}>${T[t]}</option>`).join('')}</select></label>`:''}<label>Peso${num(i,'peso',q.peso,0,.5)}</label></div></div>`).join('');
+  return `<div class="card rua"><p class="sub">Cada casilla es un trozo de la rueda, y su <b>peso</b> decide lo fácil que es caer en ella (el % se calcula solo). ${ruAdm?`<b>${ruAdm}</b>`:dif?'<b>Cambios sin guardar.</b>':'Esto es lo que ve ahora todo el mundo.'}</p>${rows}
+  <div class="evap"><button data-rua="add">+ Casilla</button><button data-rua="reset">Valores originales</button></div><div class="evap"><button class="${dif?'on':''}" data-rua="save">Guardar para todos</button></div></div>`}
+function ruAdminAct(a){const[op,i]=a.split('|'),D=ruDr||ruCfg().map(q=>({...q})),n=+i;ruAdm='';
+  if(op=='add'){if(D.length<24)D.push(ruNew('monedas'));else ruAdm='Máximo 24 casillas.'}
+  else if(op=='del'){if(D.length>2)D.splice(n,1)}
+  else if(op=='up'&&n>0)[D[n-1],D[n]]=[D[n],D[n-1]];
+  else if(op=='dn'&&n<D.length-1)[D[n+1],D[n]]=[D[n],D[n+1]];
+  else if(op=='reset'){ruDr=Cromos.RULETA.map(q=>({...q}));return}
+  else if(op=='save'){const bad=D.findIndex(q=>!Cromos.casillaOk(q));
+    if(bad>=0){ruAdm='La casilla '+(bad+1)+' tiene valores no válidos.'}
+    else if(!D.some(q=>q.peso>0)){ruAdm='Alguna casilla tiene que tener peso mayor que 0.'}
+    else{const v=[D.map(q=>({...q})),Date.now()];S.cro['ru.cfg']=v;touch('set','cro','ru.cfg',v);persist();ruDr=null;ruAdm='Guardado ✓ La ruleta ya usa esto.';return}}
+  ruDr=D}
+function ruAdminSet(i,f,val){const D=ruDr||ruCfg().map(q=>({...q})),q=D[+i];if(!q)return;ruAdm='';
+  if(f=='k'){D[+i]=ruNew(val);D[+i].peso=q.peso}
+  else if(f=='valor'&&q.k=='sobre')q.valor=val;
+  else if(f=='equipo')q.equipo=val;
+  else q[f]=val===''?0:+val;
+  ruDr=D}
 // REGALO DE NAVIDAD: ventana flotante en Cromos. giftInfo(): null si no hay regalo; {abierto,listo}.
 let giftShow=true;
 function giftInfo(){if(me===null)return null;const g=Cromos.REGALOS.navidad26,hoy=madridDay();if(hoy<g.desde||hoy>g.hasta)return null;return{g,listo:!S.cro[Cromos.claveRegalo(me,'navidad26')]}}
@@ -1563,7 +1613,7 @@ apuestas(){const X=econ(),me_=me;
 
  return h},
 // Pestaña ADMIN (solo Pautist): poner resultados y editar la porra de cualquiera.
-admin(){return head('Admin',mode=='cards'?'Cambia la rareza o las etiquetas de cualquier carta.':mode=='pred'?'Añade o cambia la porra de cualquiera. Queda marcada a la vista del grupo.':'Pon los resultados. Los puntos se recalculan solos.')+`<div class="seg" style="grid-template-columns:repeat(3,1fr)"><button data-m="pred" aria-pressed="${mode=='pred'}">Porras</button><button data-m="res" aria-pressed="${mode=='res'}">Resultados</button><button data-m="cards" aria-pressed="${mode=='cards'}">Cartas</button></div><button class="evopen" data-evopen="1">🎤 Gala de Eurovisión</button>`+(mode=='cards'?ceHTML()+`<button id="crsync">${crSyncMsg||'Sincronizar cartas'}</button>`:(mode=='pred'?`<select id="who" aria-label="Jugador">${P.map((p,x)=>`<option value="${x}" ${x==who?'selected':''}>Porra de ${p}</option>`).join('')}</select>`:'')+rounds()+J[jor].map((_,i)=>matchCard(jor,i,mode,who)).join('')+`<button id="crsync">${crSyncMsg||'Sincronizar cartas'}</button><button id="reset">${resetArm?'Toca otra vez: sustituye las porras y resultados de TODOS por los del Excel':'Restaurar datos del Excel'}</button><button id="wipe">${wipeArm?'Toca otra vez para borrar todas las porras':'Vaciar todas las porras'}</button><p class="sub">Resultados y porras de las jornadas 1 a 16 vienen del Excel. Una porra 0-0 es la que el Excel daba por defecto a quien no la puso.</p>`)}};
+admin(){return head('Admin',mode=='ruleta'?'Casillas, cantidades, premios y probabilidades de la ruleta diaria.':mode=='cards'?'Cambia la rareza o las etiquetas de cualquier carta.':mode=='pred'?'Añade o cambia la porra de cualquiera. Queda marcada a la vista del grupo.':'Pon los resultados. Los puntos se recalculan solos.')+`<div class="seg" style="grid-template-columns:repeat(4,1fr)"><button data-m="pred" aria-pressed="${mode=='pred'}">Porras</button><button data-m="res" aria-pressed="${mode=='res'}">Resultados</button><button data-m="cards" aria-pressed="${mode=='cards'}">Cartas</button><button data-m="ruleta" aria-pressed="${mode=='ruleta'}">Ruleta</button></div><button class="evopen" data-evopen="1">🎤 Gala de Eurovisión</button>`+(mode=='ruleta'?ruAdmin():mode=='cards'?ceHTML()+`<button id="crsync">${crSyncMsg||'Sincronizar cartas'}</button>`:(mode=='pred'?`<select id="who" aria-label="Jugador">${P.map((p,x)=>`<option value="${x}" ${x==who?'selected':''}>Porra de ${p}</option>`).join('')}</select>`:'')+rounds()+J[jor].map((_,i)=>matchCard(jor,i,mode,who)).join('')+`<button id="crsync">${crSyncMsg||'Sincronizar cartas'}</button><button id="reset">${resetArm?'Toca otra vez: sustituye las porras y resultados de TODOS por los del Excel':'Restaurar datos del Excel'}</button><button id="wipe">${wipeArm?'Toca otra vez para borrar todas las porras':'Vaciar todas las porras'}</button><p class="sub">Resultados y porras de las jornadas 1 a 16 vienen del Excel. Una porra 0-0 es la que el Excel daba por defecto a quien no la puso.</p>`)}};
 // render: pinta la pestaña activa y la barra de pestañas de abajo. Se llama cada vez que algo cambia.
 // ICONOS de la barra de pestañas (trazos simples; el nombre va en aria-label para lectores de pantalla).
 const NAVIC={jornada:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',tabla:'<path d="M3 20V11h5.5v9M8.5 20V4h7v16M15.5 20v-6H21v6"/>',porra:'<circle cx="12" cy="12" r="9"/><path d="m12 8 3.4 2.5-1.3 4H9.9l-1.3-4z"/><path d="M12 3v5M20.5 9.5l-5.1 1M17.4 19.6l-3.3-5.1M6.6 19.6l3.3-5.1M3.5 9.5l5.1 1"/>',apuestas:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/>',cromos:'<rect x="8" y="3" width="12" height="16" rx="2"/><path d="M5 7v12a2 2 0 0 0 2 2h10"/>'};
@@ -1620,6 +1670,7 @@ if(b.dataset.bell){pushOpen=true;pushMsg='';render();return}
  if(b.dataset.pushtest){pushTest();return}
  if(d.crinfo){const t=b.closest('.pkt'),i=t.querySelector('.pkinfo'),w=i.hidden;crInfoClose();i.hidden=!w;t.classList.toggle('op',w);return}
  if(d.gift){if(d.gift=='open'){crOpenGift();persist();render();scrollTo(0,0);return}giftShow=d.gift=='show';render();return}
+ if(d.rua){ruAdminAct(d.rua);render();return}
  if(d.crspin){crSpin(d.crspin=='ticket');return}
  if(d.crdaily){crOpenDaily();persist();render();if(lastPack&&!crMsg)scrollTo(0,0);return}
  if(d.crpack){crOpenPack(d.crpack);persist();render();if(lastPack&&!crMsg)scrollTo(0,0);return}
@@ -1662,7 +1713,7 @@ if(b.dataset.bell){pushOpen=true;pushMsg='';render();return}
 document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.pref){pushPref(e.target.dataset.pref)}});
 // Desplegables (jugador en Admin y jornada): al cambiar, se actualiza y se repinta.
 document.addEventListener('input',e=>{if(e.target.id=='txp')tx.price=e.target.value});
-document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.evcfg){evDr=evDr||evCfg();evDr[t.dataset.evcfg]=t.value===''?EV_DEF[t.dataset.evcfg]:Math.max(0,Math.min(999,Math.round(+t.value)||0));render();return}if(t.id=='txt'){tx.tipo=t.value;txMsg='';render();return}if(t.id=='txo'){tx.to=+t.value;txMsg='';render();return}if(t.id=='txg'){tx.give=t.value;render();return}if(t.id=='txw'){tx.want=t.value;render();return}if(t.id=='txp'){tx.price=t.value;return}if(t.dataset&&t.dataset.cer){const c=CRB[t.dataset.cer];if(c)ceSave(c.id,t.value,c.t);return}if(t.id=='ceq'){ceQ.q=t.value;ceMore=40;render();return}if(t.id=='ceeq'){ceQ.eq=t.value;ceMore=40;render();return}if(t.id=='cerf'){ceQ.r=t.value;ceMore=40;render();return}
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.ruf){const[i,f]=t.dataset.ruf.split('|');ruAdminSet(i,f,t.value);render();return}if(t.dataset&&t.dataset.evcfg){evDr=evDr||evCfg();evDr[t.dataset.evcfg]=t.value===''?EV_DEF[t.dataset.evcfg]:Math.max(0,Math.min(999,Math.round(+t.value)||0));render();return}if(t.id=='txt'){tx.tipo=t.value;txMsg='';render();return}if(t.id=='txo'){tx.to=+t.value;txMsg='';render();return}if(t.id=='txg'){tx.give=t.value;render();return}if(t.id=='txw'){tx.want=t.value;render();return}if(t.id=='txp'){tx.price=t.value;return}if(t.dataset&&t.dataset.cer){const c=CRB[t.dataset.cer];if(c)ceSave(c.id,t.value,c.t);return}if(t.id=='ceq'){ceQ.q=t.value;ceMore=40;render();return}if(t.id=='ceeq'){ceQ.eq=t.value;ceMore=40;render();return}if(t.id=='cerf'){ceQ.r=t.value;ceMore=40;render();return}
 if(e.target.id=='xif'&&me!==null){const g=xiGet(me),np=xiPos(e.target.value),ids=Array(11).fill(''),rest=g.ids.slice();
   // al cambiar de formación, cada hueco nuevo recibe al jugador del XI anterior que mejor encaje (posición exacta, otra suya o del mismo grupo; sin posiciones parecidas)
   np.forEach((p,i)=>{let best=-1,bt=null;rest.forEach((id,k)=>{if(!id||!CRB[id])return;const t=xiTier(CRB[id],p);if(t[0]<4&&t[0]!==2&&(bt===null||t[0]<bt[0]||(t[0]==bt[0]&&t[1]<bt[1]))){bt=t;best=k}});if(best>=0){ids[i]=rest[best];rest[best]=''}});xiSave(me,e.target.value,ids);xiSel=-1;render()}if(e.target.id=='who'){who=+e.target.value;render()}if(e.target.id=='lgwho'){lgWho=+e.target.value;render()}if(e.target.id=='jsel'){jor=+e.target.value;render()}if(e.target.id=='crt'){crQ.t=e.target.value;crMore=60;render()}if(e.target.id=='creq'){crQ.eq=e.target.value;crMore=60;render()}if(e.target.id=='crr'){crQ.r=e.target.value;crMore=60;render()}if(e.target.id=='cro'){crQ.o=e.target.value;crMore=60;render()}if(e.target.id=='crwho'){crWho=+e.target.value;crMore=60;render()}});
