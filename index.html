@@ -230,6 +230,9 @@ nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20
 .rua .rur{border:1px solid var(--line,#d6dcd6);border-radius:12px;padding:8px;margin:8px 0}.rurh{display:flex;align-items:center;gap:6px}.rurh b{width:22px;text-align:center}.rurh select{flex:1;min-width:0}.rurh button{min-height:36px;padding:0 9px}.rupc{font-weight:800;min-width:46px;text-align:right}
 .rurb{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.rurb label{display:flex;flex-direction:column;font-size:12px;gap:2px;flex:1 1 0;min-width:84px}.rurb input,.rurb select{min-height:36px;width:100%;min-width:0;box-sizing:border-box}
 .rua .evap{display:flex;gap:8px;margin-top:8px}.rua .evap button{flex:1}.rua .evap .on{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.dwrow{display:grid;grid-template-columns:1fr 92px;gap:8px;margin-bottom:10px}.dwrow .pkt.dw{margin-bottom:0;grid-template-columns:44px 1fr;column-gap:10px;padding:10px}.dwrow .pkimg.d{width:44px;height:44px;font-size:20px}.dwrow .pkt.dw .dwr{padding-right:20px}
+.rucard{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 4px;background:var(--card);border:1px solid var(--line);border-radius:14px;text-align:center}.rucard b{font:800 14px var(--d)}.rucard small{font-size:11px;color:var(--mut);line-height:1.15}.rudot{position:absolute;top:7px;right:9px;width:11px;height:11px;border-radius:50%;background:#e53935;box-shadow:0 0 0 2px var(--card)}
+.rumod .rumc{position:relative;width:min(94vw,380px);max-height:92vh;overflow:auto;border-radius:18px}.rumod .rumc .ruc{margin:0}.rumod .rumc .meta{padding-right:40px}.rux{position:absolute;top:8px;right:10px;z-index:3;min-height:0;width:34px;height:34px;padding:0;border-radius:50%}
 .ruwrap{position:relative;width:250px;height:250px;margin:12px auto 10px}.ruw{position:relative;width:100%;height:100%;border-radius:50%;border:5px solid #1b1b1b;box-shadow:0 6px 18px rgba(0,0,0,.3)}.rul{position:absolute;left:50%;top:50%;width:0;height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7);white-space:nowrap;line-height:1}.rul i{font-style:normal;font-size:22px}.rul.sm i{font-size:18px}.rul.sm em{font-size:11px}.rul em{font-style:normal;font-size:13px;margin-top:1px}.ruhub{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px;border-radius:50%;background:#fff;border:4px solid #1b1b1b}
 .rup{position:absolute;left:50%;top:-9px;margin-left:-11px;z-index:2;border:11px solid transparent;border-top:20px solid #c62828;border-bottom:0;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}.rures{text-align:center;font:800 18px var(--d);margin:4px 0 10px}
 .cmodal{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
@@ -1153,12 +1156,16 @@ function crSpin(extra){
   setTimeout(()=>{ruBusy=false;ruRes=r;
     if(r.ids.length)lastPack=crPackInit({tipo:'ruleta',cards:r.ids.map(id=>{const nuevo=!seen[id];seen[id]=(seen[id]||0)+1;return{id,nuevo}})});
     else if(r.k=='monedas')lastPack=crPackInit({tipo:'ruleta',coins:r.valor,cards:[]});
-    crMsg='';render();scrollTo(0,0)},w?4400:0)}
+    if(lastPack)ruOpen=false;crMsg='';render();if(lastPack)scrollTo(0,0)},w?4400:0)}
+let ruOpen=false;
+// ruCard: la tarjetita de la ruleta (al lado del sobre diario). Con un puntito rojo cuando aún tienes la tirada gratis.
+function ruCard(){const ri=ruInfo();if(!ri)return '';const R=ruCfg(),N=R.length,seg=360/N,cols=['#1f7a4d','#e8b730'],svg='<svg viewBox="-50 -50 100 100" width="62" height="62" aria-hidden="true">'+R.map((q,i)=>{const a0=(i*seg-90)*Math.PI/180,a1=((i+1)*seg-90)*Math.PI/180,c=q.k=='nada'?'#8a2a3a':i==N-1&&N%2?'#2a5db0':cols[i%2];return `<path d="M0 0L${(46*Math.cos(a0)).toFixed(1)} ${(46*Math.sin(a0)).toFixed(1)}A46 46 0 0 1 ${(46*Math.cos(a1)).toFixed(1)} ${(46*Math.sin(a1)).toFixed(1)}Z" fill="${c}"/>`}).join('')+'<circle r="46" fill="none" stroke="#1b1b1b" stroke-width="4"/><circle r="7" fill="#fff" stroke="#1b1b1b" stroke-width="3"/><path d="M-6-52h12L0-40z" fill="#c62828"/></svg>';
+  return `<button class="rucard" data-ruopen="1" aria-label="Abrir la ruleta diaria">${ri.listo?'<i class="rudot"></i>':''}${svg}<b>Ruleta</b><small>${ri.listo?'¡Gira gratis!':ri.tickets?ri.tickets+' ticket'+(ri.tickets==1?'':'s'):'Mañana más'}</small></button>`}
+function ruModal(){if(!ruOpen||!ruInfo())return '';return `<div class="xmasm rumod" role="dialog" aria-label="Ruleta diaria"><button class="cbk" data-ruopen="0" aria-label="Cerrar"></button><div class="rumc"><button class="rux" data-ruopen="0" aria-label="Cerrar">✕</button>${ruletaHTML()}</div></div>`}
 function ruletaHTML(){
   const ri=ruInfo();if(!ri)return '';const R=ruCfg(),N=R.length,seg=360/N,cols=['#1f7a4d','#e8b730'];
   const bg='conic-gradient('+R.map((q,i)=>(q.k=='nada'?'#8a2a3a':i==N-1&&N%2?'#2a5db0':cols[i%2])+' '+i*seg+'deg '+(i+1)*seg+'deg').join(',')+')';
   const lab=R.map((q,i)=>{const a=i*seg+seg/2;return `<span class="rul ${N>14?'sm':''}" style="transform:rotate(${a}deg) translateY(-${N>14?90:86}px) rotate(${-a}deg)">${RU_L(q)}</span>`}).join('');
-  const t=R.reduce((a,q)=>a+q.peso,0),odds=[['nada','Nada'],['monedas','Monedas'],['ticket','Tickets'],['cromo','Cromo'],['sobre','Sobre'],['boost','Boost'],['seguro','Cupón']].map(([k,l])=>[l,R.filter(q=>q.k==k).reduce((a,q)=>a+q.peso,0)/t*100]).filter(o=>o[1]>0).map(([l,p])=>l+' '+(p<1?p.toFixed(1).replace('.',','):Math.round(p))+'%').join(' · ');
   const E=econ(),mis=(E.C.items[me]||[]).filter(o=>!E.used[o.id]);
   return `<div class="card ruc"><div class="meta"><span><b>Ruleta diaria</b></span><span>🎟️ ${ri.tickets} ticket${ri.tickets==1?'':'s'}</span></div>
   <div class="ruwrap"><i class="rup"></i><div class="ruw" id="ruw" style="background:${bg};transform:rotate(${ruAng}deg)">${lab}<b class="ruhub"></b></div></div>
@@ -1166,7 +1173,7 @@ function ruletaHTML(){
   <button class="openb" data-crspin="free" ${ri.listo&&!ruBusy?'':'disabled'}>${ri.listo?'Girar gratis':'Ya has girado hoy'}</button>
   <button class="link" data-crspin="ticket" ${ri.tickets>0&&!ruBusy?'':'disabled'} style="display:block;margin:8px auto 0">Girar con un ticket 🎟️</button>
   ${mis.length?`<p class="sub" style="margin:10px 0 0;text-align:center">Tus objetos para apuestas: ${mis.map(itLab).join(' · ')}</p>`:''}
-  <p class="sub" style="margin:8px 0 0;text-align:center">${odds}</p></div>`}
+  </div>`}
 // ADMIN · RULETA: editor de casillas (tipo, cantidades, equipo del boost y probabilidad). ruDr = borrador sin guardar; "Guardar" lo manda a todos (S.cro['ru.cfg']).
 let ruDr=null,ruAdm='';
 const RU_TIPOS=[['nada','Nada 🫵🏻😂'],['monedas','Monedas'],['ticket','Tickets'],['cromo','Cromo suelto'],['sobre','Sobre gratis'],['boost','Boost de apuesta'],['seguro','Cupón seguro']];
@@ -1177,12 +1184,13 @@ function ruAdmin(){
   const rows=D.map((q,i)=>`<div class="rur"><div class="rurh"><b>${i+1}</b><select data-ruf="${i}|k" aria-label="Tipo">${RU_TIPOS.map(([k,l])=>`<option value="${k}" ${q.k==k?'selected':''}>${l}</option>`).join('')}</select><span class="rupc">${tot>0?((+q.peso||0)/tot*100).toFixed(1).replace('.',','):'0'}%</span><button data-rua="up|${i}" aria-label="Subir" ${i?'':'disabled'}>▲</button><button data-rua="dn|${i}" aria-label="Bajar" ${i<D.length-1?'':'disabled'}>▼</button><button data-rua="del|${i}" aria-label="Quitar" ${D.length>2?'':'disabled'}>✕</button></div>
     <div class="rurb">${q.k=='monedas'?`<label>Monedas${num(i,'valor',q.valor,1)}</label>`:q.k=='ticket'?`<label>Tickets${num(i,'valor',q.valor,1)}</label>`:q.k=='sobre'?`<label>Sobre<select data-ruf="${i}|valor">${Object.entries(Cromos.SOBRES).map(([k,s])=>`<option value="${k}" ${q.valor==k?'selected':''}>${s.nombre}</option>`).join('')}</select></label>`:q.k=='boost'?`<label>Multiplica ×${num(i,'mult',q.mult,2)}</label><label>Equipo<select data-ruf="${i}|equipo"><option value="" ${!q.equipo?'selected':''}>Cualquiera</option><option value="azar" ${q.equipo=='azar'?'selected':''}>Uno al azar</option>${teams.map(t=>`<option value="${t}" ${q.equipo==t?'selected':''}>${T[t]}</option>`).join('')}</select></label>`:''}<label>Peso${num(i,'peso',q.peso,0,.5)}</label></div></div>`).join('');
   return `<div class="card rua"><p class="sub">Cada casilla es un trozo de la rueda, y su <b>peso</b> decide lo fácil que es caer en ella (el % se calcula solo). ${ruAdm?`<b>${ruAdm}</b>`:dif?'<b>Cambios sin guardar.</b>':'Esto es lo que ve ahora todo el mundo.'}</p>${rows}
-  <div class="evap"><button data-rua="add">+ Casilla</button><button data-rua="reset">Valores originales</button></div><div class="evap"><button class="${dif?'on':''}" data-rua="save">Guardar para todos</button></div></div>`}
+  <div class="evap"><button data-rua="add">+ Casilla</button><button data-rua="equal">Restablecer (partes iguales)</button></div><div class="evap"><button data-rua="reset">Casillas originales</button></div><div class="evap"><button class="${dif?'on':''}" data-rua="save">Guardar para todos</button></div></div>`}
 function ruAdminAct(a){const[op,i]=a.split('|'),D=ruDr||ruCfg().map(q=>({...q})),n=+i;ruAdm='';
   if(op=='add'){if(D.length<24)D.push(ruNew('monedas'));else ruAdm='Máximo 24 casillas.'}
   else if(op=='del'){if(D.length>2)D.splice(n,1)}
   else if(op=='up'&&n>0)[D[n-1],D[n]]=[D[n],D[n-1]];
   else if(op=='dn'&&n<D.length-1)[D[n+1],D[n]]=[D[n],D[n+1]];
+  else if(op=='equal'){D.forEach(q=>q.peso=1)}
   else if(op=='reset'){ruDr=Cromos.RULETA.map(q=>({...q}));return}
   else if(op=='save'){const bad=D.findIndex(q=>!Cromos.casillaOk(q));
     if(bad>=0){ruAdm='La casilla '+(bad+1)+' tiene valores no válidos.'}
@@ -1232,11 +1240,10 @@ function crSobres(){
   if(crMsg)h+=`<p class="sub bmsg" style="color:var(--shame)">${crMsg}</p>`;
   const saldo=me===null?0:econ().E[me].saldo,di=dailyInfo();
   if(di){const D=Cromos.DIARIO[di.dia-1];
-    h+=`<div class="pkt dw"><button class="pki" data-crinfo="1" aria-label="Información del sobre diario">⋯</button><div class="pkimg d">${di.dia}</div><div class="dwr"><h3>Sobre diario</h3>
+    h+=`<div class="dwrow"><div class="pkt dw"><button class="pki" data-crinfo="1" aria-label="Información del sobre diario">⋯</button><div class="pkimg d">${di.dia}</div><div class="dwr"><h3>Sobre diario</h3>
     <div class="dstreak dtile">${Cromos.DIARIO.map((_,i)=>`<i class="${i+1<di.dia||(!di.listo&&i+1==di.dia)?'on':i+1==di.dia?'now':''}">${i+1}</i>`).join('')}</div></div>
     <div class="pkinfo" hidden><p>${di.listo?'Gratis · día '+di.dia+' de 7 de tu racha. ':'Ya abierto hoy: vuelve mañana para seguir la racha. '}3 cromos + entre ${D.coins[0]} y ${D.coins[1]} monedas${D.min?' · al menos 1 '+D.min+' o mejor':''}. Cada día seguido mejora el sobre.</p></div>
-    <button class="openb" data-crdaily="1" ${di.listo?'':'disabled'}>${di.listo?'Abrir':'Vuelve mañana'}</button></div>`}
-  h+=ruletaHTML();
+    <button class="openb" data-crdaily="1" ${di.listo?'':'disabled'}>${di.listo?'Abrir':'Vuelve mañana'}</button></div>${ruCard()}</div>`}
   h+='<div class="pkgrid">'+Object.entries(Cromos.SOBRES).map(([k,s])=>{
     const sm=!!s.mito,t=Object.values(s.pesos).reduce((a,b)=>a+b,0);
     const desc=sm?`${s.n} cartas: ${s.n-1} jugadores + 1 Mito garantizado (con un ${Math.round(s.ley*100)}% de que sea Leyenda) · sin carta de club`:`${s.n} cartas: ${s.n-1-(s.esp?1:0)} jugadores + 1 escudo, estadio o entrenador${s.esp?' + 1 carta especial o Ídolo garantizada':''}${s.min?' · al menos 1 '+s.min+' o mejor':''}`;
@@ -1596,7 +1603,7 @@ cromos(){
  const subs=[['sobres','Sobres'],['coleccion','Álbum'],['vender','Vender'],['xi','XIs']];
  return head('Cromos','Abre sobres con tus monedas y completa el álbum.')
   +`<div class="seg3 seg4">${subs.map(([k,l])=>`<button data-crsub="${k}" aria-pressed="${crSub==k}">${l}</button>`).join('')}</div>`
-  +(crSub=='sobres'?crSobres():crSub=='coleccion'?crColeccion():crSub=='xi'?crXI():crVender())+crModal()+giftUI()},
+  +(crSub=='sobres'?crSobres():crSub=='coleccion'?crColeccion():crSub=='xi'?crXI():crVender())+crModal()+ruModal()+giftUI()},
 // Pestaña APUESTAS: tu saldo, el ranking de monedas y los partidos de la jornada para apostar.
 apuestas(){const X=econ(),me_=me;
  let h=head('Apuestas','Monedas virtuales: solo valen aquí.');
@@ -1670,6 +1677,7 @@ if(b.dataset.bell){pushOpen=true;pushMsg='';render();return}
  if(b.dataset.pushtest){pushTest();return}
  if(d.crinfo){const t=b.closest('.pkt'),i=t.querySelector('.pkinfo'),w=i.hidden;crInfoClose();i.hidden=!w;t.classList.toggle('op',w);return}
  if(d.gift){if(d.gift=='open'){crOpenGift();persist();render();scrollTo(0,0);return}giftShow=d.gift=='show';render();return}
+ if(d.ruopen!==undefined){ruOpen=d.ruopen=='1';render();return}
  if(d.rua){ruAdminAct(d.rua);render();return}
  if(d.crspin){crSpin(d.crspin=='ticket');return}
  if(d.crdaily){crOpenDaily();persist();render();if(lastPack&&!crMsg)scrollTo(0,0);return}
