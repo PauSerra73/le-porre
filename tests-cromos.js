@@ -139,4 +139,13 @@ t(d.sobres[1]==0&&d.gasto[1]==0,'ignora venta sin cromo / sobre inválido / juga
  t(okt,'cada tipo de cromo da cartas de ese tipo');t(C.casillaOk({k:'cromo',valor:'mito',peso:1})&&!C.casillaOk({k:'cromo',valor:'rarísimo',peso:1})&&C.casillaOk({k:'cromo',peso:1}),'casilla de cromo: tipo válido o sin tipo');
  const ev=(k,v)=>{const o={};o[k]=v;return o},f='2026-12-24',W=Object.assign({},ev('w.0.'+f+'.0',['monedas',100,[],1]),ev('w.0.'+f+'.c1',['monedas',50,[],2,75]),ev('w.1.'+f+'.c1',['monedas',50,[],2]),ev('w.2.'+f+'.c1',['monedas',50,[],2,-5]));
  const dp=C.derivar(W,PG,8);t(dp.bonus[0]==100+50-75&&dp.tickets[0]==0,'tirada pagada: resta el precio y no gasta ticket: '+dp.bonus[0]);t(dp.bonus[1]==0&&dp.bonus[2]==0,'tirada pagada sin precio válido se ignora');}
+// 7) recompensa inicial de los sobres y tienda de apuestas
+{const PG=D.map(p=>({id:p.id,r:p.r,k:p.k||'jug',m:p.m,th:p.th}));let okr=true,cuenta={};
+ ['basico','elite','especial','mitos'].forEach(tp=>{for(let i=0;i<2000;i++){const r=C.premioPack(tp);cuenta[r[0]]=(cuenta[r[0]]||0)+1;if(!C.recOk(r))okr=false}});
+ t(okr&&cuenta.monedas>5000&&cuenta.ticket>50&&cuenta.seguro>100&&cuenta.boost>150,'recompensas de sobre válidas y variadas '+JSON.stringify(cuenta));
+ const ids=C.abrirSobre(PG,'basico'),W={};W['p.0.a']=['basico',ids,5,['monedas',40]];W['p.1.a']=['basico',ids,5,['ticket',2]];W['p.2.a']=['basico',ids,5,['seguro',0]];W['p.3.a']=['basico',ids,5,['boost',5]];W['p.4.a']=['basico',ids,5,['monedas',-9]];W['p.5.a']=['basico',ids,5];
+ const dr=C.derivar(W,PG,8);t(dr.bonus[0]==40&&dr.tickets[1]==2&&dr.items[2].length==1&&dr.items[2][0].k=='seguro'&&dr.items[3][0].m==5&&dr.items[3][0].eq==''&&dr.items[3][0].id=='p.3.a#r','recompensas de sobre se aplican');
+ t(dr.bonus[4]==0&&dr.sobres[4]==1&&dr.gasto[4]>0,'recompensa inválida se ignora pero el sobre vale');t(dr.bonus[5]==0&&dr.sobres[5]==1,'sobre sin recompensa (antiguo) sigue valiendo');
+ const Wm={};Wm['m.0.a']=['seguro',5,450];Wm['m.0.b']=['boost5',6,300];Wm['m.1.a']=['boost1',5,10];Wm['m.2.a']=['seguro',5,-1];Wm['m.3.a']=['oro',5,10];
+ const dm=C.derivar(Wm,PG,8);t(dm.bonus[0]==-750&&dm.items[0].length==2&&dm.items[0][1].m==5&&dm.items[1].length==0&&dm.items[2].length==0&&dm.items[3].length==0,'compras de la tienda: '+dm.bonus[0]+' '+JSON.stringify(dm.items[0]));}
 console.log('ok',ok,'bad',bad);
