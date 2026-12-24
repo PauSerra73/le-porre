@@ -108,4 +108,21 @@ t(d.sobres[1]==0&&d.gasto[1]==0,'ignora venta sin cromo / sobre inválido / juga
  const tengo={};PG.filter(c=>c.th==='fun').slice(0,9).forEach(c=>tengo[c.id]=1);const falta=PG.filter(c=>c.th==='fun')[9].id;let f=0;for(let i=0;i<200;i++)if(C.abrirRegalo(PG,'navidad26',tengo).ids.slice(-1)[0]==falta)f++;t(f==200,'el Fundador es de los que faltan');
  const r=C.abrirRegalo(PG,'navidad26',{}),cg={};cg['g.0.navidad26']=[1000,r.ids,5];cg['g.1.navidad26']=[999,r.ids,5];cg['g.2.navidad26']=[1000,r.ids.slice().reverse(),5];cg['g.3.otro']=[1000,r.ids,5];
  const dg=C.derivar(cg,PG,8);t(dg.bonus[0]==1000&&Object.values(dg.inv[0]).reduce((a,b)=>a+b,0)==r.ids.length,'regalo válido suma monedas y cartas');t(dg.bonus[1]==0&&dg.bonus[2]==0&&dg.bonus[3]==0,'regalo inválido ignorado (monedas, orden del Fundador, nombre)');}
+
+// 6) ruleta diaria: premios válidos, tirada gratis (n=0), extras con ticket y rechazo de lo inventado
+{const PG=D.map(p=>({id:p.id,r:p.r,k:p.k||'jug',m:p.m,th:p.th}));let c={},tick=0,okf=true;
+ for(let i=0;i<4000;i++){const r=C.abrirRuleta(PG);c[r.k]=(c[r.k]||0)+1;const q=C.RULETA[r.i];
+  if(q.k!=r.k||(r.k=='cromo'&&r.ids.length!=1)||(r.k=='sobre'&&r.ids.length!=C.SOBRES[r.valor].n)||(r.k=='monedas'&&r.valor!=q.valor)||(['nada','ticket','monedas'].includes(r.k)&&r.ids.length)){okf=false}}
+ t(okf,'premios coherentes con su casilla');t(c.nada>600&&c.nada<1100&&c.monedas>1900&&c.ticket>250&&c.cromo>300&&c.sobre>150,'reparto de premios '+JSON.stringify(c));
+ const ev=(k,v)=>{const o={};o[k]=v;return o},fecha='2026-12-24',W=Object.assign({},
+  ev('w.0.'+fecha+'.0',['ticket',0,[],1]),                 // gratis: da 1 ticket
+  ev('w.0.'+fecha+'.a',['monedas',100,[],2]),              // extra con ticket
+  ev('w.0.'+fecha+'.b',['monedas',100,[],3]),              // extra SIN ticket → se ignora
+  ev('w.1.'+fecha+'.b',['monedas',100,[],3]),              // otro jugador sin tickets → se ignora
+  ev('w.2.'+fecha+'.0',['monedas',7,[],4]),                // valor inventado → se ignora
+  ev('w.3.'+fecha+'.0',['cromo',0,[PG[0].id],5]),ev('w.4.'+fecha+'.0',['cromo',0,[PG[0].id,PG[1].id],5]),
+  ev('w.5.'+fecha+'.0',['nada',0,[],6]));
+ const dw=C.derivar(W,PG,8);t(dw.bonus[0]==100&&dw.tickets[0]==0,'ticket gastado una vez: bonus '+dw.bonus[0]+' tickets '+dw.tickets[0]);t(dw.bonus[1]==0&&dw.bonus[2]==0,'extras sin ticket y premios inventados se ignoran');
+ t(dw.inv[3][PG[0].id]==1&&Object.keys(dw.inv[4]).length==0,'cromo de ruleta: 1 carta, con 2 se ignora');t(dw.tickets[5]==0&&dw.bonus[5]==0,'nada no da nada');
+ const sb=C.abrirRuleta(PG.filter(c=>1));const dq=C.derivar(Object.assign({},ev('w.6.'+fecha+'.0',['sobre','basico',C.SOBRES.basico?[]:[],1])),PG,8);t(dq.bonus[6]==0&&Object.keys(dq.inv[6]).length==0,'sobre con 0 cartas se ignora');}
 console.log('ok',ok,'bad',bad);

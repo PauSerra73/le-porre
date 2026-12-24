@@ -226,6 +226,8 @@ nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20
 .xmasm{position:fixed;inset:0;z-index:55;display:flex;align-items:center;justify-content:center;padding:16px}.xmasm .cbk{position:absolute;inset:0;width:100%;border:0;border-radius:0;background:rgba(0,0,0,.75);min-height:0}
 .xmasc{position:relative;width:min(88vw,340px);text-align:center;color:#fff;padding:22px 18px 16px;border-radius:20px;background:radial-gradient(circle at 50% 0,#d32f2f,#7f0f1a 70%);border:2px solid #ffd54a;box-shadow:0 12px 40px rgba(0,0,0,.5)}.xmasc h3{margin:2px 0 10px;font:800 22px var(--d);color:#ffd54a;letter-spacing:.5px}.xmasc small{font-size:13px;opacity:.9}.xmasbow{font-size:56px;line-height:1;animation:xmasb 2.2s ease-in-out infinite}
 .xmasp{margin:6px 0 18px;font-size:16px;line-height:1.4}.xmasc .openb{width:100%;background:#ffd54a;color:#7f0f1a;border:0}.xmasc .link{margin-top:8px;color:#fff;opacity:.9;background:transparent;border:0;text-decoration:underline;box-shadow:none;min-height:36px}
+.ruwrap{position:relative;width:250px;height:250px;margin:12px auto 10px}.ruw{position:relative;width:100%;height:100%;border-radius:50%;border:5px solid #1b1b1b;box-shadow:0 6px 18px rgba(0,0,0,.3)}.rul{position:absolute;left:50%;top:50%;width:0;height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7);white-space:nowrap;line-height:1}.rul i{font-style:normal;font-size:22px}.rul em{font-style:normal;font-size:13px;margin-top:1px}.ruhub{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px;border-radius:50%;background:#fff;border:4px solid #1b1b1b}
+.rup{position:absolute;left:50%;top:-9px;margin-left:-11px;z-index:2;border:11px solid transparent;border-top:20px solid #c62828;border-bottom:0;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}.rures{text-align:center;font:800 18px var(--d);margin:4px 0 10px}
 .cmodal{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
 .cmodal .cbk{position:absolute;inset:0;width:100%;border:0;border-radius:0;background:rgba(0,0,0,.75);min-height:0}
 .cmodal>.big{position:relative;width:min(72vw,300px);perspective:1100px}
@@ -265,7 +267,7 @@ nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20
 <div id="app"></div>
 <!-- Barra de pestañas de abajo (también la rellena el JavaScript). -->
 <nav id="nav"></nav>
-<script src="cromos-engine.js?v=20261224z1"></script>
+<script src="cromos-engine.js?v=20261224z2"></script>
 <script src="cromo.js?v=20261223z1"></script>
 <script src="logros.js?v=20261223z1"></script>
 <script src="eurovision.js?v=20261223z2"></script>
@@ -1115,6 +1117,34 @@ function crOpenDaily(){
   const seen={...econ().C.inv[me]},r=Cromos.abrirDiario(CRP,di.dia),key=Cromos.claveDiario(me,di.hoy),v=[di.dia,r.coins,r.ids,Date.now()];
   S.cro[key]=v;touch('set','cro',key,v);
   lastPack=crPackInit({tipo:'diario',dia:di.dia,coins:r.coins,cards:r.ids.map(id=>{const nuevo=!seen[id];seen[id]=(seen[id]||0)+1;return{id,nuevo}})});crMsg=''}
+// RULETA DIARIA: una tirada gratis al día + tiradas extra que gastan tickets (que da la propia ruleta).
+const RU_L=q=>q.k=='nada'?'<i>🫵🏻</i><i>😂</i>':q.k=='monedas'?'<i>🪙</i><em>'+q.valor+'</em>':q.k=='ticket'?'<i>🎟️</i>':q.k=='cromo'?'<i>🃏</i>':q.valor=='elite'?'<i>🎁</i><em>élite</em>':'<i>📦</i>';
+const RU_T=(r,sob)=>r.k=='nada'?'Nada… 🫵🏻😂':r.k=='monedas'?'+'+num(r.valor)+' monedas 🪙':r.k=='ticket'?'¡Un ticket! 🎟️ Ya puedes tirar otra vez':r.k=='cromo'?'¡Un cromo!':'¡Un '+Cromos.SOBRES[r.valor].nombre.toLowerCase()+' gratis!';
+let ruAng=0,ruBusy=false,ruRes=null;
+function ruInfo(){if(me===null)return null;const hoy=madridDay();return{hoy,listo:!S.cro[Cromos.claveRuleta(me,hoy,'0')],tickets:econ().C.tickets[me]}}
+function crSpin(extra){
+  const ri=ruInfo();if(!ri||ruBusy||!CR.length)return;if(extra?ri.tickets<1:!ri.listo)return;
+  const seen={...econ().C.inv[me]},r=Cromos.abrirRuleta(CRP),n=extra?Date.now().toString(36)+Math.floor(Math.random()*36).toString(36)+Math.floor(Math.random()*36).toString(36):'0',key=Cromos.claveRuleta(me,ri.hoy,n),v=[r.k,r.valor,r.ids,Date.now()];
+  S.cro[key]=v;touch('set','cro',key,v);persist();ruBusy=true;ruRes=null;
+  // no se vuelve a pintar hasta que la rueda se pare: así no se adivina el premio por el saldo de monedas
+  document.querySelectorAll('[data-crspin],[data-crdaily]').forEach(b=>b.disabled=true);
+  const w=document.getElementById('ruw'),base=Math.ceil(ruAng/360)*360,fin=base+360*5+360-(r.i*36+18)+(Math.random()*20-10);ruAng=fin;
+  if(w){w.style.transition='transform 4.2s cubic-bezier(.12,.7,.12,1)';w.style.transform='rotate('+fin+'deg)'}
+  setTimeout(()=>{ruBusy=false;ruRes=r;
+    if(r.ids.length)lastPack=crPackInit({tipo:'ruleta',cards:r.ids.map(id=>{const nuevo=!seen[id];seen[id]=(seen[id]||0)+1;return{id,nuevo}})});
+    else if(r.k=='monedas')lastPack=crPackInit({tipo:'ruleta',coins:r.valor,cards:[]});
+    crMsg='';render();scrollTo(0,0)},w?4400:0)}
+function ruletaHTML(){
+  const ri=ruInfo();if(!ri)return '';const R=Cromos.RULETA,N=R.length,seg=360/N,cols=['#1f7a4d','#e8b730'];
+  const bg='conic-gradient('+R.map((q,i)=>(q.k=='nada'?'#8a2a3a':cols[i%2])+' '+i*seg+'deg '+(i+1)*seg+'deg').join(',')+')';
+  const lab=R.map((q,i)=>{const a=i*seg+seg/2;return `<span class="rul" style="transform:rotate(${a}deg) translateY(-86px) rotate(${-a}deg)">${RU_L(q)}</span>`}).join('');
+  const t=R.reduce((a,q)=>a+q.peso,0),odds=[['nada','Nada'],['monedas','Monedas'],['ticket','Ticket'],['cromo','Cromo'],['sobre','Sobre']].map(([k,l])=>l+' '+Math.round(R.filter(q=>q.k==k).reduce((a,q)=>a+q.peso,0)/t*100)+'%').join(' · ');
+  return `<div class="card ruc"><div class="meta"><span><b>Ruleta diaria</b></span><span>🎟️ ${ri.tickets} ticket${ri.tickets==1?'':'s'}</span></div>
+  <div class="ruwrap"><i class="rup"></i><div class="ruw" id="ruw" style="background:${bg};transform:rotate(${ruAng}deg)">${lab}<b class="ruhub"></b></div></div>
+  ${ruRes&&!ruBusy?`<p class="rures">${RU_T(ruRes)}</p>`:''}
+  <button class="openb" data-crspin="free" ${ri.listo&&!ruBusy?'':'disabled'}>${ri.listo?'Girar gratis':'Ya has girado hoy'}</button>
+  <button class="link" data-crspin="ticket" ${ri.tickets>0&&!ruBusy?'':'disabled'} style="display:block;margin:8px auto 0">Girar con un ticket 🎟️</button>
+  <p class="sub" style="margin:8px 0 0;text-align:center">${odds}</p></div>`}
 // REGALO DE NAVIDAD: ventana flotante en Cromos. giftInfo(): null si no hay regalo; {abierto,listo}.
 let giftShow=true;
 function giftInfo(){if(me===null)return null;const g=Cromos.REGALOS.navidad26,hoy=madridDay();if(hoy<g.desde||hoy>g.hasta)return null;return{g,listo:!S.cro[Cromos.claveRegalo(me,'navidad26')]}}
@@ -1147,7 +1177,7 @@ function crStage(lp){
   return `<button class="stage" data-crstep="1" aria-label="Siguiente"><small class="stg">${etq}</small><div class="stk"><div class="stb ${st.coins!=null?'rd':''}"></div>${body}</div><small class="tap">Toca para continuar</small></button><div style="text-align:center"><button class="link" data-crskip="1">Saltar</button></div>`}
 function crSobres(){
   let h='';
-  if(lastPack){h+=`<div class="card"><div class="meta"><span>${lastPack.tipo=='regalo'?'Paquete de Navidad · +'+num(lastPack.coins)+' monedas':lastPack.tipo=='diario'?'Sobre diario · día '+lastPack.dia+' · +'+lastPack.coins+' monedas':Cromos.SOBRES[lastPack.tipo].nombre}</span><span>${lastPack.si<lastPack.steps.length?'':lastPack.cards.filter(c=>c.nuevo).length+' nuevos · '}<button class="link" data-crlastx="1">Cerrar</button></span></div>${lastPack.si<lastPack.steps.length?crStage(lastPack):''}<div class="rev" ${lastPack.si<lastPack.steps.length?'hidden':''}>`
+  if(lastPack){h+=`<div class="card"><div class="meta"><span>${lastPack.tipo=='ruleta'?'Premio de la ruleta':lastPack.tipo=='regalo'?'Paquete de Navidad · +'+num(lastPack.coins)+' monedas':lastPack.tipo=='diario'?'Sobre diario · día '+lastPack.dia+' · +'+lastPack.coins+' monedas':Cromos.SOBRES[lastPack.tipo].nombre}</span><span>${lastPack.si<lastPack.steps.length||!lastPack.cards.length?'':lastPack.cards.filter(c=>c.nuevo).length+' nuevos · '}<button class="link" data-crlastx="1">Cerrar</button></span></div>${lastPack.si<lastPack.steps.length?crStage(lastPack):''}<div class="rev" ${lastPack.si<lastPack.steps.length?'hidden':''}>`
     +lastPack.cards.map((c,i)=>`<div class="rc" style="--i:${i}"><span class="nw ${c.nuevo?'':'dup'}">${c.nuevo?'¡Nuevo!':'Repetido'}</span>${cromoHTML(CRB[c.id],'',true)}</div>`).join('')+'</div></div>'}
   if(crMsg)h+=`<p class="sub bmsg" style="color:var(--shame)">${crMsg}</p>`;
   const saldo=me===null?0:econ().E[me].saldo,di=dailyInfo();
@@ -1156,6 +1186,7 @@ function crSobres(){
     <div class="dstreak dtile">${Cromos.DIARIO.map((_,i)=>`<i class="${i+1<di.dia||(!di.listo&&i+1==di.dia)?'on':i+1==di.dia?'now':''}">${i+1}</i>`).join('')}</div></div>
     <div class="pkinfo" hidden><p>${di.listo?'Gratis · día '+di.dia+' de 7 de tu racha. ':'Ya abierto hoy: vuelve mañana para seguir la racha. '}3 cromos + entre ${D.coins[0]} y ${D.coins[1]} monedas${D.min?' · al menos 1 '+D.min+' o mejor':''}. Cada día seguido mejora el sobre.</p></div>
     <button class="openb" data-crdaily="1" ${di.listo?'':'disabled'}>${di.listo?'Abrir':'Vuelve mañana'}</button></div>`}
+  h+=ruletaHTML();
   h+='<div class="pkgrid">'+Object.entries(Cromos.SOBRES).map(([k,s])=>{
     const sm=!!s.mito,t=Object.values(s.pesos).reduce((a,b)=>a+b,0);
     const desc=sm?`${s.n} cartas: ${s.n-1} jugadores + 1 Mito garantizado (con un ${Math.round(s.ley*100)}% de que sea Leyenda) · sin carta de club`:`${s.n} cartas: ${s.n-1-(s.esp?1:0)} jugadores + 1 escudo, estadio o entrenador${s.esp?' + 1 carta especial o Ídolo garantizada':''}${s.min?' · al menos 1 '+s.min+' o mejor':''}`;
@@ -1589,6 +1620,7 @@ if(b.dataset.bell){pushOpen=true;pushMsg='';render();return}
  if(b.dataset.pushtest){pushTest();return}
  if(d.crinfo){const t=b.closest('.pkt'),i=t.querySelector('.pkinfo'),w=i.hidden;crInfoClose();i.hidden=!w;t.classList.toggle('op',w);return}
  if(d.gift){if(d.gift=='open'){crOpenGift();persist();render();scrollTo(0,0);return}giftShow=d.gift=='show';render();return}
+ if(d.crspin){crSpin(d.crspin=='ticket');return}
  if(d.crdaily){crOpenDaily();persist();render();if(lastPack&&!crMsg)scrollTo(0,0);return}
  if(d.crpack){crOpenPack(d.crpack);persist();render();if(lastPack&&!crMsg)scrollTo(0,0);return}
  if(d.crt){crQ.t=d.crt;crMore=60;render();return}
