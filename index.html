@@ -229,6 +229,7 @@ nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20
 .xmasp{margin:6px 0 18px;font-size:16px;line-height:1.4}.xmasc .openb{width:100%;background:#ffd54a;color:#7f0f1a;border:0}.xmasc .link{margin-top:8px;color:#fff;opacity:.9;background:transparent;border:0;text-decoration:underline;box-shadow:none;min-height:36px}
 .rua .rur{border:1px solid var(--line,#d6dcd6);border-radius:12px;padding:8px;margin:8px 0}.rurh{display:flex;align-items:center;gap:6px}.rurh b{width:22px;text-align:center}.rurh select{flex:1;min-width:0}.rurh button{min-height:36px;padding:0 9px}.rupc{font-weight:800;min-width:46px;text-align:right}
 .rurb{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.rurb label{display:flex;flex-direction:column;font-size:12px;gap:2px;flex:1 1 0;min-width:84px}.rurb input,.rurb select{min-height:36px;width:100%;min-width:0;box-sizing:border-box}
+.rupr{display:flex;flex-direction:column;font-size:13px;gap:3px;margin:4px 0 8px}.rupr input{min-height:38px}
 .rua .evap{display:flex;gap:8px;margin-top:8px}.rua .evap button{flex:1}.rua .evap .on{background:var(--accent);color:var(--on);border-color:var(--accent)}
 .dwrow{display:grid;grid-template-columns:1fr 92px;gap:8px;margin-bottom:10px}.dwrow .pkt.dw{margin-bottom:0;grid-template-columns:44px 1fr;column-gap:10px;padding:10px}.dwrow .pkimg.d{width:44px;height:44px;font-size:20px}.dwrow .pkt.dw .dwr{padding-right:20px}
 .rucard{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 4px;background:var(--card);border:1px solid var(--line);border-radius:14px;text-align:center}.rucard b{font:800 14px var(--d)}.rucard small{font-size:11px;color:var(--mut);line-height:1.15}.rudot{position:absolute;top:7px;right:9px;width:11px;height:11px;border-radius:50%;background:#e53935;box-shadow:0 0 0 2px var(--card)}
@@ -274,7 +275,7 @@ nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20
 <div id="app"></div>
 <!-- Barra de pestañas de abajo (también la rellena el JavaScript). -->
 <nav id="nav"></nav>
-<script src="cromos-engine.js?v=20261224z3"></script>
+<script src="cromos-engine.js?v=20261224z4"></script>
 <script src="cromo.js?v=20261223z1"></script>
 <script src="logros.js?v=20261223z1"></script>
 <script src="eurovision.js?v=20261223z2"></script>
@@ -1139,15 +1140,17 @@ function crOpenDaily(){
   S.cro[key]=v;touch('set','cro',key,v);
   lastPack=crPackInit({tipo:'diario',dia:di.dia,coins:r.coins,cards:r.ids.map(id=>{const nuevo=!seen[id];seen[id]=(seen[id]||0)+1;return{id,nuevo}})});crMsg=''}
 // RULETA DIARIA: una tirada gratis al día + tiradas extra que gastan tickets (que da la propia ruleta).
-const RU_L=q=>q.k=='nada'?'<i>🫵🏻</i><i>😂</i>':q.k=='monedas'?'<i>🪙</i><em>'+q.valor+'</em>':q.k=='ticket'?'<i>🎟️</i><em>×'+q.valor+'</em>':q.k=='cromo'?'<i>🃏</i>':q.k=='sobre'?(q.valor=='basico'?'<i>📦</i>':'<i>🎁</i><em>'+Cromos.SOBRES[q.valor].nombre.replace('Sobre ','').slice(0,6)+'</em>'):q.k=='boost'?'<i>⚡</i><em>×'+q.mult+'</em>':'<i>🛡️</i>';
+const RU_L=q=>q.k=='nada'?'<i>🫵🏻</i><i>😂</i>':q.k=='monedas'?'<i>🪙</i><em>'+q.valor+'</em>':q.k=='ticket'?'<i>🎟️</i><em>×'+q.valor+'</em>':q.k=='cromo'?'<i>🃏</i>'+(q.valor&&q.valor!='azar'?'<em>'+RU_TC[q.valor]+'</em>':''):q.k=='sobre'?(q.valor=='basico'?'<i>📦</i>':'<i>🎁</i><em>'+Cromos.SOBRES[q.valor].nombre.replace('Sobre ','').slice(0,6)+'</em>'):q.k=='boost'?'<i>⚡</i><em>×'+q.mult+'</em>':'<i>🛡️</i>';
+const RU_TC={azar:'Jugador al azar',Rotación:'Rotación',Titular:'Titular',Estrella:'Estrella',Crack:'Crack',Ídolo:'Ídolo',mvp:'MVP',mito:'Mito',leyenda:'Leyenda',oro:'Balón Oro',fundador:'Fundador',club:'De club'};
 const ruEq=e=>e=='azar'?'de un equipo al azar':e?'de '+(T[e]||e):'';
 const RU_T=r=>r.k=='nada'?'Nada… 🫵🏻😂':r.k=='monedas'?'+'+num(r.valor)+' monedas 🪙':r.k=='ticket'?'¡'+r.valor+' tickets! 🎟️ Ya puedes tirar más veces':r.k=='cromo'?'¡Un cromo!':r.k=='boost'?(()=>{const[m,e]=String(r.valor).split('|');return '⚡ Boost ×'+m+(e?' '+(T[e]||e):' (vale para cualquier partido)')+'. Úsalo en Apuestas'})():r.k=='seguro'?'🛡️ ¡Cupón de apuesta segura! Úsalo en Apuestas':'¡Un '+Cromos.SOBRES[r.valor].nombre.toLowerCase()+' gratis!';
 let ruAng=0,ruBusy=false,ruRes=null;
 function ruInfo(){if(me===null)return null;const hoy=madridDay();return{hoy,listo:!S.cro[Cromos.claveRuleta(me,hoy,'0')],tickets:econ().C.tickets[me]}}
+const ruPrecio=()=>{const p=(S.cro['ru.cfg']||[])[2];return Cromos.precioOk(p)?p:Cromos.RULETA_PRECIO};
 const ruCfg=()=>Cromos.casillas((S.cro['ru.cfg']||[])[0]);
-function crSpin(extra){
-  const ri=ruInfo();if(!ri||ruBusy||!CR.length)return;if(extra?ri.tickets<1:!ri.listo)return;
-  const seen={...econ().C.inv[me]},r=Cromos.abrirRuleta(CRP,ruCfg(),Object.keys(T)),n=extra?Date.now().toString(36)+Math.floor(Math.random()*36).toString(36)+Math.floor(Math.random()*36).toString(36):'0',key=Cromos.claveRuleta(me,ri.hoy,n),v=[r.k,r.valor,r.ids,Date.now()];
+function crSpin(modo){
+  const ri=ruInfo(),extra=modo=='ticket',pago=modo=='paid',precio=ruPrecio();if(!ri||ruBusy||!CR.length)return;if(pago?econ().E[me].saldo<precio:extra?ri.tickets<1:!ri.listo)return;
+  const seen={...econ().C.inv[me]},r=Cromos.abrirRuleta(CRP,ruCfg(),Object.keys(T)),n=pago?'c'+Date.now().toString(36)+Math.floor(Math.random()*36).toString(36):extra?Date.now().toString(36)+Math.floor(Math.random()*36).toString(36)+Math.floor(Math.random()*36).toString(36):'0',key=Cromos.claveRuleta(me,ri.hoy,n),v=pago?[r.k,r.valor,r.ids,Date.now(),precio]:[r.k,r.valor,r.ids,Date.now()];
   S.cro[key]=v;touch('set','cro',key,v);persist();ruBusy=true;ruRes=null;
   // no se vuelve a pintar hasta que la rueda se pare: así no se adivina el premio por el saldo de monedas
   document.querySelectorAll('[data-crspin],[data-crdaily]').forEach(b=>b.disabled=true);
@@ -1172,18 +1175,29 @@ function ruletaHTML(){
   ${ruRes&&!ruBusy?`<p class="rures">${RU_T(ruRes)}</p>`:''}
   <button class="openb" data-crspin="free" ${ri.listo&&!ruBusy?'':'disabled'}>${ri.listo?'Girar gratis':'Ya has girado hoy'}</button>
   <button class="link" data-crspin="ticket" ${ri.tickets>0&&!ruBusy?'':'disabled'} style="display:block;margin:8px auto 0">Girar con un ticket 🎟️</button>
+  <button class="link" data-crspin="paid" ${E.E[me].saldo>=ruPrecio()&&!ruBusy?'':'disabled'} style="display:block;margin:4px auto 0">Girar por ${num(ruPrecio())} monedas ${coinIcon}</button>
   ${mis.length?`<p class="sub" style="margin:10px 0 0;text-align:center">Tus objetos para apuestas: ${mis.map(itLab).join(' · ')}</p>`:''}
   </div>`}
 // ADMIN · RULETA: editor de casillas (tipo, cantidades, equipo del boost y probabilidad). ruDr = borrador sin guardar; "Guardar" lo manda a todos (S.cro['ru.cfg']).
-let ruDr=null,ruAdm='';
+let ruDr=null,ruAdm='',ruPr=null;
 const RU_TIPOS=[['nada','Nada 🫵🏻😂'],['monedas','Monedas'],['ticket','Tickets'],['cromo','Cromo suelto'],['sobre','Sobre gratis'],['boost','Boost de apuesta'],['seguro','Cupón seguro']];
-const ruNew=k=>({nada:{k,peso:5},monedas:{k,valor:100,peso:5},ticket:{k,valor:2,peso:5},cromo:{k,peso:5},sobre:{k,valor:'basico',peso:5},boost:{k,mult:2,equipo:'azar',peso:5},seguro:{k,peso:5}})[k];
+const ruNew=k=>({nada:{k,peso:5},monedas:{k,valor:100,peso:5},ticket:{k,valor:2,peso:5},cromo:{k,valor:'azar',peso:5},sobre:{k,valor:'basico',peso:5},boost:{k,mult:2,equipo:'azar',peso:5},seguro:{k,peso:5}})[k];
+// Valor medio de una tirada con estas casillas, en monedas: cromos y sobres a precio de venta, tickets = otra tirada (cadena), boost y cupón estimados.
+const RU_MEMO={};
+function ruVal(q){const key=q.k+'|'+(q.valor===undefined?'':q.valor)+(q.mult||'');if(RU_MEMO[key]!==undefined)return RU_MEMO[key];let v=0;const V=Cromos.VENTA,mean=l=>l.length?l.reduce((a,c)=>a+(V[c.r]||0),0)/l.length:0;
+  if(q.k=='monedas')v=q.valor;
+  else if(q.k=='cromo'){const t=q.valor||'azar';v=t=='azar'?Object.entries(Cromos.SOBRES.basico.pesos).reduce((a,[r,w])=>a+w*(V[r]||0),0)/Object.values(Cromos.SOBRES.basico.pesos).reduce((a,b)=>a+b,0):mean(CRP.filter(c=>{if(t=='mvp')return c.k=='mvp';if(t=='mito')return c.k=='leg'&&c.m=='Mito';if(t=='leyenda')return c.k=='leg'&&c.m!='Mito';if(t=='oro')return c.k=='esp'&&c.th=='oro';if(t=='fundador')return c.th=='fun';if(t=='club')return['esc','est','ent'].includes(c.k);return(!c.k||c.k=='jug')&&c.r==t}))}
+  else if(q.k=='sobre'){let s=0;for(let i=0;i<300;i++)s+=Cromos.abrirSobre(CRP,q.valor).reduce((a,id)=>a+(V[CRB[id].r]||0),0);v=s/300}
+  else if(q.k=='boost')v=30*(q.mult-1);else if(q.k=='seguro')v=30;
+  return RU_MEMO[key]=v}
+function ruEV(D){const T=D.reduce((a,q)=>a+(+q.peso||0),0);if(!(T>0))return 0;let A=0,t=0;D.forEach(q=>{const p=(+q.peso||0)/T;if(q.k=='ticket')t+=p*q.valor;else A+=p*ruVal(q)});return t<.95?A/(1-t):A*20}
 function ruAdmin(){
-  const base=ruCfg(),D=ruDr||base.map(q=>({...q})),tot=D.reduce((a,q)=>a+(+q.peso||0),0),dif=!!ruDr&&JSON.stringify(ruDr)!=JSON.stringify(base),teams=Object.keys(T).sort((a,b)=>T[a].localeCompare(T[b],'es'));
+  const base=ruCfg(),D=ruDr||base.map(q=>({...q})),tot=D.reduce((a,q)=>a+(+q.peso||0),0),dif=(!!ruDr&&JSON.stringify(ruDr)!=JSON.stringify(base))||(ruPr!==null&&ruPr!==ruPrecio()),teams=Object.keys(T).sort((a,b)=>T[a].localeCompare(T[b],'es'));
   const num=(i,f,v,min,st)=>`<input type="number" inputmode="decimal" min="${min}" step="${st||1}" data-ruf="${i}|${f}" value="${v}" aria-label="${f}">`;
   const rows=D.map((q,i)=>`<div class="rur"><div class="rurh"><b>${i+1}</b><select data-ruf="${i}|k" aria-label="Tipo">${RU_TIPOS.map(([k,l])=>`<option value="${k}" ${q.k==k?'selected':''}>${l}</option>`).join('')}</select><span class="rupc">${tot>0?((+q.peso||0)/tot*100).toFixed(1).replace('.',','):'0'}%</span><button data-rua="up|${i}" aria-label="Subir" ${i?'':'disabled'}>▲</button><button data-rua="dn|${i}" aria-label="Bajar" ${i<D.length-1?'':'disabled'}>▼</button><button data-rua="del|${i}" aria-label="Quitar" ${D.length>2?'':'disabled'}>✕</button></div>
-    <div class="rurb">${q.k=='monedas'?`<label>Monedas${num(i,'valor',q.valor,1)}</label>`:q.k=='ticket'?`<label>Tickets${num(i,'valor',q.valor,1)}</label>`:q.k=='sobre'?`<label>Sobre<select data-ruf="${i}|valor">${Object.entries(Cromos.SOBRES).map(([k,s])=>`<option value="${k}" ${q.valor==k?'selected':''}>${s.nombre}</option>`).join('')}</select></label>`:q.k=='boost'?`<label>Multiplica ×${num(i,'mult',q.mult,2)}</label><label>Equipo<select data-ruf="${i}|equipo"><option value="" ${!q.equipo?'selected':''}>Cualquiera</option><option value="azar" ${q.equipo=='azar'?'selected':''}>Uno al azar</option>${teams.map(t=>`<option value="${t}" ${q.equipo==t?'selected':''}>${T[t]}</option>`).join('')}</select></label>`:''}<label>Peso${num(i,'peso',q.peso,0,.5)}</label></div></div>`).join('');
-  return `<div class="card rua"><p class="sub">Cada casilla es un trozo de la rueda, y su <b>peso</b> decide lo fácil que es caer en ella (el % se calcula solo). ${ruAdm?`<b>${ruAdm}</b>`:dif?'<b>Cambios sin guardar.</b>':'Esto es lo que ve ahora todo el mundo.'}</p>${rows}
+    <div class="rurb">${q.k=='monedas'?`<label>Monedas${num(i,'valor',q.valor,1)}</label>`:q.k=='ticket'?`<label>Tickets${num(i,'valor',q.valor,1)}</label>`:q.k=='cromo'?`<label>Tipo de cromo<select data-ruf="${i}|valor">${Cromos.TIPOS_CROMO.map(t=>`<option value="${t}" ${(q.valor||'azar')==t?'selected':''}>${RU_TC[t]}</option>`).join('')}</select></label>`:q.k=='sobre'?`<label>Sobre<select data-ruf="${i}|valor">${Object.entries(Cromos.SOBRES).map(([k,s])=>`<option value="${k}" ${q.valor==k?'selected':''}>${s.nombre}</option>`).join('')}</select></label>`:q.k=='boost'?`<label>Multiplica ×${num(i,'mult',q.mult,2)}</label><label>Equipo<select data-ruf="${i}|equipo"><option value="" ${!q.equipo?'selected':''}>Cualquiera</option><option value="azar" ${q.equipo=='azar'?'selected':''}>Uno al azar</option>${teams.map(t=>`<option value="${t}" ${q.equipo==t?'selected':''}>${T[t]}</option>`).join('')}</select></label>`:''}<label>Peso${num(i,'peso',q.peso,0,.5)}</label></div></div>`).join('');
+  const ev=Math.round(ruEV(D)),pr=ruPr===null?ruPrecio():ruPr;
+  return `<div class="card rua"><p class="sub">Valor medio de una tirada con estas casillas: <b>≈ ${ev} monedas</b> (cromos y sobres a precio de venta, tickets contando como otra tirada, boost y cupón estimados). Un precio parecido sería razonable.</p><label class="rupr">Precio de una tirada con monedas<input type="number" inputmode="numeric" min="0" step="1" data-rupr="1" value="${pr}"></label><p class="sub">Cada casilla es un trozo de la rueda, y su <b>peso</b> decide lo fácil que es caer en ella (el % se calcula solo). ${ruAdm?`<b>${ruAdm}</b>`:dif?'<b>Cambios sin guardar.</b>':'Esto es lo que ve ahora todo el mundo.'}</p>${rows}
   <div class="evap"><button data-rua="add">+ Casilla</button><button data-rua="equal">Restablecer (partes iguales)</button></div><div class="evap"><button data-rua="reset">Casillas originales</button></div><div class="evap"><button class="${dif?'on':''}" data-rua="save">Guardar para todos</button></div></div>`}
 function ruAdminAct(a){const[op,i]=a.split('|'),D=ruDr||ruCfg().map(q=>({...q})),n=+i;ruAdm='';
   if(op=='add'){if(D.length<24)D.push(ruNew('monedas'));else ruAdm='Máximo 24 casillas.'}
@@ -1195,11 +1209,11 @@ function ruAdminAct(a){const[op,i]=a.split('|'),D=ruDr||ruCfg().map(q=>({...q}))
   else if(op=='save'){const bad=D.findIndex(q=>!Cromos.casillaOk(q));
     if(bad>=0){ruAdm='La casilla '+(bad+1)+' tiene valores no válidos.'}
     else if(!D.some(q=>q.peso>0)){ruAdm='Alguna casilla tiene que tener peso mayor que 0.'}
-    else{const v=[D.map(q=>({...q})),Date.now()];S.cro['ru.cfg']=v;touch('set','cro','ru.cfg',v);persist();ruDr=null;ruAdm='Guardado ✓ La ruleta ya usa esto.';return}}
+    else{const v=[D.map(q=>({...q})),Date.now(),ruPr===null?ruPrecio():ruPr];if(!Cromos.precioOk(v[2])){ruAdm='El precio tiene que ser un número entero de 0 o más.';ruDr=D;return}S.cro['ru.cfg']=v;touch('set','cro','ru.cfg',v);persist();ruDr=null;ruPr=null;ruAdm='Guardado ✓ La ruleta ya usa esto.';return}}
   ruDr=D}
 function ruAdminSet(i,f,val){const D=ruDr||ruCfg().map(q=>({...q})),q=D[+i];if(!q)return;ruAdm='';
   if(f=='k'){D[+i]=ruNew(val);D[+i].peso=q.peso}
-  else if(f=='valor'&&q.k=='sobre')q.valor=val;
+  else if(f=='valor'&&(q.k=='sobre'||q.k=='cromo'))q.valor=val;
   else if(f=='equipo')q.equipo=val;
   else q[f]=val===''?0:+val;
   ruDr=D}
@@ -1679,7 +1693,7 @@ if(b.dataset.bell){pushOpen=true;pushMsg='';render();return}
  if(d.gift){if(d.gift=='open'){crOpenGift();persist();render();scrollTo(0,0);return}giftShow=d.gift=='show';render();return}
  if(d.ruopen!==undefined){ruOpen=d.ruopen=='1';render();return}
  if(d.rua){ruAdminAct(d.rua);render();return}
- if(d.crspin){crSpin(d.crspin=='ticket');return}
+ if(d.crspin){crSpin(d.crspin);return}
  if(d.crdaily){crOpenDaily();persist();render();if(lastPack&&!crMsg)scrollTo(0,0);return}
  if(d.crpack){crOpenPack(d.crpack);persist();render();if(lastPack&&!crMsg)scrollTo(0,0);return}
  if(d.crt){crQ.t=d.crt;crMore=60;render();return}
@@ -1721,7 +1735,7 @@ if(b.dataset.bell){pushOpen=true;pushMsg='';render();return}
 document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.pref){pushPref(e.target.dataset.pref)}});
 // Desplegables (jugador en Admin y jornada): al cambiar, se actualiza y se repinta.
 document.addEventListener('input',e=>{if(e.target.id=='txp')tx.price=e.target.value});
-document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.ruf){const[i,f]=t.dataset.ruf.split('|');ruAdminSet(i,f,t.value);render();return}if(t.dataset&&t.dataset.evcfg){evDr=evDr||evCfg();evDr[t.dataset.evcfg]=t.value===''?EV_DEF[t.dataset.evcfg]:Math.max(0,Math.min(999,Math.round(+t.value)||0));render();return}if(t.id=='txt'){tx.tipo=t.value;txMsg='';render();return}if(t.id=='txo'){tx.to=+t.value;txMsg='';render();return}if(t.id=='txg'){tx.give=t.value;render();return}if(t.id=='txw'){tx.want=t.value;render();return}if(t.id=='txp'){tx.price=t.value;return}if(t.dataset&&t.dataset.cer){const c=CRB[t.dataset.cer];if(c)ceSave(c.id,t.value,c.t);return}if(t.id=='ceq'){ceQ.q=t.value;ceMore=40;render();return}if(t.id=='ceeq'){ceQ.eq=t.value;ceMore=40;render();return}if(t.id=='cerf'){ceQ.r=t.value;ceMore=40;render();return}
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.rupr){ruPr=t.value===''?null:Math.round(+t.value);ruAdm='';render();return}if(t.dataset&&t.dataset.ruf){const[i,f]=t.dataset.ruf.split('|');ruAdminSet(i,f,t.value);render();return}if(t.dataset&&t.dataset.evcfg){evDr=evDr||evCfg();evDr[t.dataset.evcfg]=t.value===''?EV_DEF[t.dataset.evcfg]:Math.max(0,Math.min(999,Math.round(+t.value)||0));render();return}if(t.id=='txt'){tx.tipo=t.value;txMsg='';render();return}if(t.id=='txo'){tx.to=+t.value;txMsg='';render();return}if(t.id=='txg'){tx.give=t.value;render();return}if(t.id=='txw'){tx.want=t.value;render();return}if(t.id=='txp'){tx.price=t.value;return}if(t.dataset&&t.dataset.cer){const c=CRB[t.dataset.cer];if(c)ceSave(c.id,t.value,c.t);return}if(t.id=='ceq'){ceQ.q=t.value;ceMore=40;render();return}if(t.id=='ceeq'){ceQ.eq=t.value;ceMore=40;render();return}if(t.id=='cerf'){ceQ.r=t.value;ceMore=40;render();return}
 if(e.target.id=='xif'&&me!==null){const g=xiGet(me),np=xiPos(e.target.value),ids=Array(11).fill(''),rest=g.ids.slice();
   // al cambiar de formación, cada hueco nuevo recibe al jugador del XI anterior que mejor encaje (posición exacta, otra suya o del mismo grupo; sin posiciones parecidas)
   np.forEach((p,i)=>{let best=-1,bt=null;rest.forEach((id,k)=>{if(!id||!CRB[id])return;const t=xiTier(CRB[id],p);if(t[0]<4&&t[0]!==2&&(bt===null||t[0]<bt[0]||(t[0]==bt[0]&&t[1]<bt[1]))){bt=t;best=k}});if(best>=0){ids[i]=rest[best];rest[best]=''}});xiSave(me,e.target.value,ids);xiSel=-1;render()}if(e.target.id=='who'){who=+e.target.value;render()}if(e.target.id=='lgwho'){lgWho=+e.target.value;render()}if(e.target.id=='jsel'){jor=+e.target.value;render()}if(e.target.id=='crt'){crQ.t=e.target.value;crMore=60;render()}if(e.target.id=='creq'){crQ.eq=e.target.value;crMore=60;render()}if(e.target.id=='crr'){crQ.r=e.target.value;crMore=60;render()}if(e.target.id=='cro'){crQ.o=e.target.value;crMore=60;render()}if(e.target.id=='crwho'){crWho=+e.target.value;crMore=60;render()}});
