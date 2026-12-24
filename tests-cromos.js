@@ -132,4 +132,11 @@ t(d.sobres[1]==0&&d.gasto[1]==0,'ignora venta sin cromo / sobre inválido / juga
  t(dw.items[6].length==1&&dw.items[6][0].k=='seguro'&&dw.items[7].length==0,'cupón seguro sí, boost x1 no');
  t(dw.inv[3][PG[0].id]==1&&Object.keys(dw.inv[4]).length==0,'cromo de ruleta: 1 carta, con 2 se ignora');t(dw.tickets[5]==0&&dw.bonus[5]==0,'nada no da nada');
  const dq=C.derivar(ev('w.6.'+fecha+'.0',['sobre','basico',[],1]),PG,8);t(dq.bonus[6]==0&&Object.keys(dq.inv[6]).length==0,'sobre con 0 cartas se ignora');}
+// 6b) ruleta: tipo de cromo por casilla y tiradas pagadas con monedas
+{const PG=D.map(p=>({id:p.id,r:p.r,k:p.k||'jug',m:p.m,th:p.th})),by=Object.fromEntries(PG.map(c=>[c.id,c]));let okt=true;
+ const chk={mvp:c=>c.k=='mvp',mito:c=>c.k=='leg'&&c.m=='Mito',leyenda:c=>c.k=='leg'&&c.m!='Mito',oro:c=>c.th=='oro',fundador:c=>c.th=='fun',club:c=>['esc','est','ent'].includes(c.k),Crack:c=>c.r=='Crack'&&c.k=='jug',Rotación:c=>c.r=='Rotación'&&c.k=='jug',Ídolo:c=>c.r=='Ídolo'&&c.k=='jug'};
+ Object.keys(chk).forEach(tp=>{for(let i=0;i<200;i++){const r=C.abrirRuleta(PG,[{k:'cromo',valor:tp,peso:1},{k:'nada',peso:0}],[]);if(r.ids.length!=1||!chk[tp](by[r.ids[0]])){okt=false;console.log('mal tipo',tp,r.ids[0])}}});
+ t(okt,'cada tipo de cromo da cartas de ese tipo');t(C.casillaOk({k:'cromo',valor:'mito',peso:1})&&!C.casillaOk({k:'cromo',valor:'rarísimo',peso:1})&&C.casillaOk({k:'cromo',peso:1}),'casilla de cromo: tipo válido o sin tipo');
+ const ev=(k,v)=>{const o={};o[k]=v;return o},f='2026-12-24',W=Object.assign({},ev('w.0.'+f+'.0',['monedas',100,[],1]),ev('w.0.'+f+'.c1',['monedas',50,[],2,75]),ev('w.1.'+f+'.c1',['monedas',50,[],2]),ev('w.2.'+f+'.c1',['monedas',50,[],2,-5]));
+ const dp=C.derivar(W,PG,8);t(dp.bonus[0]==100+50-75&&dp.tickets[0]==0,'tirada pagada: resta el precio y no gasta ticket: '+dp.bonus[0]);t(dp.bonus[1]==0&&dp.bonus[2]==0,'tirada pagada sin precio válido se ignora');}
 console.log('ok',ok,'bad',bad);
