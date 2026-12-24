@@ -225,7 +225,7 @@ nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20
 @keyframes xmasb{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 .xmasm{position:fixed;inset:0;z-index:55;display:flex;align-items:center;justify-content:center;padding:16px}.xmasm .cbk{position:absolute;inset:0;width:100%;border:0;border-radius:0;background:rgba(0,0,0,.75);min-height:0}
 .xmasc{position:relative;width:min(88vw,340px);text-align:center;color:#fff;padding:22px 18px 16px;border-radius:20px;background:radial-gradient(circle at 50% 0,#d32f2f,#7f0f1a 70%);border:2px solid #ffd54a;box-shadow:0 12px 40px rgba(0,0,0,.5)}.xmasc h3{margin:2px 0 10px;font:800 22px var(--d);color:#ffd54a;letter-spacing:.5px}.xmasc small{font-size:13px;opacity:.9}.xmasbow{font-size:56px;line-height:1;animation:xmasb 2.2s ease-in-out infinite}
-.xmasc ul{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:5px;font-size:15px}.xmasc li b{color:#ffd54a}.xmasc .openb{width:100%;background:#ffd54a;color:#7f0f1a;border:0}.xmasc .link{margin-top:8px;color:#fff;opacity:.9;background:transparent;border:0;text-decoration:underline;box-shadow:none;min-height:36px}
+.xmasp{margin:6px 0 18px;font-size:16px;line-height:1.4}.xmasc .openb{width:100%;background:#ffd54a;color:#7f0f1a;border:0}.xmasc .link{margin-top:8px;color:#fff;opacity:.9;background:transparent;border:0;text-decoration:underline;box-shadow:none;min-height:36px}
 .cmodal{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
 .cmodal .cbk{position:absolute;inset:0;width:100%;border:0;border-radius:0;background:rgba(0,0,0,.75);min-height:0}
 .cmodal>.big{position:relative;width:min(72vw,300px);perspective:1100px}
@@ -1124,7 +1124,7 @@ function crOpenGift(){
 function giftUI(){
   const gi=giftInfo();if(!gi||!gi.listo||crOpen||(lastPack&&lastPack.si<lastPack.steps.length))return '';const g=gi.g;
   if(!giftShow)return `<button class="xmasfab" data-gift="show" aria-label="Regalo de Navidad">🎁<span>Regalo</span></button>`;
-  return `<div class="xmasm" role="dialog" aria-label="${g.nombre}"><button class="cbk" data-gift="hide" aria-label="Cerrar"></button><div class="xmasc"><div class="xmasbow">🎁</div><small>¡Feliz Navidad!</small><h3>PAQUETE DE NAVIDAD</h3><ul><li><b>${num(g.coins)}</b> monedas</li><li><b>1</b> cromo de club</li><li><b>${g.jug[0]}-${g.jug[1]}</b> jugadores</li><li><b>${g.his[0]}-${g.his[1]}</b> históricos</li><li><b>1 Fundador</b> garantizado, el último en salir</li></ul><button class="openb" data-gift="open">Abrir regalo</button><button class="link" data-gift="hide">Ahora no</button></div></div>`}
+  return `<div class="xmasm" role="dialog" aria-label="${g.nombre}"><button class="cbk" data-gift="hide" aria-label="Cerrar"></button><div class="xmasc"><div class="xmasbow">🎁</div><small>¡Feliz Navidad!</small><h3>PAQUETE DE NAVIDAD</h3><p class="xmasp">Hay un regalo esperándote.<br>¿Lo abres?</p><button class="openb" data-gift="open">Abrir regalo</button><button class="link" data-gift="hide">Ahora no</button></div></div>`}
 function crSellOne(id,n){
   if(me===null)return;const have=econ().C.inv[me][id]||0,k=Math.min(n,have-1);if(k<=0)return;
   const key=Cromos.claveVenta(me,Cromos.uid()),v=[id,k,Date.now()];S.cro[key]=v;touch('set','cro',key,v)}
