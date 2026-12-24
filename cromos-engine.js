@@ -61,14 +61,31 @@ var poolAll=pool,ext=pool.filter(function(c){return COMBO.indexOf(c.k)>=0});pool
     var out=[],g=d.min?Math.floor(rnd()*3):-1;
     for(var i=0;i<3;i++){var r=pick(d.pesos,i===g?d.min:null);var l=por[r];if(!l||!l.length){l=pool}out.push((r==='Ídolo'?wsel(l):l[Math.floor(rnd()*l.length)]).id)}
     return{coins:d.coins[0]+Math.floor(rnd()*(d.coins[1]-d.coins[0]+1)),ids:out}}
+  // REGALOS: paquetes únicos por jugador (una clave g.<x>.<nombre>). Contenido: monedas + 1 carta de club + jug jugadores + his históricos (Mito o Leyenda) + 1 Fundador al final.
+  // desde/hasta = días (AAAA-MM-DD, hora de Madrid) en los que se puede abrir. Cambiando estos números se ajusta el regalo sin tocar nada más.
+  var REGALOS={navidad26:{nombre:'Paquete de Navidad',coins:1000,jug:[5,7],his:[2,3],desde:'2026-12-24',hasta:'2027-01-06',pesos:{Rotación:8,Titular:52,Estrella:28,Crack:10,Ídolo:2},min:'Crack'}};
+  function esFun(c){return c.th==='fun'||/^fun-/.test(c.id)}
+  function aleat(a,b){return a+Math.floor(rnd()*(b-a+1))}
+  // tengo: {id:n} lo que ya tiene el jugador (el Fundador sale entre los que le faltan, si le faltan).
+  function abrirRegalo(pool,nombre,tengo){var g=REGALOS[nombre];if(!g)return null;tengo=tengo||{};
+    var club=pool.filter(function(c){return COMBO.indexOf(c.k)>=0}),jug=pool.filter(function(c){return !c.k||c.k==='jug'}),his=pool.filter(function(c){return c.k==='leg'}),fun=pool.filter(esFun);
+    if(!club.length||!jug.length||!his.length||!fun.length)return null;
+    var por={};jug.forEach(function(c){(por[c.r]=por[c.r]||[]).push(c)});
+    var nj=aleat(g.jug[0],g.jug[1]),nh=aleat(g.his[0],g.his[1]),out=[],gi=Math.floor(rnd()*nj),i,l;
+    out.push(club[Math.floor(rnd()*club.length)].id);
+    for(i=0;i<nj;i++){var r=pick(g.pesos,i===gi?g.min:null);l=por[r];if(!l||!l.length)l=jug;out.push((r==='Ídolo'?wsel(l):l[Math.floor(rnd()*l.length)]).id)}
+    var hh=his.slice();for(i=0;i<nh&&hh.length;i++){var h=wsel(hh);out.push(h.id);hh.splice(hh.indexOf(h),1)}
+    var nuevos=fun.filter(function(c){return !tengo[c.id]});l=nuevos.length?nuevos:fun;out.push(l[Math.floor(rnd()*l.length)].id);
+    return{coins:g.coins,ids:out}}
   function uid(){return Date.now().toString(36)+Math.floor(rnd()*46656).toString(36)}
   // cro: el objeto S.cro. pool: lista de cromos. nJug: nº de jugadores. Devuelve {inv[x]={id:n}, gasto[x], ventas[x], sobres[x]}.
-  function derivar(cro,pool,nJug){var rar={};pool.forEach(function(c){rar[c.id]=c.r});
+  function derivar(cro,pool,nJug){var rar={},fun={};pool.forEach(function(c){rar[c.id]=c.r;if(esFun(c))fun[c.id]=1});
     var ev=[],ofe={};for(var k in (cro||{})){var p=k.split('.'),v=cro[k],x=+p[1];if(!(x>=0&&x<nJug)||!Array.isArray(v))continue;
       if(p[0]==='p'&&SOBRES[v[0]]&&Array.isArray(v[1])&&(v[1].length===SOBRES[v[0]].n||(v[1].length===5&&ANTIGUO[v[0]]))&&v[1].every(function(i){return rar[i]}))ev.push({t:'p',x:x,v:v,ts:+v[2]||0,k:k});
       else if(p[0]==='s'&&rar[v[0]]&&v[1]>0&&v[1]%1===0)ev.push({t:'s',x:x,v:v,ts:+v[2]||0,k:k});
       else if(p[0]==='t'&&p[2]&&(v[0]==='dar'||v[0]==='cambio'||v[0]==='venta')&&v[1]>=0&&v[1]<nJug&&v[1]%1===0&&v[1]!==x&&rar[v[2]]&&(v[0]==='dar'||(v[0]==='cambio'?!!rar[v[3]]:v[3]>=0&&v[3]<=1000000&&v[3]%1===0)))ev.push({t:'t',x:x,v:v,ts:+v[4]||0,k:k,uid:p[2]});
       else if(p[0]==='u'&&p[2]&&(v[0]==='ok'||v[0]==='no'||v[0]==='x')&&v[2]>=0&&v[2]<nJug)ev.push({t:'u',x:x,v:v,ts:+v[1]||0,k:k,uid:p[2]});
+      else if(p[0]==='g'&&REGALOS[p[2]]&&v[0]===REGALOS[p[2]].coins&&Array.isArray(v[1])&&v[1].length>=REGALOS[p[2]].jug[0]+REGALOS[p[2]].his[0]+2&&v[1].length<=REGALOS[p[2]].jug[1]+REGALOS[p[2]].his[1]+2&&v[1].every(function(i){return rar[i]})&&fun[v[1][v[1].length-1]])ev.push({t:'g',x:x,v:v,ts:+v[2]||0,k:k});
       else if(p[0]==='d'&&/^\d{4}-\d\d-\d\d$/.test(p[2])&&DIARIO[v[0]-1]&&v[1]>=DIARIO[v[0]-1].coins[0]&&v[1]<=DIARIO[v[0]-1].coins[1]&&Array.isArray(v[2])&&v[2].length===3&&v[2].every(function(i){return rar[i]}))ev.push({t:'d',x:x,v:v,ts:+v[3]||0,k:k})}
     ev.sort(function(a,b){return a.ts-b.ts||(a.k<b.k?-1:1)});
     var inv=[],gasto=[],ventas=[],sobres=[],bonus=[],trato=[];for(var i=0;i<nJug;i++){inv.push({});gasto.push(0);ventas.push(0);sobres.push(0);bonus.push(0);trato.push(0)}
@@ -84,11 +101,12 @@ var poolAll=pool,ext=pool.filter(function(c){return COMBO.indexOf(c.k)>=0});pool
         if(o.tipo==='cambio'){B[o.extra]--;A[o.extra]=(A[o.extra]||0)+1}
         if(o.tipo==='venta'){trato[o.to]-=o.extra;trato[o.from]+=o.extra}
         o.estado='aceptada';return}
+      if(e.t==='g'){bonus[e.x]+=e.v[0];e.v[1].forEach(function(id){I[id]=(I[id]||0)+1});return}
       if(e.t==='d'){bonus[e.x]+=e.v[1];e.v[2].forEach(function(id){I[id]=(I[id]||0)+1});return}
       if(e.t==='p'){gasto[e.x]+=(e.v[1].length===5&&ANTIGUO[e.v[0]])?ANTIGUO[e.v[0]]:SOBRES[e.v[0]].precio;sobres[e.x]++;e.v[1].forEach(function(id){I[id]=(I[id]||0)+1})}
       else{var id=e.v[0],n=Math.min(e.v[1],(I[id]||0)-1);if(n<=0)return;I[id]-=n;ventas[e.x]+=n*VENTA[rar[id]]}});
     return{inv:inv,gasto:gasto,ventas:ventas,sobres:sobres,bonus:bonus,trato:trato,ofertas:ofe,neto:gasto.map(function(g,i){return g-ventas[i]})}}
-  root.Cromos={RAREZAS:RAREZAS,SOBRES:SOBRES,DIARIO:DIARIO,abrirDiario:abrirDiario,claveDiario:function(x,fecha){return'd.'+x+'.'+fecha},VENTA:VENTA,abrirSobre:abrirSobre,derivar:derivar,uid:uid,
+  root.Cromos={RAREZAS:RAREZAS,SOBRES:SOBRES,DIARIO:DIARIO,abrirDiario:abrirDiario,REGALOS:REGALOS,abrirRegalo:abrirRegalo,claveRegalo:function(x,n){return'g.'+x+'.'+n},claveDiario:function(x,fecha){return'd.'+x+'.'+fecha},VENTA:VENTA,abrirSobre:abrirSobre,derivar:derivar,uid:uid,
     claveSobre:function(x,id){return'p.'+x+'.'+id},claveVenta:function(x,id){return's.'+x+'.'+id},claveOferta:function(x,id){return't.'+x+'.'+id},claveResp:function(z,id){return'u.'+z+'.'+id},
     repetidos:function(inv){var o=[];for(var id in inv)if(inv[id]>1)o.push([id,inv[id]-1]);return o}};
   if(typeof module!=='undefined')module.exports=root.Cromos;
