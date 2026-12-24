@@ -22,4 +22,8 @@ t(R[0].m['club-bar']==4&&R[0].l.find(o=>o.id=='club-bar').nivel==1,'Culer comple
 {const R3=L.calcular({nP:1,partidos:[],jornadas:[],bets:[],C:{inv:[{'esp-ranks':1,'esp-arbeloa-cono':2}],sobres:[0],ventas:[0],ofertas:{}},pool:[],cro:{}}),g3=Object.fromEntries(R3[0].l.map(o=>[o.id,o]));
  t(g3['s-ranks'].nivel==1&&g3['s-cono'].nivel==1&&g3['s-kirk'].nivel==0&&g3['s-xavi'].nivel==0&&g3['s-vini'].nivel==0,'logros secretos por carta');
  t(L.LISTA.filter(d=>d.sec).length==5&&L.LISTA.filter(d=>d.sec).every(d=>d.card),'5 secretos con carta')}
+{const bs=[{x:0,t:'r',q:2,st:'win',stake:100,pay:300,bm:2},{x:0,t:'r',q:2,st:'win',stake:100,pay:1000,bm:10},{x:0,t:'r',q:2,st:'ref',stake:50,pay:50,bm:1},{x:0,t:'r',q:2,st:'win',stake:100,pay:200,bm:1}];
+ const R4=L.calcular({nP:1,partidos:[],jornadas:[],bets:bs,C:{inv:[{}],sobres:[0],ventas:[0],ofertas:{}},pool:[],cro:{'m.0.a':['seguro',1,450],'m.0.b':['boost2',2,150],'m.1.c':['boost2',3,150]}}),q4=R4[0].m,g4=Object.fromEntries(R4[0].l.map(o=>[o.id,o]));
+ t(q4.salvadas==1&&q4.extraBoost==100+800&&q4.boost10==1&&q4.compras==2,'objetos '+JSON.stringify([q4.salvadas,q4.extraBoost,q4.boost10,q4.compras]));
+ t(g4.salvavidas.nivel==1&&g4.tipster.nivel==1&&g4.aldiez.nivel==1&&g4.cliente.nivel==1,'niveles objetos')}
 console.log('ok',ok,'bad',bad);
