@@ -101,7 +101,7 @@ nav button[aria-current=page]{color:var(--accent);box-shadow:inset 0 3px var(--a
 nav button.mid{justify-self:center;width:62px;height:62px;min-height:0;margin-top:-22px;border-radius:50%;background:var(--accent);color:var(--on);border:4px solid var(--card);box-shadow:0 3px 10px rgba(0,0,0,.28)}
 nav button.mid[aria-current=page]{color:var(--on);box-shadow:0 3px 10px rgba(0,0,0,.28),0 0 0 3px color-mix(in srgb,var(--accent) 45%,transparent)}
 /* AVISOS DE SINCRONIZACIÓN con el servidor: gris = normal, rojo = hay cambios sin guardar. */
-.crf{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px}.crf2{grid-template-columns:1fr 1fr}.crf1{grid-template-columns:1fr}.crf2 select{font-size:14px}.crf select{margin:0;padding:0 4px;font-size:13px;min-width:0;text-overflow:ellipsis}
+.crf{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px}.crf2{grid-template-columns:1fr 1fr}.crfn{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}.crfn select{font-size:12px;padding:0 2px}.crcyc{width:100%;margin-bottom:8px;font-weight:700}.crf1{grid-template-columns:1fr}.crf2 select{font-size:14px}.crf select{margin:0;padding:0 4px;font-size:13px;min-width:0;text-overflow:ellipsis}
 .pk .pkimg,.pkt .pkimg.d{background:linear-gradient(160deg,#5fd98a,#0f7a3d)}.dstreak{display:flex;gap:6px;margin:0 0 10px}.dstreak i{flex:1;text-align:center;font:700 13px var(--b);font-style:normal;padding:6px 0;border-radius:8px;background:var(--line);color:var(--muted)}.dstreak i.on{background:var(--accent);color:var(--on)}.dstreak i.now{outline:2px solid var(--accent);color:var(--fg)}
 nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20px);width:11px;height:11px;border-radius:50%;background:var(--shame);border:2px solid var(--card)}
 .adm[data-menu]{position:relative}.lgdot{position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:50%;background:#e5334b;border:2px solid #fff}.lgpop .lgg{display:grid;gap:8px;margin-bottom:12px}.ndot2{color:#e5334b;font-weight:800}.lgnew{display:inline-block;vertical-align:middle;margin-left:4px;padding:1px 7px;border-radius:9px;background:#e5334b;color:#fff;font:800 10px var(--d);letter-spacing:.06em;text-transform:uppercase}.lgpop h3{text-align:center;margin:0 0 10px}.lgpop .act{display:flex;gap:8px}.lgpop .act button{flex:1}
@@ -1169,7 +1169,7 @@ function crSobres(){
 // Orden por rareza en Especiales: MVP, Mito, Leyenda, Balón de Oro y Especial.
 function crRangoEsp(p){return p.k=='mvp'?0:p.k=='leg'?(p.m=='Mito'?1:2):p.th=='oro'?3:4}
 function crColeccion(){
-  const x=crX(),inv=econ().C.inv[x],vis=p=>true,secs=CR_SECS.filter(([k])=>CR.some(p=>crSec(p)==k&&vis(p))),sk=secs.some(([k])=>k==crQ.s)?crQ.s:'jug',jug=sk=='jug',club=sk=='club',CS=CR.filter(p=>crSec(p)==sk&&vis(p)),own=CS.filter(p=>inv[p.id]).length,tot=CS.length;
+  const x=crX(),inv=econ().C.inv[x],vis=p=>true,secs=CR_SECS.filter(([k])=>CR.some(p=>crSec(p)==k&&vis(p))),sk=secs.some(([k])=>k==crQ.s)?crQ.s:'jug',jug=sk=='jug',club=sk=='club',esp=sk=='esp',CS=CR.filter(p=>crSec(p)==sk&&vis(p)),own=CS.filter(p=>inv[p.id]).length,tot=CS.length;
   let h=`<label class="sub" for="crwho">Álbum de</label><select id="crwho" aria-label="Álbum de">${P.map((p,i)=>`<option value="${i}" ${i==x?'selected':''}>${p}${i===me?' (tú)':''}</option>`).join('')}</select>`;
   if(secs.length>1)h+=`<div class="secs">${secs.map(([k,l])=>{const a=CR.filter(p=>crSec(p)==k&&vis(p));return `<button data-crsec="${k}" aria-pressed="${sk==k}">${l}<small>${a.filter(p=>inv[p.id]).length} / ${a.length}</small></button>`}).join('')}</div>`;
   h+=`<div class="card"><div class="meta"><span>Cromos distintos</span><b>${own} / ${tot}</b></div><div class="cprog"><i style="width:${tot?own/tot*100:0}%"></i></div><div class="rp">`
@@ -1177,20 +1177,23 @@ function crColeccion(){
   const eqs=[...new Map(CS.filter(p=>!['bra','leg','and','mar','spg','fun'].includes(p.c)).map(p=>[p.c,p.eq]))]  // Brasil, Leganés, Andorra, Marruecos y Sporting solo son escudos de especiales (Kirk, Morata), no equipos de la liga
   .sort((a,b)=>a[1].localeCompare(b[1]));
   // Ordenar: si ya filtras por equipo o por rareza, esa opción de orden no tiene sentido y se quita.
-  const ords=[['eq',crQ.eq?'Por dorsal':'Por equipo'],['r','Por rareza'],['pos','Por posición']].filter(([k])=>!(k=='pos'&&!jug)&&!(k=='r'&&club)&&!(k=='r'&&crQ.r&&!crQ.r.startsWith('t:')));
+  const ords=[['eq',crQ.eq?'Dorsal':'Equipo'],['r','Rareza'],['pos','Posición']].filter(([k])=>!(k=='pos'&&!jug)&&!(k=='r'&&club)&&!(k=='r'&&crQ.r&&!crQ.r.startsWith('t:')));
   if(!ords.some(([k])=>k==crQ.o))crQ.o=ords[0][0];
   // 4 desplegables en dos filas: arriba Todos/Tengo/Faltan + orden; abajo equipo + rareza o etiqueta (Promesa, Fichajazo…).
-  if(club)h+=`<div class="crf crf1"><select id="crt" aria-label="Mostrar">${[['todos','Todos'],['tengo','Tengo'],['faltan','Faltan']].map(([k,l])=>`<option value="${k}" ${crQ.t==k?'selected':''}>${l}</option>`).join('')}</select></div>`;else h+=`<div class="crf crf2"><select id="crt" aria-label="Mostrar">${[['todos','Todos'],['tengo','Tengo'],['faltan','Faltan']].map(([k,l])=>`<option value="${k}" ${crQ.t==k?'selected':''}>${l}</option>`).join('')}</select>`
-   +`<select id="cro" aria-label="Ordenar">${ords.map(([k,l])=>`<option value="${k}" ${crQ.o==k?'selected':''}>${l}</option>`).join('')}</select></div>`
-   +`<div class="crf ${jug?'crf2':'crf1'}"><select id="creq" aria-label="Equipo"><option value="">Equipos</option>${eqs.map(([c,n])=>`<option value="${c}" ${crQ.eq==c?'selected':''}>${n}</option>`).join('')}</select>`
-   +`${jug?`<select id="crr" aria-label="Rareza o etiqueta"><option value="">Rarezas</option><optgroup label="Rareza">${ARAR.map(r=>`<option value="${r}" ${crQ.r==r?'selected':''}>${r}</option>`).join('')}</optgroup>${jug?`<optgroup label="Etiqueta">${CR_FTAGS.map(t=>`<option value="t:${t}" ${crQ.r=='t:'+t?'selected':''}>${t}</option>`).join('')}</optgroup>`:''}</select>`:''}</div>`;
+  const tsel=`<select id="crt" aria-label="Mostrar">${[['todos','Todos'],['tengo','Tengo'],['faltan','Faltan']].map(([k,l])=>`<option value="${k}" ${crQ.t==k?'selected':''}>${l}</option>`).join('')}</select>`;
+  // Todos los filtros de un álbum en una sola fila. Club y Especiales solo tienen uno: un botón que va rotando Todos → Tengo → Faltan.
+  if(club||esp)h+=`<button class="crcyc" data-crcyc="1" aria-label="Mostrar: ${({todos:'Todos',tengo:'Tengo',faltan:'Faltan'})[crQ.t]}">${({todos:'Todos',tengo:'Tengo',faltan:'Faltan'})[crQ.t]}</button>`;
+  else h+=`<div class="crf crfn">${tsel}<select id="cro" aria-label="Ordenar">${ords.map(([k,l])=>`<option value="${k}" ${crQ.o==k?'selected':''}>${l}</option>`).join('')}</select>`
+   +`<select id="creq" aria-label="Equipo"><option value="">Equipos</option>${eqs.map(([c,n])=>`<option value="${c}" ${crQ.eq==c?'selected':''}>${n}</option>`).join('')}</select>`
+   +`${jug?`<select id="crr" aria-label="Rareza o etiqueta"><option value="">Rarezas</option><optgroup label="Rareza">${ARAR.map(r=>`<option value="${r}" ${crQ.r==r?'selected':''}>${r}</option>`).join('')}</optgroup><optgroup label="Etiqueta">${CR_FTAGS.map(t=>`<option value="t:${t}" ${crQ.r=='t:'+t?'selected':''}>${t}</option>`).join('')}</optgroup></select>`:''}</div>`;
   const L=CS.filter(p=>(!crQ.eq||p.c==crQ.eq)&&(!crQ.r||(crQ.r.startsWith('t:')?(p.t||[]).includes(crQ.r.slice(2)):crR(p)==crQ.r))&&(crQ.t=='todos'||(crQ.t=='tengo')==!!inv[p.id]));
   const POS=['POR','DEF','MED','DEL'],eqI=c=>eqs.findIndex(e=>e[0]==c),dn=p=>p.d&&+p.d>0?+p.d:999,az=(a,b)=>eqI(a.c)-eqI(b.c)||dn(a)-dn(b)||a.n.localeCompare(b.n); // dentro de un club: por dorsal (el 1, Sivera, primero)
   if(club){ // una fila por club: escudo, estadio, entrenador. Todos/Tengo/Faltan miran la fila entera.
     const KO={esc:0,est:1,ent:2},rows=eqs.map(([c,n])=>({n,l:CS.filter(p=>p.c==c).sort((a,b)=>KO[a.k]-KO[b.k])}))
       .filter(r=>crQ.t=='todos'||(crQ.t=='tengo'?r.l.some(p=>inv[p.id]):r.l.some(p=>!inv[p.id])));
     L.length=0;rows.forEach(r=>L.push(...r.l));
-  }else if(crQ.o=='eq')L.sort(az);else if(crQ.o=='r')L.sort(jug?(a,b)=>ARAR.indexOf(crR(b))-ARAR.indexOf(crR(a))||az(a,b):(a,b)=>crRangoEsp(a)-crRangoEsp(b)||az(a,b));else if(crQ.o=='pos')L.sort((a,b)=>POS.indexOf(a.pos)-POS.indexOf(b.pos)||az(a,b));
+  }else if(esp)L.sort((a,b)=>(b.th=='fun')-(a.th=='fun')); // Especiales: primero los Fundadores y luego todas las secretas
+  else if(crQ.o=='eq')L.sort(az);else if(crQ.o=='r')L.sort(jug?(a,b)=>ARAR.indexOf(crR(b))-ARAR.indexOf(crR(a))||az(a,b):(a,b)=>crRangoEsp(a)-crRangoEsp(b)||az(a,b));else if(crQ.o=='pos')L.sort((a,b)=>POS.indexOf(a.pos)-POS.indexOf(b.pos)||az(a,b));
   crNav=L.filter(p=>inv[p.id]).map(p=>p.id);
   h+=`<p class="sub">${club?L.length/3+' club'+(L.length==3?'':'es'):L.length+' cromo'+(L.length==1?'':'s')}</p><div class="cgrid">`+L.slice(0,crMore).map(p=>p.h&&!inv[p.id]?`<div class="cc" aria-label="Cromo secreto"><div class="cromo qq"><b>???</b></div></div>`:`<button class="cc ${inv[p.id]?'':'falta'}" data-cropen="${p.id}" aria-label="${p.n}">${crCromo(p,inv[p.id])}${inv[p.id]>1?`<i class="cn">×${inv[p.id]}</i>`:''}</button>`).join('')+'</div>';
   if(L.length>crMore)h+=`<button data-crmore="1" style="width:100%;margin-top:12px">Ver más (${L.length-crMore})</button>`;
@@ -1589,6 +1592,7 @@ if(b.dataset.bell){pushOpen=true;pushMsg='';render();return}
  if(d.crdaily){crOpenDaily();persist();render();if(lastPack&&!crMsg)scrollTo(0,0);return}
  if(d.crpack){crOpenPack(d.crpack);persist();render();if(lastPack&&!crMsg)scrollTo(0,0);return}
  if(d.crt){crQ.t=d.crt;crMore=60;render();return}
+ if(d.crcyc){crQ.t=({todos:'tengo',tengo:'faltan',faltan:'todos'})[crQ.t]||'todos';crMore=60;render();return}
  if(d.crsec){crQ.s=d.crsec;crQ.eq='';crQ.r='';crMore=60;render();return}
  if(d.crnav){const i=crNav.indexOf(crOpen)+ +d.crnav;if(i>=0&&i<crNav.length){crOpen=crNav[i];crBack=false;render()}return}
  if(d.cropen){crOpen=d.cropen;crBack=false;render();return}
