@@ -1177,7 +1177,7 @@ function crColeccion(){
   const eqs=[...new Map(CS.filter(p=>!['bra','leg','and','mar','spg','fun'].includes(p.c)).map(p=>[p.c,p.eq]))]  // Brasil, Leganés, Andorra, Marruecos y Sporting solo son escudos de especiales (Kirk, Morata), no equipos de la liga
   .sort((a,b)=>a[1].localeCompare(b[1]));
   // Ordenar: si ya filtras por equipo o por rareza, esa opción de orden no tiene sentido y se quita.
-  const ords=[['eq',crQ.eq?'↕ Dorsal':'↕ Equipo'],['r','↕ Rareza'],['pos','↕ Posición']].filter(([k])=>!(k=='pos'&&!jug)&&!(k=='r'&&club)&&!(k=='r'&&crQ.r&&!crQ.r.startsWith('t:')));
+  const ords=[['eq',crQ.eq?'Dorsal':'Equipo'],['r','Rareza'],['pos','Posición']].filter(([k])=>!(k=='pos'&&!jug)&&!(k=='r'&&club)&&!(k=='r'&&crQ.r&&!crQ.r.startsWith('t:')));
   if(!ords.some(([k])=>k==crQ.o))crQ.o=ords[0][0];
   // 4 desplegables en dos filas: arriba Todos/Tengo/Faltan + orden; abajo equipo + rareza o etiqueta (Promesa, Fichajazo…).
   const tsel=`<select id="crt" aria-label="Mostrar">${[['todos','Todos'],['tengo','Tengo'],['faltan','Faltan']].map(([k,l])=>`<option value="${k}" ${crQ.t==k?'selected':''}>${l}</option>`).join('')}</select>`;
