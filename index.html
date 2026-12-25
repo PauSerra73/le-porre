@@ -41,6 +41,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outlin
 .pts{font:700 15px var(--d);color:var(--accent)}
 .score{font:800 28px var(--d);font-variant-numeric:tabular-nums}
 .fxgold{border-color:#e3b23c;box-shadow:0 0 0 2px rgba(242,183,5,.55),0 0 18px 4px rgba(242,183,5,.45);animation:fxg 2.4s ease-in-out infinite}@keyframes fxg{50%{box-shadow:0 0 0 2px rgba(242,183,5,.8),0 0 26px 7px rgba(242,183,5,.6)}}
+.mev{color:#9a6b00;font-size:12px}
 .pvsc{color:#c0392b}.live{color:#c0392b;font-weight:800;animation:lvp 1.4s infinite}@keyframes lvp{50%{opacity:.45}}.pick.prov b{opacity:.75}.pvbox{margin-top:8px;padding:8px 10px;border-radius:10px;background:#fdecea;border:1px dashed #e0a39c}.pvbox small{display:block;color:#a33;font-weight:700;margin-bottom:4px}.pvs{display:flex;align-items:center;gap:6px;justify-content:center;flex-wrap:wrap}.pvs .step button{width:36px}.pvs .link{margin-left:8px}.pvtg{width:100%;margin:8px 0;border:1px solid #e0a39c;background:#fdecea;color:#a33;border-radius:10px;padding:8px;font-weight:700;font-size:13px}.pvtg[aria-pressed=true]{background:#c0392b;color:#fff;border-color:#c0392b}.pvd{color:#c0392b;font-weight:800;font-size:12px}
 /* PORRAS DE TODOS en cada partido (pestaña Jornada). */
 .picks{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
@@ -1023,6 +1024,13 @@ const NIV0=16,KELO=20,NIVEL={BAR:1760,RMA:1700,ATM:1650,BET:1580,SEV:1540,ATH:15
 // niveles(j): nivel de cada equipo ANTES de la jornada j = la tabla NIVEL más lo que han cambiado los resultados de las jornadas NIV0..j-1 (Elo: sube el que supera lo esperado; el goleador de más de 1 gol mueve un 25% más).
 function niveles(j){const n={...NIVEL};for(let jj=NIV0;jj<j;jj++)(J[jj]||[]).forEach((m,i)=>{const r=S.res[jj+'.'+i];if(!r)return;
   const E=1/(1+Math.pow(10,-((n[m[0]]||1500)-(n[m[1]]||1500)+CASA)/550)),real=r[0]>r[1]?1:r[0]==r[1]?.5:0,d=KELO*(Math.abs(r[0]-r[1])>1?1.25:1)*(real-E);n[m[0]]=(n[m[0]]||1500)+d;n[m[1]]=(n[m[1]]||1500)-d});return n}
+// MAIN EVENT: un partido por jornada, siempre arriba en Apuestas, con Boost ×1,5 automático para todos (no se acumula con los boosts de la tienda: vale el mayor).
+//  Se elige por la media de puntos de liga de los dos equipos (con los resultados de las jornadas anteriores, así no cambia durante la jornada). Empate: más nivel (Elo) sumado; luego el primero.
+const MAINBOOST=1.5;
+function ptsLiga(j){const p={};for(let jj=0;jj<j;jj++)(J[jj]||[]).forEach((m,i)=>{const r=S.res[jj+'.'+i];if(!r)return;p[m[0]]=(p[m[0]]||0)+(r[0]>r[1]?3:r[0]==r[1]?1:0);p[m[1]]=(p[m[1]]||0)+(r[1]>r[0]?3:r[0]==r[1]?1:0)});return p}
+function mainEv(j){const ms=J[j]||[];if(!ms.length)return -1;const p=ptsLiga(j),n=niveles(j==null?NIV0:j);let best=-1,bs=-1,bn=-1;
+  ms.forEach((m,i)=>{const s=((p[m[0]]||0)+(p[m[1]]||0))/2,e=(n[m[0]]||1500)+(n[m[1]]||1500);if(s>bs||(s==bs&&e>bn)){best=i;bs=s;bn=e}});return best}
+const mevM=(j,i)=>mainEv(j)===i?MAINBOOST:1;
 // cuotas(local,visitante,jornada) = [cuota del 1, de la X, del 2], con 2 decimales (entre 1,05 y 40).
 function cuotas(a,b,j){const N=niveles(j==null?NIV0:j),E=1/(1+Math.pow(10,-((N[a]||1500)-(N[b]||1500)+CASA)/550)),u=2*E-1,pd=.29*(1-.75*u*u),p=[E-pd/2,pd,1-E-pd/2];
   return p.map(q=>Math.min(40,Math.max(1.05,Math.round((1-MARGEN)/q*100)/100)))}
@@ -1053,7 +1061,7 @@ function betResult(b){const r=S.res[b.m],stake=b.stake;
   if(!r)return{st:'pend',pay:0,stake};
   const w=b.t==='e'?b.v[0]==r[0]&&b.v[1]==r[1]:b.v[0]==outcome(r),f=b.fx||{};
   // Boost: multiplica las GANANCIAS (lo que cobras de más sobre lo apostado). Cupón seguro: si pierdes te devuelven la apuesta (st 'ref').
-  if(w){const p0=Math.floor(stake*b.q);return{st:'win',pay:f.m>1?stake+(p0-stake)*f.m:p0,stake}}
+  if(w){const p0=Math.floor(stake*b.q),mm=Math.max(f.m||1,mevM(b.j,b.i));return{st:'win',pay:mm>1?Math.floor(stake+(p0-stake)*mm):p0,stake}}
   return f.sg?{st:'ref',pay:stake,stake}:{st:'lose',pay:0,stake}}
 // econ: calcula todo de una vez. E[x] = cuentas del jugador x (ini, pts, mvp, bet = ganado/perdido en apuestas ya resueltas, lock = apostado en partidos sin jugar, saldo = lo que puede gastar).
 //  bets = lista de apuestas · res = resultado de cada apuesta.
@@ -1107,7 +1115,7 @@ function betAction(d){betMsg={};if(me===null)return;
 // stakeRow: la fila "− 100  − 10  [cantidad]  + 10  + 100". Baja hasta 0 y sube hasta tu máximo (mx): los botones que ya no pueden moverse salen desactivados.
 const stakeRow=(k,t,s,mx)=>`<div class="stk">${[-100,-10].map(n=>`<button data-bs="${k}|${t}|${n}" ${s<=0?'disabled':''} aria-label="Restar ${-n} monedas">−${-n}</button>`).join('')}<span class="amt">${coinIcon}${num(s)}</span>${[10,100].map(n=>`<button data-bs="${k}|${t}|${n}" ${s>=mx?'disabled':''} aria-label="Sumar ${n} monedas">+${n}</button>`).join('')}</div>`;
 // saveRow: botones Apostar / Cambiar / Quitar y el mensaje de resultado.
-const fxPay=(s,q,d,X)=>{const p0=Math.floor(s*q),o=d.bo&&(X.C.items[me]||[]).find(i=>i.id===d.bo);return o?s+(p0-s)*o.m:p0};
+const fxPay=(s,q,d,X,mm=1)=>{const p0=Math.floor(s*q),o=d.bo&&(X.C.items[me]||[]).find(i=>i.id===d.bo),m=Math.max(o?o.m:1,mm);return m>1?Math.floor(s+(p0-s)*m):p0};
 // fxRow: los boosts y cupones que tienes libres para esta apuesta (se activan/desactivan tocándolos; se guardan al pulsar Apostar).
 const itLab=o=>o.k=='boost'?'⚡ Boost ×'+o.m+(o.eq?' '+T[o.eq]:''):'🛡️ Cupón seguro';
 function fxRow(k,t,X,m){const key=k+'.'+me+'.'+t,x=dr(k,t),mine=(X.C.items[me]||[]).filter(o=>(!X.used[o.id]||X.used[o.id]===key)&&(o.k=='seguro'||!o.eq||o.eq==m[0]||o.eq==m[1]));
@@ -1117,7 +1125,7 @@ const saveRow=(k,t,cur)=>`<div class="brow"><button class="bsave" data-bsave="${
 // betCard: la tarjeta de apuestas de un partido. Antes de empezar: formulario. Cuando empieza: se ven las apuestas de todos.
 function betCard(j,i,X){const m=J[j][i],k=j+'.'+i,r=S.res[k],closed=started(j,i),cq=cuotas(m[0],m[1],j);
   const gold=[S.bet[k+'.'+me+'.r'],S.bet[k+'.'+me+'.e']].some(c=>c&&(c[3]||c[4]));
-  let h=`<div class="card${gold&&me!==null?' fxgold':''}"><div class="meta"><span>${M(j,i).txt}${closed?' · cerrado':''}</span><span>Cuotas fijas</span></div><div class="row">${shirt(m[0])}<span class="name">${T[m[0]]}</span><span class="score">${r?r[0]+' - '+r[1]:'vs'}</span><span class="name" style="text-align:right">${T[m[1]]}</span>${shirt(m[1])}</div>`;
+  let h=`<div class="card${(gold&&me!==null)||mainEv(j)===i?' fxgold':''}"><div class="meta"><span>${M(j,i).txt}${closed?' · cerrado':''}</span><span>${mainEv(j)===i?'<b class="mev">⭐ Main event · Boost ×1,5 para todos</b>':'Cuotas fijas'}</span></div><div class="row">${shirt(m[0])}<span class="name">${T[m[0]]}</span><span class="score">${r?r[0]+' - '+r[1]:'vs'}</span><span class="name" style="text-align:right">${T[m[1]]}</span>${shirt(m[1])}</div>`;
   if(closed){
     const bs=X.bets.filter(b=>b.m===k).sort((a,b)=>a.x-b.x||(a.t<b.t?-1:1));
     h+=bs.length?'<div class="picks one">'+bs.map(b=>{const q=X.res[b.k],txt=(b.t==='r'?['1','X','2'][b.v[0]]:'exacto '+b.v[0]+'-'+b.v[1])+' '+fx(b.q)+(b.fx&&b.fx.m?' ⚡×'+b.fx.m:'')+(b.fx&&b.fx.sg?' 🛡️':''),net=q.st=='pend'?'…':q.st=='lose'?'−'+num(q.stake):q.st=='ref'?'0':'+'+num(q.pay-q.stake);
@@ -1126,9 +1134,9 @@ function betCard(j,i,X){const m=J[j][i],k=j+'.'+i,r=S.res[k],closed=started(j,i)
   else{
     const a=dr(k,'r'),e=dr(k,'e'),cr=S.bet[k+'.'+me+'.r'],ce=S.bet[k+'.'+me+'.e'],mr=maxStake(k,'r',X),me2=maxStake(k,'e',X);a.s=Math.min(a.s,mr);e.s=Math.min(e.s,me2);
     h+=`<h3 class="bh">Resultado (1X2)</h3><div class="b3">`+[0,1,2].map(o=>`<button data-bp="${k}|${o}" aria-pressed="${a.p===o}"><b>${['1','X','2'][o]}</b><span>${o==1?'Empate':T[m[o==0?0:1]]}</span><small>${fx(cq[o])}</small></button>`).join('')+'</div>'
-      +stakeRow(k,'r',a.s,mr)+fxRow(k,'r',X,m)+(a.p!=null&&a.s>0?`<p class="sub">Si aciertas cobras ${coinIcon}${num(fxPay(a.s,cq[a.p],a,X))} (${fx(cq[a.p])}${a.bo?' con boost':''}).${a.sg?' Si fallas, te devuelven la apuesta.':''}</p>`:'')+saveRow(k,'r',cr)+(cr?`<p class="sub">Tu apuesta: ${['1','X','2'][cr[0]]} · ${num(cr[1])} · ${fx(cr[2]>1?cr[2]:cq[cr[0]])}</p>`:'')
+      +stakeRow(k,'r',a.s,mr)+fxRow(k,'r',X,m)+(a.p!=null&&a.s>0?`<p class="sub">Si aciertas cobras ${coinIcon}${num(fxPay(a.s,cq[a.p],a,X,mevM(j,i)))} (${fx(cq[a.p])}${a.bo||mevM(j,i)>1?' con boost':''}).${a.sg?' Si fallas, te devuelven la apuesta.':''}</p>`:'')+saveRow(k,'r',cr)+(cr?`<p class="sub">Tu apuesta: ${['1','X','2'][cr[0]]} · ${num(cr[1])} · ${fx(cr[2]>1?cr[2]:cq[cr[0]])}</p>`:'')
       +`<h3 class="bh">Marcador exacto (paga ×${COIN.exactMult})</h3><div class="exrow"><div class="step"><button data-bg="${k}|a|-1" aria-label="Restar gol local">−</button><span class="num">${e.a}</span><button data-bg="${k}|a|1" aria-label="Sumar gol local">+</button></div><b class="dash">–</b><div class="step"><button data-bg="${k}|b|-1" aria-label="Restar gol visitante">−</button><span class="num">${e.b}</span><button data-bg="${k}|b|1" aria-label="Sumar gol visitante">+</button></div></div>`
-      +stakeRow(k,'e',e.s,me2)+fxRow(k,'e',X,m)+(e.s>0?`<p class="sub">Si aciertas cobras ${coinIcon}${num(fxPay(e.s,COIN.exactMult,e,X))}${e.bo?' con boost':''}.${e.sg?' Si fallas, te devuelven la apuesta.':''}</p>`:'')+saveRow(k,'e',ce)+(ce?`<p class="sub">Tu apuesta: ${ce[0]}-${ce[1]} · ${num(ce[2])}</p>`:'');
+      +stakeRow(k,'e',e.s,me2)+fxRow(k,'e',X,m)+(e.s>0?`<p class="sub">Si aciertas cobras ${coinIcon}${num(fxPay(e.s,COIN.exactMult,e,X,mevM(j,i)))}${e.bo||mevM(j,i)>1?' con boost':''}.${e.sg?' Si fallas, te devuelven la apuesta.':''}</p>`:'')+saveRow(k,'e',ce)+(ce?`<p class="sub">Tu apuesta: ${ce[0]}-${ce[1]} · ${num(ce[2])}</p>`:'');
   }
   return h+'</div>'}
 /* CROMOS (sobres, colección y venta de repetidos). El motor está en cromos-engine.js y el dibujo en cromo.js.
@@ -1660,7 +1668,7 @@ apuestas(){const X=econ(),me_=me;
  let h=head('Apuestas','Monedas virtuales: solo valen aquí.');
  if(me_===null)h+='<p class="sub">Entra con tu nombre (arriba) para ver tu saldo y apostar.</p>';
  // Primero los partidos: los que aún no han empezado arriba (igual que en la porra), luego los ya empezados. Saldo, ranking y reglas, más abajo.
- const ord=J[jor].map((_,i)=>i),open=ord.filter(i=>!started(jor,i)),order=[...open,...ord.filter(i=>started(jor,i))];
+ const ord=J[jor].map((_,i)=>i),open=ord.filter(i=>!started(jor,i)),order=[...open,...ord.filter(i=>started(jor,i))],mev=mainEv(jor);if(mev>=0)order.splice(0,order.length,mev,...order.filter(i=>i!==mev));
  h+='<h2>Apostar</h2><div class="rndrow">'+rounds()+(me_===null?'':'<button class="shopb" data-shop="1" aria-label="Abrir la tienda">🛒 Tienda</button>')+'</div>'+order.map(i=>betCard(jor,i,X)).join('');
  if(me_!==null){const e=X.E[me_];
   h+=`<div class="wallet"><small>Tu saldo</small><strong>${coinIcon}${num(e.saldo)}</strong><div class="wl"><span>Inicial</span><b>${num(e.ini)}</b><span>Puntos de la porra (×${COIN.perPt})</span><b>+${num(e.pts)}</b><span>Premios de MVP</span><b>+${num(e.mvp)}</b><span>Apuestas ya resueltas</span><b>${sgn(e.bet)}</b><span>Sobre diario (monedas)</span><b>+${num(e.dia)}</b><span>Cromos (sobres y ventas)</span><b>${sgn(-e.cro)}</b><span>En juego (ya descontado)</span><b>−${num(e.lock)}</b></div></div>`}
