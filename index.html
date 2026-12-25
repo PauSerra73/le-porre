@@ -40,6 +40,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outlin
 .tag{display:inline-block;font-size:11px;color:var(--shame);border:1px solid var(--shame);border-radius:20px;padding:1px 8px;margin-top:6px}
 .pts{font:700 15px var(--d);color:var(--accent)}
 .score{font:800 28px var(--d);font-variant-numeric:tabular-nums}
+.fxgold{border-color:#e3b23c;box-shadow:0 0 0 2px rgba(242,183,5,.55),0 0 18px 4px rgba(242,183,5,.45);animation:fxg 2.4s ease-in-out infinite}@keyframes fxg{50%{box-shadow:0 0 0 2px rgba(242,183,5,.8),0 0 26px 7px rgba(242,183,5,.6)}}
 .pvsc{color:#c0392b}.live{color:#c0392b;font-weight:800;animation:lvp 1.4s infinite}@keyframes lvp{50%{opacity:.45}}.pick.prov b{opacity:.75}.pvbox{margin-top:8px;padding:8px 10px;border-radius:10px;background:#fdecea;border:1px dashed #e0a39c}.pvbox small{display:block;color:#a33;font-weight:700;margin-bottom:4px}.pvs{display:flex;align-items:center;gap:6px;justify-content:center;flex-wrap:wrap}.pvs .step button{width:36px}.pvs .link{margin-left:8px}.pvtg{width:100%;margin:8px 0;border:1px solid #e0a39c;background:#fdecea;color:#a33;border-radius:10px;padding:8px;font-weight:700;font-size:13px}.pvtg[aria-pressed=true]{background:#c0392b;color:#fff;border-color:#c0392b}.pvd{color:#c0392b;font-weight:800;font-size:12px}
 /* PORRAS DE TODOS en cada partido (pestaña Jornada). */
 .picks{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
@@ -1085,6 +1086,12 @@ function saveBet(k,t){const[j,i]=k.split('.').map(Number),key=k+'.'+me+'.'+t,msg
   const E=econ(),ok=(id,kind)=>{if(!id)return '';const o=(E.C.items[me]||[]).find(q=>q.id===id&&q.k==kind);return o&&(!E.used[id]||E.used[id]===key)&&(!o.eq||o.eq==J[j][i][0]||o.eq==J[j][i][1])?id:''};
   const bo=ok(x.bo,'boost'),sg=ok(x.sg,'seguro');if((x.bo&&!bo)||(x.sg&&!sg)){x.bo=bo;x.sg=sg;betMsg[msg]='Ese objeto ya no está disponible para esta apuesta.';return}
   const v=(t==='r'?[x.p,x.s,cuotas(J[j][i][0],J[j][i][1],j)[x.p]]:[x.a,x.b,x.s]).concat(bo||sg?[bo,sg]:[]);S.bet[key]=v;touch('set','bet',key,v);betMsg[msg]='Apuesta guardada ✓'}
+// fxApply: si ya tienes la apuesta guardada, poner/quitar un boost o cupón se guarda al momento (sin tocar pronóstico ni cantidad guardados). Si aún no hay apuesta, solo queda marcado hasta pulsar Apostar.
+function fxApply(k,t){const[j,i]=k.split('.').map(Number),key=k+'.'+me+'.'+t,c=S.bet[key],x=dr(k,t),msg=k+t;if(!c)return;
+  if(started(j,i)){betMsg[msg]='El partido ya ha empezado: apuestas cerradas.';x.bo=c[3]||'';x.sg=c[4]||'';return}
+  const E=econ(),ok=(id,kind)=>{if(!id)return '';const o=(E.C.items[me]||[]).find(q=>q.id===id&&q.k==kind);return o&&(!E.used[id]||E.used[id]===key)&&(!o.eq||o.eq==J[j][i][0]||o.eq==J[j][i][1])?id:''};
+  const bo=ok(x.bo,'boost'),sg=ok(x.sg,'seguro');x.bo=bo;x.sg=sg;
+  const v=c.slice(0,3).concat(bo||sg?[bo,sg]:[]);S.bet[key]=v;touch('set','bet',key,v);betMsg[msg]=bo||sg?'Objeto aplicado a tu apuesta ✓':'Objeto quitado de tu apuesta ✓'}
 // delBet: quita tu apuesta (solo antes de que empiece el partido); las monedas vuelven al saldo.
 function delBet(k,t){const[j,i]=k.split('.').map(Number),key=k+'.'+me+'.'+t;
   if(started(j,i)){betMsg[k+t]='El partido ya ha empezado: apuestas cerradas.';return}
@@ -1094,7 +1101,7 @@ function betAction(d){betMsg={};if(me===null)return;
   if(d.bp){const[k,p]=d.bp.split('|');dr(k,'r').p=+p}
   if(d.bs){const[k,t,n]=d.bs.split('|'),x=dr(k,t);x.s=Math.max(0,Math.min(maxStake(k,t,econ()),x.s+ +n))}
   if(d.bg){const[k,f,n]=d.bg.split('|'),x=dr(k,'e');x[f]=Math.max(0,Math.min(20,x[f]+ +n))}
-  if(d.bfx){const[k,t,id,kind]=d.bfx.split('|'),x=dr(k,t),f=kind=='boost'?'bo':'sg';x[f]=x[f]===id?'':id}
+  if(d.bfx){const[k,t,id,kind]=d.bfx.split('|'),x=dr(k,t),f=kind=='boost'?'bo':'sg';x[f]=x[f]===id?'':id;fxApply(k,t)}
   if(d.bsave){const[k,t]=d.bsave.split('|');saveBet(k,t)}
   if(d.bdel){const[k,t]=d.bdel.split('|');delBet(k,t)}}
 // stakeRow: la fila "− 100  − 10  [cantidad]  + 10  + 100". Baja hasta 0 y sube hasta tu máximo (mx): los botones que ya no pueden moverse salen desactivados.
@@ -1109,7 +1116,8 @@ function fxRow(k,t,X,m){const key=k+'.'+me+'.'+t,x=dr(k,t),mine=(X.C.items[me]||
 const saveRow=(k,t,cur)=>`<div class="brow"><button class="bsave" data-bsave="${k}|${t}">${cur?'Cambiar apuesta':'Apostar'}</button>${cur?`<button data-bdel="${k}|${t}">Quitar</button>`:''}</div>${betMsg[k+t]?`<p class="sub bmsg">${betMsg[k+t]}</p>`:''}`;
 // betCard: la tarjeta de apuestas de un partido. Antes de empezar: formulario. Cuando empieza: se ven las apuestas de todos.
 function betCard(j,i,X){const m=J[j][i],k=j+'.'+i,r=S.res[k],closed=started(j,i),cq=cuotas(m[0],m[1],j);
-  let h=`<div class="card"><div class="meta"><span>${M(j,i).txt}${closed?' · cerrado':''}</span><span>Cuotas fijas</span></div><div class="row">${shirt(m[0])}<span class="name">${T[m[0]]}</span><span class="score">${r?r[0]+' - '+r[1]:'vs'}</span><span class="name" style="text-align:right">${T[m[1]]}</span>${shirt(m[1])}</div>`;
+  const gold=[S.bet[k+'.'+me+'.r'],S.bet[k+'.'+me+'.e']].some(c=>c&&(c[3]||c[4]));
+  let h=`<div class="card${gold&&me!==null?' fxgold':''}"><div class="meta"><span>${M(j,i).txt}${closed?' · cerrado':''}</span><span>Cuotas fijas</span></div><div class="row">${shirt(m[0])}<span class="name">${T[m[0]]}</span><span class="score">${r?r[0]+' - '+r[1]:'vs'}</span><span class="name" style="text-align:right">${T[m[1]]}</span>${shirt(m[1])}</div>`;
   if(closed){
     const bs=X.bets.filter(b=>b.m===k).sort((a,b)=>a.x-b.x||(a.t<b.t?-1:1));
     h+=bs.length?'<div class="picks one">'+bs.map(b=>{const q=X.res[b.k],txt=(b.t==='r'?['1','X','2'][b.v[0]]:'exacto '+b.v[0]+'-'+b.v[1])+' '+fx(b.q)+(b.fx&&b.fx.m?' ⚡×'+b.fx.m:'')+(b.fx&&b.fx.sg?' 🛡️':''),net=q.st=='pend'?'…':q.st=='lose'?'−'+num(q.stake):q.st=='ref'?'0':'+'+num(q.pay-q.stake);
@@ -1747,7 +1755,7 @@ if(b.dataset.bell){pushOpen=true;pushMsg='';render();return}
  if(d.cereset){const k='c.'+d.cereset;delete S.cro[k];touch('del','cro',k);crRebuild();persist();render();return}
  if(d.cemore){ceMore+=40;render();return}
  // APUESTAS: data-bp (elegir 1/X/2), data-bs (cantidad), data-bg (goles del exacto), data-bsave (guardar) y data-bdel (quitar). Ver betAction.
- if(d.bp||d.bs||d.bg||d.bsave||d.bdel){betAction(d);persist();render();const f=document.querySelector('[data-bs="'+d.bs+'"],[data-bg="'+d.bg+'"]');if(f&&(d.bs||d.bg))f.focus({preventScroll:true});return}
+ if(d.bp||d.bs||d.bg||d.bsave||d.bdel||d.bfx){betAction(d);persist();render();const f=document.querySelector('[data-bs="'+d.bs+'"],[data-bg="'+d.bg+'"]');if(f&&(d.bs||d.bg))f.focus({preventScroll:true});return}
  // Cambios de pantalla: jornada (data-j), modo de Admin (data-m), tabla de Miembros (data-mem) y gráfica (data-evo).
  if(d.j)jor+=+d.j;if(d.m)mode=d.m;if(d.mem!==undefined)mem=+d.mem;if(d.evo)evoMode=d.evo;
  // "Quitar resultado" (Admin): borra el resultado y lo apunta en la cola.
