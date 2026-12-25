@@ -92,6 +92,10 @@
       var lg=LISTA.map(function(d){var v=m[d.m],n=nivelDe(d,v);return{id:d.id,nivel:n,valor:v,sig:n<d.t.length?d.t[n]:null}});
       out.push({m:m,l:lg})}
     return out}
-  root.Logros={LISTA:LISTA,CLUBES:CLUBES,NIV:NIV,calcular:calcular}
+  // Monedas por logro: cada nivel conseguido da monedas una sola vez (se calcula, no se guarda: siempre cuadra entre móviles).
+  //  1 nivel: 100 · 2 niveles: 75 y 150 · 3 niveles: 50 (bronce), 100 (plata), 200 (oro). Los de club (4 cromos) también cuentan.
+  function premios(d){var n=d.t.length;return n===1?[100]:n===2?[75,150]:[50,100,200].concat(d.t.slice(3).map(function(){return 300}))}
+  function monedas(R){var t=0;LISTA.forEach(function(d,i){var o=R.l[i];if(!o)return;var p=premios(d);for(var k=0;k<o.nivel;k++)t+=p[k]||0});return t}
+  root.Logros={LISTA:LISTA,CLUBES:CLUBES,NIV:NIV,calcular:calcular,premios:premios,monedas:monedas}
   if(typeof module!=='undefined')module.exports=root.Logros
 })(typeof window!=='undefined'?window:this);

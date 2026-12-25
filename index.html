@@ -41,6 +41,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outlin
 .pts{font:700 15px var(--d);color:var(--accent)}
 .score{font:800 28px var(--d);font-variant-numeric:tabular-nums}
 .fxgold{border-color:#e3b23c;box-shadow:0 0 0 2px rgba(242,183,5,.55),0 0 18px 4px rgba(242,183,5,.45);animation:fxg 2.4s ease-in-out infinite}@keyframes fxg{50%{box-shadow:0 0 0 2px rgba(242,183,5,.8),0 0 26px 7px rgba(242,183,5,.6)}}
+.lgr{display:block;color:var(--mut);font-size:11px;margin-top:2px}.lgr s{text-decoration:none;color:#1f7a4d;font-weight:700}
 .mev{color:#9a6b00;font-size:12px}
 .pvsc{color:#c0392b}.live{color:#c0392b;font-weight:800;animation:lvp 1.4s infinite}@keyframes lvp{50%{opacity:.45}}.pick.prov b{opacity:.75}.pvbox{margin-top:8px;padding:8px 10px;border-radius:10px;background:#fdecea;border:1px dashed #e0a39c}.pvbox small{display:block;color:#a33;font-weight:700;margin-bottom:4px}.pvs{display:flex;align-items:center;gap:6px;justify-content:center;flex-wrap:wrap}.pvs .step button{width:36px}.pvs .link{margin-left:8px}.pvtg{width:100%;margin:8px 0;border:1px solid #e0a39c;background:#fdecea;color:#a33;border-radius:10px;padding:8px;font-weight:700;font-size:13px}.pvtg[aria-pressed=true]{background:#c0392b;color:#fff;border-color:#c0392b}.pvd{color:#c0392b;font-weight:800;font-size:12px}
 /* PORRAS DE TODOS en cada partido (pestaña Jornada). */
@@ -281,7 +282,7 @@ nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20
 <nav id="nav"></nav>
 <script src="cromos-engine.js?v=20261224z5"></script>
 <script src="cromo.js?v=20261223z1"></script>
-<script src="logros.js?v=20261224z1"></script>
+<script src="logros.js?v=20261225z1"></script>
 <script src="eurovision.js?v=20261223z2"></script>
 <script>
 // PANTALLA DE ERROR. Está en su propio bloque a propósito: si la app tuviera un fallo, este bloque seguiría funcionando y enseñaría el error en vez de dejar la página en blanco.
@@ -887,7 +888,7 @@ async function flush(){
   }catch(e){lastErr=errTxt(e);retryTimer=setTimeout(flush,8000)}
   finally{flushing=false;paintSync()}}
 // touch: apunta un cambio nuevo en la cola (si ya había uno pendiente para la misma porra, se sustituye por el último) e intenta enviarlo.
-function touch(op,sec,k,v){lastLocal=Date.now();outbox=outbox.filter(o=>!(o.sec===sec&&o.k===k));outbox.push({op,sec,k,v});saveOb();paintSync();flush()}
+function touch(op,sec,k,v){lgMemo=null;lastLocal=Date.now();outbox=outbox.filter(o=>!(o.sec===sec&&o.k===k));outbox.push({op,sec,k,v});saveOb();paintSync();flush()}
 // fullPush: encola "subir todo" (lo usan Restaurar y Vaciar).
 function fullPush(){lastLocal=Date.now();outbox=[{op:'full'}];saveOb();paintSync();flush()}
 // ¿Tiene el usuario un desplegable abierto? Entonces no repintamos, para no cerrárselo.
@@ -1025,11 +1026,15 @@ const NIV0=16,KELO=20,NIVEL={BAR:1760,RMA:1700,ATM:1650,BET:1580,SEV:1540,ATH:15
 function niveles(j){const n={...NIVEL};for(let jj=NIV0;jj<j;jj++)(J[jj]||[]).forEach((m,i)=>{const r=S.res[jj+'.'+i];if(!r)return;
   const E=1/(1+Math.pow(10,-((n[m[0]]||1500)-(n[m[1]]||1500)+CASA)/550)),real=r[0]>r[1]?1:r[0]==r[1]?.5:0,d=KELO*(Math.abs(r[0]-r[1])>1?1.25:1)*(real-E);n[m[0]]=(n[m[0]]||1500)+d;n[m[1]]=(n[m[1]]||1500)-d});return n}
 // MAIN EVENT: un partido por jornada, siempre arriba en Apuestas, con Boost ×1,5 automático para todos (no se acumula con los boosts de la tienda: vale el mayor).
-//  Se elige por la media de puntos de liga de los dos equipos (con los resultados de las jornadas anteriores, así no cambia durante la jornada). Empate: más nivel (Elo) sumado; luego el primero.
+//  Se elige por ESTADO DE FORMA: la media, entre sus dos equipos, de lo que ha subido/bajado su Elo en sus últimos 5 partidos (con las jornadas anteriores, así no cambia durante la jornada). Empate: más Elo sumado.
 const MAINBOOST=1.5;
 function ptsLiga(j){const p={};for(let jj=0;jj<j;jj++)(J[jj]||[]).forEach((m,i)=>{const r=S.res[jj+'.'+i];if(!r)return;p[m[0]]=(p[m[0]]||0)+(r[0]>r[1]?3:r[0]==r[1]?1:0);p[m[1]]=(p[m[1]]||0)+(r[1]>r[0]?3:r[0]==r[1]?1:0)});return p}
-function mainEv(j){const ms=J[j]||[];if(!ms.length)return -1;const p=ptsLiga(j),n=niveles(j==null?NIV0:j);let best=-1,bs=-1,bn=-1;
-  ms.forEach((m,i)=>{const s=((p[m[0]]||0)+(p[m[1]]||0))/2,e=(n[m[0]]||1500)+(n[m[1]]||1500);if(s>bs||(s==bs&&e>bn)){best=i;bs=s;bn=e}});return best}
+function formaElo(j){const n={...NIVEL},L={};for(let jj=0;jj<j;jj++)(J[jj]||[]).forEach((m,i)=>{const r=S.res[jj+'.'+i];if(!r)return;
+  const E=1/(1+Math.pow(10,-((n[m[0]]||1500)-(n[m[1]]||1500)+CASA)/550)),real=r[0]>r[1]?1:r[0]==r[1]?.5:0,d=KELO*(Math.abs(r[0]-r[1])>1?1.25:1)*(real-E);
+  n[m[0]]=(n[m[0]]||1500)+d;n[m[1]]=(n[m[1]]||1500)-d;(L[m[0]]=L[m[0]]||[]).push(d);(L[m[1]]=L[m[1]]||[]).push(-d)});
+  const f={};for(const t in L)f[t]=L[t].slice(-5).reduce((a,b)=>a+b,0);return f}
+function mainEv(j){const ms=J[j]||[];if(!ms.length)return -1;const f=formaElo(j),n=niveles(j==null?NIV0:j);let best=-1,bs=-1e9,bn=-1;
+  ms.forEach((m,i)=>{const s=((f[m[0]]||0)+(f[m[1]]||0))/2,e=(n[m[0]]||1500)+(n[m[1]]||1500);if(s>bs+1e-9||(Math.abs(s-bs)<1e-9&&e>bn)){best=i;bs=s;bn=e}});return best}
 const mevM=(j,i)=>mainEv(j)===i?MAINBOOST:1;
 // cuotas(local,visitante,jornada) = [cuota del 1, de la X, del 2], con 2 decimales (entre 1,05 y 40).
 function cuotas(a,b,j){const N=niveles(j==null?NIV0:j),E=1/(1+Math.pow(10,-((N[a]||1500)-(N[b]||1500)+CASA)/550)),u=2*E-1,pd=.29*(1-.75*u*u),p=[E-pd/2,pd,1-E-pd/2];
@@ -1069,11 +1074,15 @@ function betResult(b){const r=S.res[b.m],stake=b.stake;
 function itemsFx(bets,C){const used={};bets.slice().sort((a,b)=>a.k<b.k?-1:1).forEach(b=>{b.fx={};const mine=C.items[b.x]||[],m=J[b.j][b.i];
   const bo=mine.find(o=>o.id===b.bo&&o.k=='boost'&&!used[o.id]&&(!o.eq||o.eq==m[0]||o.eq==m[1])),sg=mine.find(o=>o.id===b.sg&&o.k=='seguro'&&!used[o.id]);
   if(bo){used[bo.id]=b.k;b.fx.m=bo.m;b.fx.bid=bo.id}if(sg){used[sg.id]=b.k;b.fx.sg=1;b.fx.sid=sg.id}});return used}
+// Monedas por logros por jugador (Logros.monedas). Se cachea 300 ms y se borra al tocar datos, porque econ() se llama muchas veces por pantalla.
+let lgMemo=null,lgMemoT=0;
+function lgCoins(base){if(lgMemo&&Date.now()-lgMemoT<300)return lgMemo;let r;try{r=Logros.calcular(lgCtx(base)).map(Logros.monedas)}catch(e){r=P.map(()=>0)}lgMemo=r;lgMemoT=Date.now();return r}
 function econ(){const C=Cromos.derivar(S.cro,CRP,P.length),bets=allBets(),res={},used=itemsFx(bets,C);
-  const E=P.map(()=>({ini:COIN.start,pts:0,mvp:0,bet:0,lock:0,saldo:0}));
+  const E=P.map(()=>({ini:COIN.start,pts:0,mvp:0,bet:0,lock:0,saldo:0,lg:0}));
   J.forEach((_,j)=>{stats(j).forEach(o=>{E[o.x].pts+=o.t*COIN.perPt});const a=awards(j);if(a&&a.done)a.m.forEach(o=>{E[o.x].mvp+=COIN.mvp})});
   bets.forEach(b=>{const r=res[b.k]=betResult(b);if(r.st=='pend')E[b.x].lock+=r.stake;else E[b.x].bet+=r.pay-r.stake});
-  E.forEach((e,x)=>{e.cro=C.neto[x];e.dia=C.bonus[x];e.trato=C.trato[x];e.saldo=e.ini+e.pts+e.mvp+e.bet-e.lock-e.cro+e.dia+e.trato});
+  const LGC=lgCoins({bets,res,C});
+  E.forEach((e,x)=>{e.cro=C.neto[x];e.dia=C.bonus[x];e.trato=C.trato[x];e.lg=LGC[x]||0;e.saldo=e.ini+e.pts+e.mvp+e.bet-e.lock-e.cro+e.dia+e.trato+e.lg});
   return{E,bets,res,C,used}}
 // Borradores de apuesta (lo que estás eligiendo antes de pulsar Apostar). No se guardan: solo viven mientras la app está abierta.
 const drafts={};let betMsg={};
@@ -1464,7 +1473,7 @@ function lgPopup(){
   const rows=LGS.pop.map(d=>{const n=LGS.lv[d.id],cl=d.t.length==1?3:n;return `<div class="lg n${cl} on"><div class="lgi ${d.g=='clubes'?'club':''}" aria-hidden="true">${lgIco(d)}</div><div class="lgt"><b>${d.n}</b><small>${d.d}</small><div class="lgs"><em>${lgNivel(d,n)}</em></div></div></div>`}).join('');
   return `<div class="cmodal" role="dialog" aria-label="Logros nuevos"><button class="cbk" data-lgok="1" aria-label="Cerrar"></button><div class="card apanel lgpop"><h3>${LGS.pop.length>1?'¡Logros desbloqueados!':'¡Logro desbloqueado!'}</h3><div class="lgg">${rows}</div><div class="act"><button data-lgok="1">Genial</button><button data-lgver="1">Ver logros</button></div></div></div>`}
 let lgWho=null;
-function lgCtx(){const E=econ(),partidos=[],jornadas=[];
+function lgCtx(B){const E=B||econ(),partidos=[],jornadas=[];
   J.forEach((ms,j)=>{const st=stats(j);ms.forEach((_,i)=>{const r=S.res[j+'.'+i];if(r)partidos.push({pts:P.map((_,x)=>pts(S.pred[j+'.'+i+'.'+x],r))})});
     if(!ms.some((_,i)=>S.res[j+'.'+i]))return;
     const a=awards(j),done=!!(a&&a.done);
@@ -1619,13 +1628,13 @@ clas(){let all=allRows();const pvOn=pvAny()&&pvView;let pvd=null;
   all=all.map(o=>({...o,d:pvd[o.x]?pvd[o.x].t:0,t:o.t+(pvd[o.x]?pvd[o.x].t:0),ex:o.ex+(pvd[o.x]?pvd[o.x].ex:0)})).sort((a,b)=>b.t-a.t||b.ex-a.ex||a.x-b.x)}
  return head('Clasificación',seasonDone()?'Todas las jornadas + gala de Eurovisión. Empates: más marcadores exactos.':'Todas las jornadas. Empates: más marcadores exactos.')+(pvAny()?`<button class="pvtg" data-pvclas="1" aria-pressed="${pvView}">🔴 ${pvView?'Viendo clasificación con marcadores en juego · toca para volver a la real':'Ver cómo quedaría con los marcadores en juego'}</button>`:'')+'<div>'+all.map((o,n)=>`<div class="rank ${n===0?'p1':n===1?'p2':n===2?'p3':n>=6?'rel':''}"><span class="pos">${n+1}</span><span class="name">${o.name}<br><small class="sub">${o.ex} exactos · ${o.m} MVP · ${o.l} LVP</small></span><span class="total">${o.t}${pvOn&&o.d?` <small class="pvd">+${o.d}</small>`:''}</span></div>`).join('')+'</div>'+(pvOn?'<p class="sub">Provisional: suma los marcadores en juego. La clasificación real no cambia hasta que haya resultado.</p>':'')+(lastPlayed()>=0&&!pvOn?exportBlock('tabla','Exportar clasificación'):'')},
 // Pestaña LOGROS: insignias con nivel (bronce/plata/oro) y lo que falta para el siguiente.
-logros(){const x=lgWho===null?(me===null?0:me):lgWho,R=Logros.calcular(lgCtx())[x];if(x===me&&LGS&&lgSnap===null){lgSnap=new Set(LGS.nw.map(d=>d.id));lgPut('seen',LGS.lv);lgPut('pop',LGS.lv);LGS.nw=[];LGS.pop=[]}const tot=Logros.LISTA.length,ganados=R.l.filter(o=>o.nivel>0).length,max=R.l.reduce((s,o,i)=>s+Logros.LISTA[i].t.length,0),pun=R.l.reduce((s,o)=>s+o.nivel,0);
+logros(){const x=lgWho===null?(me===null?0:me):lgWho,ALL=Logros.calcular(lgCtx()),R=ALL[x];if(x===me&&LGS&&lgSnap===null){lgSnap=new Set(LGS.nw.map(d=>d.id));lgPut('seen',LGS.lv);lgPut('pop',LGS.lv);LGS.nw=[];LGS.pop=[]}const tot=Logros.LISTA.length,ganados=R.l.filter(o=>o.nivel>0).length,max=R.l.reduce((s,o,i)=>s+Logros.LISTA[i].t.length,0),pun=R.l.reduce((s,o)=>s+o.nivel,0);
  const nfmt=v=>v>=1000?num(v):String(v);
  return head('Logros','Se consiguen solos con lo que haces en la porra, los cromos y las apuestas.')
  +`<label class="sub" for="lgwho">Logros de</label><select id="lgwho" aria-label="Logros de">${P.map((p,i)=>`<option value="${i}" ${i==x?'selected':''}>${p}${i===me?' (tú)':''}</option>`).join('')}</select>`
  +`<div class="card"><div class="meta"><span>Logros desbloqueados</span><b>${ganados} / ${tot}</b></div><div class="cprog"><i style="width:${pun/max*100}%"></i></div><p class="sub" style="margin:6px 0 0">${pun} de ${max} niveles</p></div>`
  +LG_G.map(([g,gn])=>`<h3 class="lgh">${gn}</h3><div class="lgg">`+Logros.LISTA.map((d,i)=>[d,R.l[i]]).filter(([d])=>d.g==g).map(([d,o])=>{const full=o.nivel>=d.t.length,pct=o.sig?Math.min(100,o.valor/o.sig*100):100;
-   const cl=d.t.length==1&&o.nivel?3:o.nivel,hid=d.sec&&!o.nivel;return `<div class="lg n${cl} ${o.nivel?'on':''}"><div class="lgi ${d.g=='clubes'?'club':''}" aria-hidden="true">${hid?lgIco({id:'secreto',g:'cromos'}):lgIco(d)}</div><div class="lgt"><b>${hid?'???':d.n}${lgSnap&&x===me&&lgSnap.has(d.id)?' <span class="lgnew">Nuevo</span>':''}</b><small>${hid?'Logro secreto':d.d}</small>
+   const cl=d.t.length==1&&o.nivel?3:o.nivel,hid=d.sec&&!o.nivel;return `<div class="lg n${cl} ${o.nivel?'on':''}"><div class="lgi ${d.g=='clubes'?'club':''}" aria-hidden="true">${hid?lgIco({id:'secreto',g:'cromos'}):lgIco(d)}</div><div class="lgt"><b>${hid?'???':d.n}${lgSnap&&x===me&&lgSnap.has(d.id)?' <span class="lgnew">Nuevo</span>':''}</b><small>${hid?'Logro secreto':d.d}</small>${hid?'':(pr=>`<small class="lgr">🪙 ${pr.map((v,k)=>o.nivel>k?`<s>+${v}</s>`:'+'+v).join(' · ')} · ${(c=>c?'lo tienen '+c+' jugador'+(c==1?'':'es')+(o.nivel>0?' más':''):(o.nivel>0?'nadie más lo tiene':'nadie lo tiene aún'))(ALL.filter((r,y)=>y!==x&&r.l[Logros.LISTA.indexOf(d)].nivel>0).length)}</small>`)(Logros.premios(d))}
    <div class="lgs">${d.t.map((u,k)=>`<i class="${o.nivel>k?'k'+(k+1):''}" title="${nfmt(u)}"></i>`).join('')}<em>${full?'Completado':hid?'Oculto':`${nfmt(o.valor)} / ${nfmt(o.sig)}`}</em></div></div></div>`}).join('')+'</div>').join('')},
 // Pestaña MIEMBROS: la tabla de LaLiga que saldría con las porras de cada jugador (o la real).
 miembros(){const sel=mem,t=table(sel),real=sel<0,fp=v=>v>0?'▲'+v:v<0?'▼'+-v:'=',sg=v=>v>0?'+'+v:v<0?'−'+-v:'0';
@@ -1671,7 +1680,7 @@ apuestas(){const X=econ(),me_=me;
  const ord=J[jor].map((_,i)=>i),open=ord.filter(i=>!started(jor,i)),order=[...open,...ord.filter(i=>started(jor,i))],mev=mainEv(jor);if(mev>=0)order.splice(0,order.length,mev,...order.filter(i=>i!==mev));
  h+='<h2>Apostar</h2><div class="rndrow">'+rounds()+(me_===null?'':'<button class="shopb" data-shop="1" aria-label="Abrir la tienda">🛒 Tienda</button>')+'</div>'+order.map(i=>betCard(jor,i,X)).join('');
  if(me_!==null){const e=X.E[me_];
-  h+=`<div class="wallet"><small>Tu saldo</small><strong>${coinIcon}${num(e.saldo)}</strong><div class="wl"><span>Inicial</span><b>${num(e.ini)}</b><span>Puntos de la porra (×${COIN.perPt})</span><b>+${num(e.pts)}</b><span>Premios de MVP</span><b>+${num(e.mvp)}</b><span>Apuestas ya resueltas</span><b>${sgn(e.bet)}</b><span>Sobre diario (monedas)</span><b>+${num(e.dia)}</b><span>Cromos (sobres y ventas)</span><b>${sgn(-e.cro)}</b><span>En juego (ya descontado)</span><b>−${num(e.lock)}</b></div></div>`}
+  h+=`<div class="wallet"><small>Tu saldo</small><strong>${coinIcon}${num(e.saldo)}</strong><div class="wl"><span>Inicial</span><b>${num(e.ini)}</b><span>Puntos de la porra (×${COIN.perPt})</span><b>+${num(e.pts)}</b><span>Premios de MVP</span><b>+${num(e.mvp)}</b><span>Logros conseguidos</span><b>+${num(e.lg)}</b><span>Apuestas ya resueltas</span><b>${sgn(e.bet)}</b><span>Sobre diario (monedas)</span><b>+${num(e.dia)}</b><span>Cromos (sobres y ventas)</span><b>${sgn(-e.cro)}</b><span>En juego (ya descontado)</span><b>−${num(e.lock)}</b></div></div>`}
  
  const orden=P.map((_,x)=>x).sort((a,b)=>X.E[b].saldo-X.E[a].saldo||a-b);let pos=0;
  h+='<h2>Ranking de monedas</h2><div>'+orden.map((x,n)=>{if(n==0||X.E[x].saldo!=X.E[orden[n-1]].saldo)pos=n+1;const e=X.E[x];return `<div class="rank"><span class="pos">${pos}</span><span class="name">${P[x]}${x===me_?' (tú)':''}<br><small class="sub">En juego ${num(e.lock)}</small></span><span class="total">${num(e.saldo)}</span></div>`}).join('')+'</div>';
