@@ -26,4 +26,8 @@ t(R[0].m['club-bar']==4&&R[0].l.find(o=>o.id=='club-bar').nivel==1,'Culer comple
  const R4=L.calcular({nP:1,partidos:[],jornadas:[],bets:bs,C:{inv:[{}],sobres:[0],ventas:[0],ofertas:{}},pool:[],cro:{'m.0.a':['seguro',1,450],'m.0.b':['boost2',2,150],'m.1.c':['boost2',3,150]}}),q4=R4[0].m,g4=Object.fromEntries(R4[0].l.map(o=>[o.id,o]));
  t(q4.salvadas==1&&q4.extraBoost==100+800&&q4.boost10==1&&q4.compras==2,'objetos '+JSON.stringify([q4.salvadas,q4.extraBoost,q4.boost10,q4.compras]));
  t(g4.salvavidas.nivel==1&&g4.tipster.nivel==1&&g4.aldiez.nivel==1&&g4.cliente.nivel==1,'niveles objetos')}
+{const d1={t:[1]},d2={t:[1,2]},d3={t:[1,2,3]};
+ t(JSON.stringify([L.premios(d1),L.premios(d2),L.premios(d3)])=='[[100],[75,150],[50,100,200]]','premios');
+ const R5=L.calcular({nP:1,partidos:[],jornadas:[],bets:[],C:{inv:[{}],sobres:[0],ventas:[0],ofertas:{}},pool:[],cro:{'m.0.a':['seguro',1,450]}});
+ t(L.monedas(R5[0])>=50,'monedas por Cliente de la tienda (nivel 1 = 50)')}
 console.log('ok',ok,'bad',bad);
