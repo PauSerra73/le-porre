@@ -42,34 +42,10 @@
 "sa": 0.96
 },
 {
-"id": "collegiate-black",
-"n": "Collegiate Black",
-"up": 0,
-"sa": 0.96
-},
-{
-"id": "collegiate-outline",
-"n": "Collegiate Outline",
-"up": 0,
-"sa": 0.96
-},
-{
-"id": "collegiate-inside",
-"n": "Collegiate Inside",
-"up": 0,
-"sa": 1.02
-},
-{
 "id": "creamcake",
 "n": "Cream Cake",
 "up": 0,
 "sa": 1.5
-},
-{
-"id": "creamcake-bold",
-"n": "Cream Cake Bold",
-"up": 0,
-"sa": 1.43
 },
 {
 "id": "jambo",
@@ -82,12 +58,6 @@
 "n": "Ethnocentric",
 "up": 0,
 "sa": 0.69
-},
-{
-"id": "minecrafter",
-"n": "Minecrafter",
-"up": 0,
-"sa": 0.92
 },
 {
 "id": "minecrafter-alt",
@@ -162,21 +132,9 @@
 "sa": 0.85
 },
 {
-"id": "mangatemple-bold",
-"n": "Manga Temple Bold",
-"up": 0,
-"sa": 0.8
-},
-{
 "id": "waltograph",
 "n": "Waltograph",
 "up": 0,
 "sa": 1.33
-},
-{
-"id": "waltograph-ui",
-"n": "Waltograph UI",
-"up": 0,
-"sa": 1.0
 }
 ]
