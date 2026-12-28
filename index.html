@@ -1692,10 +1692,10 @@ function encuestasView(){
   if(!enCur&&!enDone)enCur=enNext();
   const mine=enMine();let h=hd;
   if(!enCur){h+=`<div class="card"><b>¡Has respondido todos los duelos!</b><p class="sub">No quedan más emparejamientos por comparar.</p></div>`}
-  else{const[a,b]=enCur,pair=enPair(a,b),V=enVotes(pair),oth=Object.entries(V).filter(([x])=>+x!==me).map(([,c])=>c),na=oth.filter(c=>c==a).length,nb=oth.filter(c=>c==b).length,n=na+nb,pa=n?Math.round(na/n*100):0,pb=n?100-pa:0;
+  else{const[a,b]=enCur,pair=enPair(a,b),V=enVotes(pair),oth=Object.values(V),na=oth.filter(c=>c==a).length,nb=oth.filter(c=>c==b).length,n=na+nb,pa=n?Math.round(na/n*100):0,pb=n?100-pa:0;
     const btn=c=>`<button class="enb ${enDone==c?'on':''} ${enDone&&enDone!==c?'off':''}" data-envote="${c}" ${enDone?'disabled':''}><span class="enc">${shirt(c)}</span><b>${T[c]}</b>${enDone?`<em>${c==a?pa:pb}%</em>`:''}</button>`;
     h+=`<div class="card encard"><b class="enq">¿A quién apoyarías en este partido?</b><div class="enrow">${btn(a)}<span class="envs">VS</span>${btn(b)}</div>`
-      +(enDone?`<p class="sub enres">${n?`Así votaron los demás jugadores (${n}): ${T[a]} ${pa}% · ${T[b]} ${pb}%.`:'Eres el primero en votar este duelo.'}</p><button class="openb" data-ennext="1">Siguiente duelo ›</button>`:'')+`</div>`}
+      +(enDone?`<p class="sub enres">${n>1?`Así votaron los jugadores (${n}, contándote a ti): ${T[a]} ${pa}% · ${T[b]} ${pb}%.`:'Eres el primero en votar este duelo.'}</p><button class="openb" data-ennext="1">Siguiente duelo ›</button>`:'')+`</div>`}
   const st={};Object.entries(mine).forEach(([pair,w])=>pair.split('_').forEach(c=>{if(!T[c])return;(st[c]=st[c]||{w:0,n:0}).n++;if(c===w)st[c].w++}));
   const rk=Object.entries(st).map(([c,o])=>({c,...o,p:Math.round(o.w/o.n*100)})).sort((x,y)=>y.p-x.p||y.w-x.w||y.n-x.n||T[x.c].localeCompare(T[y.c],'es'));
   h+=`<h2>Tu ranking de equipos</h2>`+(rk.length?'<div class="enrank">'+rk.map((o,i)=>`<div class="enr"><span class="pos">${i+1}</span><span class="enc sm">${shirt(o.c)}</span><span class="enn">${T[o.c]}</span><span class="enp"><b>${o.p}%</b><small>${o.w} de ${o.n}</small></span></div>`).join('')+'</div>':'<p class="sub">Responde duelos y aquí irá saliendo tu ranking: el % de veces que eliges a cada equipo cuando lo comparas.</p>');
