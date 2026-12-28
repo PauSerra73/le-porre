@@ -1717,7 +1717,14 @@ function enVote(code){if(me===null||!enCur||enDone)return;const[a,b]=enCur,pair=
   const key=enPre()+'.'+me+'.'+pair,v=[code,Date.now()];S.cro[key]=v;touch('set','cro',key,v);persist();enDone=code}
 function enRanking(x,m){m=m||'e';const st={};Object.entries(enMine(x,m)).forEach(([pair,w])=>pair.split('_').forEach(c=>{if(!enValid(m,c))return;(st[c]=st[c]||{w:0,n:0}).n++;if(c===w)st[c].w++}));
   const nm=c=>m=='e'?T[c]:CRB[c].n;
-  return Object.entries(st).map(([c,o])=>({c,...o,p:Math.round(o.w/o.n*100)})).sort((a,b)=>b.p-a.p||(a.p>=50?b.n-a.n:a.n-b.n)||nm(a.c).localeCompare(nm(b.c),'es'))}
+  const rk=Object.entries(st).map(([c,o])=>({c,...o,p:Math.round(o.w/o.n*100)})).sort((a,b)=>b.p-a.p||(a.p>=50?b.n-a.n:a.n-b.n)||nm(a.c).localeCompare(nm(b.c),'es'));
+  // Desempate por enfrentamiento directo: entre los que siguen empatados (mismo %, mismos duelos), manda lo que votó x cuando se comparaban entre sí (mini-liga si son 3 o más); si no se enfrentaron, queda el orden alfabético.
+  const mine=enMine(x,m),out=[];
+  for(let i=0;i<rk.length;){let j=i;while(j<rk.length&&rk[j].p===rk[i].p&&rk[j].n===rk[i].n&&rk[j].w===rk[i].w)j++;
+    const g=rk.slice(i,j);if(g.length>1){const sc={};g.forEach(o=>sc[o.c]=0);for(let u=0;u<g.length;u++)for(let v=u+1;v<g.length;v++){const w=mine[enPair(g[u].c,g[v].c)];if(w===g[u].c)sc[g[u].c]++;else if(w===g[v].c)sc[g[v].c]++}
+      g.sort((a,b)=>sc[b.c]-sc[a.c]||nm(a.c).localeCompare(nm(b.c),'es'))}
+    out.push(...g);i=j}
+  return out}
 const enRankHTML=(rk,m)=>'<div class="enrank">'+rk.map((o,i)=>`<div class="enr"><span class="pos">${o.i||i+1}</span>${m=='j'?`<span class="enmc">${cromoHTML(CRB[o.c],'',true)}</span><span class="enn">${CRB[o.c].n}<small>${CRB[o.c].eq} · ${POS1[CRB[o.c].pos]||''}</small></span>`:`<span class="enc sm">${shirt(o.c)}</span><span class="enn">${T[o.c]}</span>`}<span class="enp"><b>${o.p}%</b><small>${o.w} de ${o.n}</small></span></div>`).join('')+'</div>';
 function enItem(c){return enMode=='e'?`<span class="enc">${shirt(c)}</span><b>${T[c]}</b>`:`<span class="enpc">${cromoHTML(CRB[c],'',true)}</span>`}
 function encuestasView(){
