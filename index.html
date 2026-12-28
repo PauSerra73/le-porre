@@ -149,7 +149,7 @@ nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20
 .stk .amt{flex:1.4;text-align:center;font:800 20px var(--d);font-variant-numeric:tabular-nums;white-space:nowrap}
 .exrow{display:flex;align-items:center;justify-content:center;gap:10px}
 .dash{font:800 24px var(--d);color:var(--muted)}
-.bc{position:relative}.btri{position:absolute;right:6px;bottom:6px;width:30px;height:30px;min-height:0;padding:0;border:0;background:none;color:var(--muted);font-size:20px;line-height:1}.bq{display:flex;gap:6px;margin-top:8px;padding-right:34px}.bq span{flex:1;text-align:center;background:var(--bg);border-radius:10px;padding:6px 0;font-size:13px;font-variant-numeric:tabular-nums}.bq b{margin-right:4px}.bqs{margin:6px 34px 0 0}.bfold{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:36px;margin-top:6px;padding:0 10px;border-radius:10px;font-size:13px;font-weight:600;background:transparent}.bfold b{font-weight:800}.bfold i{font-style:normal;color:var(--muted)}
+.bc{position:relative}.btri{position:absolute;right:6px;bottom:6px;width:30px;height:30px;min-height:0;padding:0;border:0;background:none;color:var(--muted);font-size:20px;line-height:1}.btri.in{position:static;right:auto;bottom:auto}.bfoot{display:flex;justify-content:flex-end;margin-top:2px}.bq{display:flex;gap:6px;margin-top:8px;padding-right:34px}.bq span{flex:1;text-align:center;background:var(--bg);border-radius:10px;padding:6px 0;font-size:13px;font-variant-numeric:tabular-nums}.bq b{margin-right:4px}.bqs{margin:6px 34px 0 0}.bfold{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:36px;margin-top:6px;padding:0 10px;border-radius:10px;font-size:13px;font-weight:600;background:transparent}.bfold b{font-weight:800}.bfold i{font-style:normal;color:var(--muted)}
 .brow{display:flex;gap:6px;margin-top:8px}
 .brow button{flex:1}
 .bsave{background:var(--accent);color:var(--on);border-color:var(--accent)}
@@ -1153,10 +1153,10 @@ function fxRow(k,t,X,m){const key=k+'.'+me+'.'+t,x=dr(k,t),mine=(X.C.items[me]||
 const saveRow=(k,t,cur)=>`<div class="brow"><button class="bsave" data-bsave="${k}|${t}">${cur?'Cambiar apuesta':'Apostar'}</button>${cur?`<button data-bdel="${k}|${t}">Quitar</button>`:''}</div>${betMsg[k+t]?`<p class="sub bmsg">${betMsg[k+t]}</p>`:''}`;
 // betCard: la tarjeta de apuestas de un partido. Antes de empezar: formulario. Cuando empieza: se ven las apuestas de todos.
 const betOpen={};
-const betFolded=(k,closed,main)=>betOpen[k]!==undefined?!betOpen[k]:true;
+const betFolded=(k,closed,main)=>closed?false:betOpen[k]!==undefined?!betOpen[k]:true;
 function betCard(j,i,X){const m=J[j][i],k=j+'.'+i,r=S.res[k],closed=started(j,i),cq=cuotas(m[0],m[1],j);
   const gold=[S.bet[k+'.'+me+'.r'],S.bet[k+'.'+me+'.e']].some(c=>c&&(c[3]||c[4])),fold=betFolded(k,closed,mainEv(j)===i),br=me!==null&&S.bet[k+'.'+me+'.r'],be=me!==null&&S.bet[k+'.'+me+'.e'],sumB=(me!==null&&!closed&&(br||be))?'Tu apuesta: '+[br?'1X2 '+['1','X','2'][br[0]]+' · '+num(br[1]):'',be?'Exacto '+be[0]+'-'+be[1]+' · '+num(be[2]):''].filter(Boolean).join(' · '):'';
-  let h=`<div class="card bc${(gold&&me!==null)||mainEv(j)===i?' fxgold':''}"><div class="meta"><span>${M(j,i).txt}${closed?' · cerrado':''}</span><span>${mainEv(j)===i?'<b class="mev">⭐ Main event · Boost ×1,5</b>':'Cuotas fijas'}</span></div><div class="row">${shirt(m[0])}<span class="name">${T[m[0]]}</span><span class="score">${r?r[0]+' - '+r[1]:'vs'}</span><span class="name" style="text-align:right">${T[m[1]]}</span>${shirt(m[1])}</div><button class="btri" data-bfold="${k}" aria-expanded="${!fold}" aria-label="${fold?'Desplegar':'Plegar'} las apuestas">${fold?'◢':'◿'}</button>`;
+  let h=`<div class="card bc${(gold&&me!==null)||mainEv(j)===i?' fxgold':''}"><div class="meta"><span>${M(j,i).txt}${closed?' · cerrado':''}</span><span>${mainEv(j)===i?'<b class="mev">⭐ Main event · Boost ×1,5</b>':'Cuotas fijas'}</span></div><div class="row">${shirt(m[0])}<span class="name">${T[m[0]]}</span><span class="score">${r?r[0]+' - '+r[1]:'vs'}</span><span class="name" style="text-align:right">${T[m[1]]}</span>${shirt(m[1])}</div>${closed||!fold?'':`<button class="btri" data-bfold="${k}" aria-expanded="${!fold}" aria-label="${fold?'Desplegar':'Plegar'} las apuestas">${fold?'◢':'◿'}</button>`}`;
   if(fold){return h+`<div class="bq">${[0,1,2].map(o=>`<span><b>${['1','X','2'][o]}</b> ${fx(cq[o])}</span>`).join('')}</div>`+(sumB?`<p class="sub bqs">${sumB}</p>`:'')+'</div>'}
   if(closed){
     const bs=X.bets.filter(b=>b.m===k).sort((a,b)=>a.x-b.x||(a.t<b.t?-1:1));
@@ -1170,7 +1170,7 @@ function betCard(j,i,X){const m=J[j][i],k=j+'.'+i,r=S.res[k],closed=started(j,i)
       +`<h3 class="bh">Marcador exacto (paga ×${COIN.exactMult})</h3><div class="exrow"><div class="step"><button data-bg="${k}|a|-1" aria-label="Restar gol local">−</button><span class="num">${e.a}</span><button data-bg="${k}|a|1" aria-label="Sumar gol local">+</button></div><b class="dash">–</b><div class="step"><button data-bg="${k}|b|-1" aria-label="Restar gol visitante">−</button><span class="num">${e.b}</span><button data-bg="${k}|b|1" aria-label="Sumar gol visitante">+</button></div></div>`
       +stakeRow(k,'e',e.s,me2)+fxRow(k,'e',X,m)+(e.s>0?`<p class="sub">Si aciertas cobras ${coinIcon}${num(fxPay(e.s,COIN.exactMult,e,X,mevM(j,i)))}${e.bo||mevM(j,i)>1?' con boost':''}.${e.sg?' Si fallas, te devuelven la apuesta.':''}</p>`:'')+saveRow(k,'e',ce)+(ce?`<p class="sub">Tu apuesta: ${ce[0]}-${ce[1]} · ${num(ce[2])}</p>`:'');
   }
-  return h+'</div>'}
+  return h+(closed?'':`<div class="bfoot"><button class="btri in" data-bfold="${k}" aria-expanded="true" aria-label="Plegar las apuestas">◥</button></div>`)+'</div>'}
 /* CROMOS (sobres, colección y venta de repetidos). El motor está en cromos-engine.js y el dibujo en cromo.js.
    Se guardan solo eventos en S.cro (ver cromos-engine.js); el inventario y el gasto se calculan en econ(). */
 const CR_FTAGS=['Fichajazo','Promesa','Veterano','Canterano','Capitán'];
