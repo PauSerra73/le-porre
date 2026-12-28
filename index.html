@@ -1679,7 +1679,7 @@ function perfilView(){const x=pfWho===null?(me===null?0:me):pfWho,mine=x===me&&m
 // ENCUESTAS (menú de tu nombre): "¿A quién apoyarías en este partido?" Cada duelo (A-B = B-A) sale una sola vez por jugador.
 // Se guarda en S.cro como "en.<jugador>.<A>_<B>" (códigos en orden alfabético) = [equipo elegido, hora]. El motor de cromos ignora estas claves.
 const enPair=(a,b)=>[a,b].sort().join('_');
-let enCur=null,enDone=null;
+let enCur=null,enDone=null,enT=0;
 function enVotes(pair){const r={};Object.keys(S.cro).forEach(k=>{const p=k.split('.');if(p[0]!=='en'||p[2]!==pair)return;const x=+p[1],v=S.cro[k];if(!(x>=0&&x<P.length)||!Array.isArray(v)||!pair.split('_').includes(v[0]))return;r[x]=v[0]});return r}
 function enMine(){const o={};Object.keys(S.cro).forEach(k=>{const p=k.split('.');if(p[0]==='en'&&+p[1]===me&&Array.isArray(S.cro[k])&&p[2])o[p[2]]=S.cro[k][0]});return o}
 function enNext(){const mine=enMine(),ts=Object.keys(T),left=[];for(let i=0;i<ts.length;i++)for(let j=i+1;j<ts.length;j++)if(!mine[enPair(ts[i],ts[j])])left.push([ts[i],ts[j]]);
@@ -1693,11 +1693,11 @@ function encuestasView(){
   const mine=enMine();let h=hd;
   if(!enCur){h+=`<div class="card"><b>¡Has respondido todos los duelos!</b><p class="sub">No quedan más emparejamientos por comparar.</p></div>`}
   else{const[a,b]=enCur,pair=enPair(a,b),V=enVotes(pair),oth=Object.values(V),na=oth.filter(c=>c==a).length,nb=oth.filter(c=>c==b).length,n=na+nb,pa=n?Math.round(na/n*100):0,pb=n?100-pa:0;
-    const btn=c=>`<button class="enb ${enDone==c?'on':''} ${enDone&&enDone!==c?'off':''}" data-envote="${c}" ${enDone?'disabled':''}><span class="enc">${shirt(c)}</span><b>${T[c]}</b>${enDone?`<em>${c==a?pa:pb}%</em>`:''}</button>`;
+    const btn=c=>`<button class="enb ${enDone==c?'on':''} ${enDone&&enDone!==c?'off':''}" data-envote="${c}"><span class="enc">${shirt(c)}</span><b>${T[c]}</b>${enDone?`<em>${c==a?pa:pb}%</em>`:''}</button>`;
     h+=`<div class="card encard"><b class="enq">¿A quién apoyarías en este partido?</b><div class="enrow">${btn(a)}<span class="envs">VS</span>${btn(b)}</div>`
       +(enDone?`<p class="sub enres">${n>1?`Así votaron los jugadores (${n}, contándote a ti): ${T[a]} ${pa}% · ${T[b]} ${pb}%.`:'Eres el primero en votar este duelo.'}</p><button class="openb" data-ennext="1">Siguiente duelo ›</button>`:'')+`</div>`}
   const st={};Object.entries(mine).forEach(([pair,w])=>pair.split('_').forEach(c=>{if(!T[c])return;(st[c]=st[c]||{w:0,n:0}).n++;if(c===w)st[c].w++}));
-  const rk=Object.entries(st).map(([c,o])=>({c,...o,p:Math.round(o.w/o.n*100)})).sort((x,y)=>y.p-x.p||y.w-x.w||y.n-x.n||T[x.c].localeCompare(T[y.c],'es'));
+  const rk=Object.entries(st).map(([c,o])=>({c,...o,p:Math.round(o.w/o.n*100)})).sort((x,y)=>y.p-x.p||(x.p>=50?y.n-x.n:x.n-y.n)||T[x.c].localeCompare(T[y.c],'es'));
   h+=`<h2>Tu ranking de equipos</h2>`+(rk.length?'<div class="enrank">'+rk.map((o,i)=>`<div class="enr"><span class="pos">${i+1}</span><span class="enc sm">${shirt(o.c)}</span><span class="enn">${T[o.c]}</span><span class="enp"><b>${o.p}%</b><small>${o.w} de ${o.n}</small></span></div>`).join('')+'</div>':'<p class="sub">Responde duelos y aquí irá saliendo tu ranking: el % de veces que eliges a cada equipo cuando lo comparas.</p>');
   return h+`<p class="sub">${Object.keys(mine).length} de ${Object.keys(T).length*(Object.keys(T).length-1)/2} duelos respondidos.</p>`}
 const views={
@@ -1806,7 +1806,7 @@ if(d.pflogout){me=null;try{localStorage.removeItem(ME_KEY)}catch(e){}if(tab==='a
 if(d.pfnick){pfNickSave(document.getElementById('pfnick').value);render();return}
 if(d.pfjug){pfSet({jug:d.pfjug});pfQ='';pfMsg='';render();return}
 if(d.pfjugx){pfSet({jug:''});render();return}
-if(d.envote){enVote(d.envote);render();return}
+if(d.envote){if(enDone){if(d.envote===enDone&&Date.now()-enT<700){enCur=null;enDone=null;render();scrollTo(0,0)}return}enVote(d.envote);enT=Date.now();render();return}
 if(d.ennext){enCur=null;enDone=null;render();scrollTo(0,0);return}
 if(d.enback){tab=pfPrev||'tabla';enCur=null;enDone=null;render();scrollTo(0,0);return}
 if(d.pffold){pfFnt=!pfFnt;render();return}
