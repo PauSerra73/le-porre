@@ -147,5 +147,8 @@ t(d.sobres[1]==0&&d.gasto[1]==0,'ignora venta sin cromo / sobre inválido / juga
  const dr=C.derivar(W,PG,8);t(dr.bonus[0]==40&&dr.tickets[1]==2&&dr.items[2].length==1&&dr.items[2][0].k=='seguro'&&dr.items[3][0].m==5&&dr.items[3][0].eq==''&&dr.items[3][0].id=='p.3.a#r','recompensas de sobre se aplican');
  t(dr.bonus[4]==0&&dr.sobres[4]==1&&dr.gasto[4]>0,'recompensa inválida se ignora pero el sobre vale');t(dr.bonus[5]==0&&dr.sobres[5]==1,'sobre sin recompensa (antiguo) sigue valiendo');
  const Wm={};Wm['m.0.a']=['seguro',5,450];Wm['m.0.b']=['boost5',6,300];Wm['m.1.a']=['boost1',5,10];Wm['m.2.a']=['seguro',5,-1];Wm['m.3.a']=['oro',5,10];
- const dm=C.derivar(Wm,PG,8);t(dm.bonus[0]==-750&&dm.items[0].length==2&&dm.items[0][1].m==5&&dm.items[1].length==0&&dm.items[2].length==0&&dm.items[3].length==0,'compras de la tienda: '+dm.bonus[0]+' '+JSON.stringify(dm.items[0]));}
+ const dm=C.derivar(Wm,PG,8);t(dm.bonus[0]==-750&&dm.items[0].length==2&&dm.items[0][1].m==5&&dm.items[1].length==0&&dm.items[2].length==0&&dm.items[3].length==0,'compras de la tienda: '+dm.bonus[0]+' '+JSON.stringify(dm.items[0]));
+ {const Wf={};Wf['fo.0.pricedown']=[5,100];Wf['fo.0.minecrafter']=[6,100];Wf['fo.1.Mal Id']=[5,100];Wf['fo.2.moonstar']=[5,-1];Wf['fo.3.moonstar']=[5,100];Wf['fo.9.moonstar']=[5,100];
+ const df=C.derivar(Wf,PG,8);t(df.bonus[0]==-200&&df.fuentes[0].length==2&&df.fuentes[1].length==0&&df.fuentes[2].length==0&&df.fuentes[3][0]=='moonstar'&&df.bonus[3]==-100&&C.FUENTE_PRECIO==100,'compra de tipografías: '+JSON.stringify(df.fuentes)+df.bonus[0]);}
+}
 console.log('ok',ok,'bad',bad);
