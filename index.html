@@ -46,7 +46,8 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outlin
 .pfn{background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;display:inline-flex;align-items:center;gap:6px;max-width:100%}.pfn span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pfeq .kit{width:18px;height:18px;display:block}
 .pfhero{text-align:center}.pfbig{width:84px;height:84px;margin:0 auto 6px}.pfbig .kit{width:84px;height:84px}.pfno{font-size:54px;line-height:84px}.pfnm{font:800 34px var(--d);line-height:1.1;word-break:break-word}.pfchips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}.pfchips span{background:var(--bg,#eef3ee);border-radius:10px;padding:6px 10px;font-size:11px;color:var(--mut);display:flex;flex-direction:column;align-items:center;min-width:62px}.pfchips b{font-size:16px;color:var(--ink,#111)}
 .pfjug{display:flex;gap:14px;align-items:center}.pfcard{width:116px;flex:none}.pfx{margin-top:6px}
-.pfform{display:flex;flex-direction:column;gap:8px}.pfform input,.pfform select{width:100%}.pfrow{display:flex;gap:8px}.pfrow input{flex:1;min-width:0}.pfrow .openb{width:auto;flex:none;padding:0 16px}
+.pfform{display:flex;flex-direction:column;gap:8px}.pfform input,.pfform select{width:100%}.pf2{display:grid;grid-template-columns:1fr 1.2fr;gap:8px}.pf2 input,.pf2 select{height:44px;border:1px solid var(--line,#d5ddd5);border-radius:12px;padding:0 10px;font-size:15px;background:#fff;box-sizing:border-box}.pfrow>button{flex:1}
+.pf2 label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:13px;min-width:0}.pflg{background:var(--card,#fff);border-radius:14px;margin:0 0 12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}.pfrow{display:flex;gap:8px}.pfrow input{flex:1;min-width:0}.pfrow .openb{width:auto;flex:none;padding:0 16px}
 .pfr{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px;border-radius:10px;margin-top:4px}.pfr .kit{width:26px;height:26px;flex:none}.pfr small{display:block;color:var(--mut);font-size:11px}
 .pffn{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pffn button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;font-size:20px;border-radius:12px;line-height:1.1;overflow:hidden}.pffn button.on{outline:3px solid #0b7a43}.pffn small{font:600 10px var(--b,sans-serif);color:var(--mut)}
 .mev{color:#9a6b00;font-size:12px}
@@ -947,7 +948,7 @@ const rounds=()=>`<div class="round"><button data-j="-1" aria-label="Jornada ant
 // head: la cabecera de cada pantalla (título, subtítulo, botón Entrar/tu nombre, Admin y estado de sincronización).
 // tsegs: las tres subpestañas de Tabla (Clasificación · Miembros · Evolución).
 const tsegs=()=>`<div class="seg3">${[['clas','Clasificación'],['miembros','Miembros'],['evolucion','Evolución']].map(([k,l])=>`<button data-tsub="${k}" aria-pressed="${tsub==k}">${l}</button>`).join('')}</div>`;
-const head=(t,s)=>`<header class="top"><h1>${t}</h1><div style="display:flex;gap:6px;flex:none">${me===null?'':`<button class="adm coinbtn" data-t="apuestas" aria-label="Tus monedas">${coinIcon}${num(econ().E[me].saldo)}</button>`}${me===null?'<button class="adm" id="switch-me">Entrar</button>':`<button class="adm" data-menu="1" aria-haspopup="dialog" aria-label="Menú de ${P[me]}">${P[me]} <span aria-hidden="true" style="font-size:10px">▾</span>${LGS&&LGS.nw.length?'<i class="lgdot" aria-hidden="true"></i>':''}</button>`}</div></header>${syncHtml()}${tab=='tabla'&&tsub!='logros'&&tsub!='euro'?tsegs():tab=='tabla'?'<button class="adm" data-tsub="clas" style="margin:0 0 8px">‹ Clasificación</button>':''}`;
+const head=(t,s)=>`<header class="top"><h1>${t}</h1><div style="display:flex;gap:6px;flex:none">${me===null?'':`<button class="adm coinbtn" data-t="apuestas" aria-label="Tus monedas">${coinIcon}${num(econ().E[me].saldo)}</button>`}${me===null?'<button class="adm" id="switch-me">Entrar</button>':`<button class="adm" data-menu="1" aria-haspopup="dialog" aria-label="Menú de ${P[me]}">${P[me]} <span aria-hidden="true" style="font-size:10px">▾</span>${LGS&&LGS.nw.length?'<i class="lgdot" aria-hidden="true"></i>':''}</button>`}</div></header>${syncHtml()}${tab=='tabla'&&tsub!='logros'&&tsub!='euro'?tsegs():tab=='tabla'?'<button class="adm" data-tsub="clas" style="margin:0 0 8px">‹ Clasificación</button>':tab=='logros'?'<button class="adm" data-pfback="logros" style="margin:0 0 8px">‹ Mi perfil</button>':''}`;
 // tbl: construye una tabla de LaLiga (3 puntos por victoria, 1 por empate) a partir de unos marcadores. Desempata por diferencia de goles y goles a favor.
 function tbl(pick){const R={};TT.forEach(c=>R[c]={c,pj:0,gf:0,gc:0,pts:0});let n=0;
  J.forEach((ms,j)=>ms.forEach((m,i)=>{const r=pick(j+'.'+i);if(!r)return;n++;
@@ -1468,7 +1469,7 @@ function menuModal(){
   const it=(k,ic,t,d)=>`<button class="mitem" data-menugo="${k}"><span class="mic" aria-hidden="true">${ic}</span><span><b>${t}</b><small>${d}</small></span><i aria-hidden="true">›</i></button>`;
   return `<div class="cmodal" role="dialog" aria-label="Menú de ${P[me]}"><button class="cbk" data-menuclose="1" aria-label="Cerrar"></button>
    <div class="card apanel"><h3>${P[me]}</h3>
-   ${it('perfil','🧑','Mi perfil','Apodo, equipo, futbolista y tipografía')}${PUSH_OK?it('avisos','🔔','Avisos',on?'Activados en este móvil':'Desactivados'):''}${it('logros','🏆','Logros',(LGS&&LGS.nw.length?`<span class="ndot2">${LGS.nw.length} nuevo${LGS.nw.length>1?'s':''}</span> · `:'')+(lg?lg+' desbloqueados':'Tus insignias'))}${me===ADMIN_IDX?it('admin','🛡️','Admin','Porras, resultados y cartas'):''}${instEv?it('instalar','📲','Instalar la app','Añádela a tu pantalla de inicio'):''}${it('cambiar','👤','Cambiar de jugador','Entrar con otro nombre')}
+   ${it('perfil','🧑','Mi perfil',(LGS&&LGS.nw.length?`<span class="ndot2">${LGS.nw.length} logro${LGS.nw.length>1?'s':''} nuevo${LGS.nw.length>1?'s':''}</span> · `:'')+'Apodo, favoritos, logros y sesión')}${PUSH_OK?it('avisos','🔔','Avisos',on?'Activados en este móvil':'Desactivados'):''}${me===ADMIN_IDX?it('admin','🛡️','Admin','Porras, resultados y cartas'):''}${instEv?it('instalar','📲','Instalar la app','Añádela a tu pantalla de inicio'):''}
    <div class="act"><button data-menuclose="1">Cerrar</button></div></div></div>`}
 // LOGROS: se calculan siempre a partir de lo que ya hay (porras, apuestas y cromos); ver logros.js.
 // AVISO DE LOGROS NUEVOS (por móvil y jugador): 'pop' = niveles ya anunciados en cartel; 'seen' = niveles ya vistos en la pantalla de Logros (punto rojo y etiqueta NUEVO).
@@ -1637,8 +1638,8 @@ function pfFonts(){const want=new Set();P.forEach((_,x)=>{const f=pfGet(x).fnt;i
     if(g){const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+g[2]+'&display=swap';document.head.appendChild(l)}
     else if(o){const s=document.createElement('style');s.textContent=`@font-face{font-family:"${o[0]}";src:url("fuentes/${o[2]}");font-display:swap}`;document.head.appendChild(s)}})}
 const pfStyle=f=>f?`font-family:'${f}',var(--d),sans-serif`:'';
-// Nombre con escudo del equipo favorito y tipografía elegida (solo para la clasificación global).
-const pfNick=x=>{const p=pfGet(x);return `<button class="pfn" data-pfv="${x}" aria-label="Ver el perfil de ${P[x]}">${p.eq?`<span class="pfeq">${shirt(p.eq)}</span>`:''}<span style="${pfStyle(p.fnt)}">${P[x]}</span></button>`};
+// Nombre con la tipografía elegida (solo para la clasificación global).
+const pfNick=x=>{const p=pfGet(x);return `<button class="pfn" data-pfv="${x}" aria-label="Ver el perfil de ${P[x]}"><span style="${pfStyle(p.fnt)}">${P[x]}</span></button>`};
 let pfWho=null,pfPrev='tabla',pfQ='',pfMsg='';
 function pfSet(patch){if(me===null)return;const c=pfGet(me),n={...c,...patch},key='pf.'+me,v=[n.nick,n.eq,n.jug,n.fnt,Date.now()];S.cro[key]=v;touch('set','cro',key,v);persist();pfApply()}
 function pfNickSave(raw){const n=raw.trim().replace(/\s+/g,' ');
@@ -1646,7 +1647,7 @@ function pfNickSave(raw){const n=raw.trim().replace(/\s+/g,' ');
   if(!NICK_RE.test(n)){pfMsg='Entre 2 y 14 caracteres: letras, números, espacio y _ . - \'';return}
   if(P.some((p,x)=>x!==me&&(p.toLowerCase()==n.toLowerCase()||P0[x].toLowerCase()==n.toLowerCase()))){pfMsg='Ese apodo ya lo usa otro jugador.';return}
   pfSet({nick:n});pfMsg='Apodo guardado ✓'}
-function pfResults(){const q=pfQ.trim().toLowerCase();if(q.length<2)return '<p class="sub">Escribe al menos 2 letras para buscar.</p>';
+function pfResults(){const q=pfQ.trim().toLowerCase();if(q.length<2)return '';
   const L=CR.filter(p=>(!p.k||p.k==='jug')&&!p.h&&(p.n.toLowerCase().includes(q)||(p.eq||'').toLowerCase().includes(q))).slice(0,12);
   return L.length?L.map(p=>`<button class="pfr" data-pfjug="${p.id}">${shirt((p.c||"").toUpperCase())}<span><b>${p.n}</b><small>${p.eq||''} · ${p.pe||p.pos||''}</small></span></button>`).join(''):'<p class="sub">Nadie con ese nombre.</p>'}
 function perfilView(){const x=pfWho===null?(me===null?0:me):pfWho,mine=x===me&&me!==null,p=pfGet(x),rows=allRows(),pos=rows.findIndex(o=>o.x===x),o=rows[pos]||{t:0,ex:0},E=econ().E[x];
@@ -1654,15 +1655,17 @@ function perfilView(){const x=pfWho===null?(me===null?0:me):pfWho,mine=x===me&&m
   const c=p.jug?CRB[p.jug]:null;
   let h=`<header class="top"><h1>Perfil</h1><div style="display:flex;gap:6px"><button class="adm" data-pfback="1">‹ Volver</button></div></header>
   <div class="card pfhero">${p.eq?`<div class="pfbig">${shirt(p.eq)}</div>`:'<div class="pfbig pfno">⚽</div>'}<div class="pfnm" style="${pfStyle(p.fnt)}">${P[x]}</div>${P[x]!==P0[x]?`<small class="sub">antes ${P0[x]}</small>`:''}
-   <div class="pfchips"><span><b>${pos+1}º</b>clasificación</span><span><b>${o.t}</b>puntos</span><span><b>${o.ex}</b>exactos</span><span><b>${lg||'–'}</b>logros</span><span><b>${num(E.saldo)}</b>monedas</span></div>
+   <div class="pfchips"><span><b>${pos+1}º</b>clasificación</span><span><b>${o.t}</b>puntos</span><span><b>${o.ex}</b>exactos</span><span><b>${lg||'–'}</b>logros</span></div>
    <p class="sub" style="margin:8px 0 0">${p.eq?'Equipo favorito: <b>'+T[p.eq]+'</b>':'Sin equipo favorito'}</p></div>`;
   if(c)h+=`<div class="card pfjug"><div class="pfcard">${cromoHTML(c,'',true)}</div><div><small class="sub">Futbolista favorito</small><b style="display:block;font-size:18px">${c.n}</b><small class="sub">${c.eq||''}</small>${mine?'<br><button class="pfx" data-pfjugx="1">Quitar</button>':''}</div></div>`;
   else if(!mine)h+=`<div class="card"><small class="sub">Sin futbolista favorito</small></div>`;
   if(!mine)return h;
   h+=`<div class="card pfform"><b>Apodo</b><div class="pfrow"><input id="pfnick" maxlength="14" value="${P[x]==P0[x]?'':P[x]}" placeholder="${P0[x]}" autocomplete="off"><button class="openb" data-pfnick="1">Guardar</button></div>${pfMsg?`<p class="sub" style="margin:4px 0 0">${pfMsg}</p>`:''}<small class="sub">Se verá en toda la app. Vacío = tu nombre de siempre (${P0[x]}).</small></div>
-  <div class="card pfform"><b>Equipo favorito</b><select id="pfeq" aria-label="Equipo favorito"><option value="">Ninguno</option>${Object.entries(T).sort((a,b)=>a[1].localeCompare(b[1],'es')).map(([k,n])=>`<option value="${k}" ${p.eq==k?'selected':''}>${n}</option>`).join('')}</select><small class="sub">Su escudo sale junto a tu nombre en la clasificación.</small></div>
-  <div class="card pfform"><b>Futbolista favorito</b><input id="pfq" value="${pfQ.replace(/"/g,'&quot;')}" placeholder="Busca por nombre o club" autocomplete="off"><div id="pfres">${pfResults()}</div></div>
-  <div class="card pfform"><b>Tipografía</b><small class="sub">Solo se ve en tu nombre de la clasificación global.</small><div class="pffn">${FUENTES.concat(FUENTES_PROPIAS).map(f=>`<button class="${p.fnt==f[0]?'on':''}" data-pffnt="${f[0].replace(/"/g,'')}" style="${pfStyle(f[0])}">${f[0]?P[x]:'Normal'}<small>${f[1]}</small></button>`).join('')}</div></div>`;
+  <div class="card pfform"><div class="pf2"><label>Equipo favorito<select id="pfeq" aria-label="Equipo favorito"><option value="">Ninguno</option>${Object.entries(T).sort((a,b)=>a[1].localeCompare(b[1],'es')).map(([k,n])=>`<option value="${k}" ${p.eq==k?'selected':''}>${n}</option>`).join('')}</select></label>
+   <label>Futbolista favorito<input id="pfq" value="${pfQ.replace(/"/g,'&quot;')}" placeholder="Escribe su nombre…" autocomplete="off"></label></div><div id="pfres">${pfResults()}</div></div>
+  <button class="mitem pflg" data-lgopen="1"><span class="mic" aria-hidden="true">🏆</span><span><b>Logros</b><small>${LGS&&LGS.nw.length?`<span class="ndot2">${LGS.nw.length} nuevo${LGS.nw.length>1?'s':''}</span> · `:''}${lg?lg+' desbloqueados':'Tus insignias'}</small></span><i aria-hidden="true">›</i></button>
+  <div class="card pfform"><b>Tipografía</b><small class="sub">Solo se ve en tu nombre de la clasificación global.</small><div class="pffn">${FUENTES.concat(FUENTES_PROPIAS).map(f=>`<button class="${p.fnt==f[0]?'on':''}" data-pffnt="${f[0].replace(/"/g,'')}" style="${pfStyle(f[0])}">${f[0]?P[x]:'Normal'}<small>${f[1]}</small></button>`).join('')}</div></div>
+  <div class="card pfform"><b>Sesión</b><div class="pfrow"><button data-pfswitch="1">👤 Cambiar de jugador</button><button data-pflogout="1">Cerrar sesión</button></div></div>`;
   return h}
 const views={
 perfil(){return perfilView()},
@@ -1751,7 +1754,7 @@ admin(){return head('Admin',mode=='main'?'Elige el partido estrella de cada jorn
 // ICONOS de la barra de pestañas (trazos simples; el nombre va en aria-label para lectores de pantalla).
 const NAVIC={jornada:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',tabla:'<path d="M3 20V11h5.5v9M8.5 20V4h7v16M15.5 20v-6H21v6"/>',porra:'<circle cx="12" cy="12" r="9"/><path d="m12 8 3.4 2.5-1.3 4H9.9l-1.3-4z"/><path d="M12 3v5M20.5 9.5l-5.1 1M17.4 19.6l-3.3-5.1M6.6 19.6l3.3-5.1M3.5 9.5l5.1 1"/>',apuestas:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/>',cromos:'<rect x="8" y="3" width="12" height="16" rx="2"/><path d="M5 7v12a2 2 0 0 0 2 2h10"/>'};
 const NAVT=[['jornada','Jornada'],['tabla','Tabla'],['porra','Porra'],['apuestas','Apuestas'],['cromos','Cromos']];
-function render(){try{localStorage.setItem(TAB_KEY,tab==='perfil'?pfPrev:tab);localStorage.setItem(TSUB_KEY,tsub)}catch(e){}pfApply();pfFonts();LGS=lgState();app.innerHTML=views[tab]()+pushModal()+menuModal()+lgPopup()+(tab=='apuestas'?shopModal():'');nav.innerHTML=NAVT.map(([k,l])=>`<button data-t="${k}" class="${k=='porra'?'mid':''}" aria-label="${l}" title="${l}" ${k==tab?'aria-current="page"':''}><svg width="${k=='porra'?30:26}" height="${k=='porra'?30:26}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAVIC[k]}</svg>${k=='cromos'&&(dailyInfo()||{}).listo?'<i class="ndot"></i>':''}</button>`).join('')}
+function render(){try{localStorage.setItem(TAB_KEY,tab==='perfil'||tab==='logros'?pfPrev:tab);localStorage.setItem(TSUB_KEY,tsub)}catch(e){}pfApply();pfFonts();LGS=lgState();app.innerHTML=views[tab]()+pushModal()+menuModal()+lgPopup()+(tab=='apuestas'?shopModal():'');nav.innerHTML=NAVT.map(([k,l])=>`<button data-t="${k}" class="${k=='porra'?'mid':''}" aria-label="${l}" title="${l}" ${k==tab?'aria-current="page"':''}><svg width="${k=='porra'?30:26}" height="${k=='porra'?30:26}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAVIC[k]}</svg>${k=='cromos'&&(dailyInfo()||{}).listo?'<i class="ndot"></i>':''}</button>`).join('')}
 // Los dos huecos del HTML que rellenamos.
 const app=document.getElementById('app'),nav=document.getElementById('nav');
 // CLICS. Un único oyente para todos los botones: según el botón (su id o sus data-…) hace una cosa u otra. Al final guarda y repinta.
@@ -1764,8 +1767,11 @@ document.addEventListener('click',e=>{if(!e.target.closest('button,input,label')
   (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(txt):Promise.reject()).then(ok).catch(()=>{const a=document.createElement('textarea');a.value=txt;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(_){}a.remove()});return}
 // Botón Entrar / tu nombre.
 if(b.id==='switch-me'){askPin();return}
-if(d.pfv!==undefined){pfWho=+d.pfv;pfMsg='';pfQ='';if(tab!=='perfil')pfPrev=tab;tab='perfil';render();scrollTo(0,0);return}
-if(d.pfback){tab=pfPrev||'tabla';pfWho=null;render();scrollTo(0,0);return}
+if(d.pfv!==undefined){pfWho=+d.pfv;pfMsg='';pfQ='';if(tab!=='perfil'&&tab!=='logros')pfPrev=tab;tab='perfil';render();scrollTo(0,0);return}
+if(d.pfback){if(d.pfback==='logros'){pfWho=me;tab='perfil';lgSnap=null}else{tab=pfPrev||'tabla';pfWho=null}render();scrollTo(0,0);return}
+if(d.lgopen){tab='logros';lgWho=null;lgSnap=null;lastPack=null;render();scrollTo(0,0);return}
+if(d.pfswitch){render();askPin();return}
+if(d.pflogout){me=null;try{localStorage.removeItem(ME_KEY)}catch(e){}if(tab==='admin'||tab==='perfil'||tab==='logros')tab='porra';pfWho=null;mem=0;render();scrollTo(0,0);return}
 if(d.pfnick){pfNickSave(document.getElementById('pfnick').value);render();return}
 if(d.pfjug){pfSet({jug:d.pfjug});pfQ='';pfMsg='';render();return}
 if(d.pfjugx){pfSet({jug:''});render();return}
@@ -1794,13 +1800,12 @@ if(d.tsub){tsub=d.tsub;render();scrollTo(0,0);return}
  if(d.xiclr){const g=xiGet(me);xiSave(me,g.f,Array(11).fill(''));xiSel=-1;render();return}
  if(d.crsub){crSub=d.crsub;crOpen=null;crArm=false;lastPack=null;render();scrollTo(0,0);return}
  if(b.dataset.menu){menuOpen=true;render();return}
-if(d.lgok||d.lgver){if(LGS)lgPut('pop',LGS.lv);if(d.lgver){tab='tabla';tsub='logros';lgWho=null;lgSnap=null;lastPack=null}render();scrollTo(0,0);return}
+if(d.lgok||d.lgver){if(LGS)lgPut('pop',LGS.lv);if(d.lgver){pfWho=me;if(tab!=='perfil'&&tab!=='logros')pfPrev=tab;tab='logros';lgWho=null;lgSnap=null;lastPack=null}render();scrollTo(0,0);return}
 if(b.dataset.menuclose){menuOpen=false;render();return}
 if(b.dataset.menugo){const g=b.dataset.menugo;menuOpen=false;
   if(g==='avisos'){pushOpen=true;pushMsg='';render()}
-  else if(g==='perfil'){pfWho=me;pfMsg='';pfQ='';if(tab!=='perfil')pfPrev=tab;tab='perfil';render();scrollTo(0,0)}
+  else if(g==='perfil'){pfWho=me;pfMsg='';pfQ='';if(tab!=='perfil'&&tab!=='logros')pfPrev=tab;tab='perfil';render();scrollTo(0,0)}
   else if(g==='admin'){tab='admin';render();scrollTo(0,0)}
-  else if(g==='logros'){tab='tabla';tsub='logros';lgWho=null;lgSnap=null;lastPack=null;render();scrollTo(0,0)}
   else{render();askPin()}
   return}
 if(b.dataset.bell){pushOpen=true;pushMsg='';render();return}
@@ -1858,6 +1863,7 @@ if(b.dataset.bell){pushOpen=true;pushMsg='';render();return}
  persist();render();const f=d.s&&document.querySelector(`[data-s="${d.s}"]`);if(f)f.focus({preventScroll:true})});
 document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.pref){pushPref(e.target.dataset.pref)}});
 // Desplegables (jugador en Admin y jornada): al cambiar, se actualiza y se repinta.
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='pfq'){const f=document.querySelector('#pfres [data-pfjug]');if(f){e.preventDefault();pfSet({jug:f.dataset.pfjug});pfQ='';render()}}});
 document.addEventListener('input',e=>{if(e.target.id=='txp')tx.price=e.target.value;if(e.target.id=='pfq'){pfQ=e.target.value;const r=document.getElementById('pfres');if(r)r.innerHTML=pfResults()}});
 document.addEventListener('change',e=>{const t=e.target;if(t.id=='pfeq'&&me!==null){pfSet({eq:t.value});render();return}if(t.dataset&&t.dataset.mesel!==undefined&&me===ADMIN_IDX){const j=+t.dataset.mesel,key='me.'+j;if(!mevLibre(j)){render();return}if(t.value===''){delete S.cro[key];touch('del','cro',key)}else{const v=+t.value;S.cro[key]=v;touch('set','cro',key,v)}persist();render();return}if(t.dataset&&t.dataset.ruti!==undefined){tiDr=tiDr||tiPrecios().map(a=>a[1]);tiDr[+t.dataset.ruti]=t.value===''?0:Math.round(+t.value);ruAdm='';render();return}if(t.dataset&&t.dataset.rupr){ruPr=t.value===''?null:Math.round(+t.value);ruAdm='';render();return}if(t.dataset&&t.dataset.ruf){const[i,f]=t.dataset.ruf.split('|');ruAdminSet(i,f,t.value);render();return}if(t.dataset&&t.dataset.evcfg){evDr=evDr||evCfg();evDr[t.dataset.evcfg]=t.value===''?EV_DEF[t.dataset.evcfg]:Math.max(0,Math.min(999,Math.round(+t.value)||0));render();return}if(t.id=='txt'){tx.tipo=t.value;txMsg='';render();return}if(t.id=='txo'){tx.to=+t.value;txMsg='';render();return}if(t.id=='txg'){tx.give=t.value;render();return}if(t.id=='txw'){tx.want=t.value;render();return}if(t.id=='txp'){tx.price=t.value;return}if(t.dataset&&t.dataset.cer){const c=CRB[t.dataset.cer];if(c)ceSave(c.id,t.value,c.t);return}if(t.id=='ceq'){ceQ.q=t.value;ceMore=40;render();return}if(t.id=='ceeq'){ceQ.eq=t.value;ceMore=40;render();return}if(t.id=='cerf'){ceQ.r=t.value;ceMore=40;render();return}
 if(e.target.id=='xif'&&me!==null){const g=xiGet(me),np=xiPos(e.target.value),ids=Array(11).fill(''),rest=g.ids.slice();
