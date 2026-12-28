@@ -216,5 +216,13 @@ for c in d:
             if x != c.get("pe") and x not in _ps: _ps.append(x)
         if _ps: c["ps"] = _ps
         else: c.pop("ps", None)
+# Los MVP conservan toda la ficha de su carta de jugador (posición exacta, otras posiciones, etiquetas, nacimiento, país, valor, cantera) para el dorso y para el XI.
+_ix = {c["id"]: c for c in d}
+for c in d:
+    if c.get("k") == "mvp" and BASE.get(c["id"]) in _ix:
+        b = _ix[BASE[c["id"]]]
+        for k in ("pe", "ps", "t", "b", "pa", "v", "can"):
+            if k in b: c[k] = b[k]
+            else: c.pop(k, None)
 json.dump(d, open(p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 print(sum(1 for c in d if c.get("k")=="leg"), "leyendas;", sum(1 for c in d if c.get("k")=="ent"), "entrenadores,", sum(1 for c in d if c.get("k")=="ent" and c.get("f")), "con foto;", sum(1 for c in d if c.get("k")=="est" and c.get("f")), "estadios con dibujo;", sum(1 for c in d if c.get("k") == "esc"), "escudos;", sum(1 for c in d if c.get("k") == "est"), "estadios")
