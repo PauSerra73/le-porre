@@ -3,7 +3,7 @@
 <meta name="claude:search" content="Prototipo móvil de porras de fútbol en grupo para LaLiga. Se ponen marcadores, se ve la jornada con MVP y LVP, la clasificación y una pantalla de admin. Quiniela entre amigos.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="cromo.css?v=20261223z1">
-<link rel="stylesheet" href="fuentes/fuentes.css?v=20261228z2">
+<link rel="stylesheet" href="fuentes/fuentes.css?v=20261228z4">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap">
 <style>
 /* ESTILOS (el aspecto): colores, tamaños y cajas. Nada de aquí cambia lo que hace la app, solo cómo se ve. */
@@ -1648,7 +1648,7 @@ function pfFonts(){}  // las tipografías se declaran en fuentes/fuentes.css; el
 const pfStyle=f=>{if(!f)return '';const u=(FUENTES.find(a=>a[0]==f)||[])[2];return `font-family:'pf-${f}',var(--d),sans-serif;${u?'text-transform:uppercase;':''}font-weight:400`};
 // Nombre con la tipografía elegida (solo para la clasificación global).
 const pfNick=x=>{const p=pfGet(x);return `<button class="pfn" data-pfv="${x}" aria-label="Ver el perfil de ${P[x]}"><span style="${pfStyle(p.fnt)}">${P[x]}</span></button>`};
-let pfWho=null,pfPrev='tabla',pfQ='',pfMsg='',pfBuy='',pfFnt=false;
+let pfWho=null,pfPrev='tabla',pfQ='',pfMsg='',pfBuy='',pfFnt=false,pfEdit=false,pfEn=false;
 function pfSet(patch){if(me===null)return;const c=pfGet(me),n={...c,...patch},key='pf.'+me,v=[n.nick,n.eq,n.jug,n.fnt,Date.now(),n.bio];S.cro[key]=v;touch('set','cro',key,v);persist();pfApply()}
 function pfNickSave(raw){const n=raw.trim().replace(/\s+/g,' ');
   if(n===''||n===P0[me]){pfSet({nick:''});pfMsg='Apodo restablecido ✓';return}
@@ -1665,23 +1665,28 @@ function perfilView(){const x=pfWho===null?(me===null?0:me):pfWho,mine=x===me&&m
   <div class="card pfhero">${p.eq?`<div class="pfbig">${shirt(p.eq)}</div>`:'<div class="pfbig pfno">⚽</div>'}<div class="pfnm" style="${pfStyle(p.fnt)}">${P[x]}</div>${P[x]!==P0[x]?`<small class="sub">antes ${P0[x]}</small>`:''}
    <div class="pfchips"><span><b>${pos+1}º</b>clasificación</span><span><b>${o.t}</b>puntos</span><span><b>${o.ex}</b>exactos</span><span><b>${lg||'–'}</b>logros</span></div>
    ${p.bio?`<p class="pfbio">${p.bio.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</p>`:''}</div>`;
+  if(mine)h+=`<div class="seg" style="grid-template-columns:1fr 1fr;margin:0 0 10px"><button data-pfedit="0" aria-pressed="${!pfEdit}">Perfil</button><button data-pfedit="1" aria-pressed="${pfEdit}">✎ Editar</button></div>`;
+  const ed=mine&&pfEdit;
+  if(!ed){
   if(c)h+=`<div class="card pfjug"><div class="pfcard">${cromoHTML(c,'',true)}</div><div><small class="sub">Futbolista favorito</small><b style="display:block;font-size:18px">${c.n}</b><small class="sub">${c.eq||''}</small>${mine?'<br><button class="pfx" data-pfjugx="1">Quitar</button>':''}</div></div>`;
   else if(!mine)h+=`<div class="card"><small class="sub">Sin futbolista favorito</small></div>`;
   h+=`<button class="mitem pflg" data-lgopen="${x}"><span class="mic" aria-hidden="true">🏆</span><span><b>Logros</b><small>${mine&&LGS&&LGS.nw.length?`<span class="ndot2">${LGS.nw.length} nuevo${LGS.nw.length>1?'s':''}</span> · `:''}${lg?lg+' desbloqueados':mine?'Tus insignias':'Sus insignias'}</small></span><i aria-hidden="true">›</i></button>`;
+  {const rk=enRanking(x);if(rk.length||mine)h+=`<div class="card pfform"><button class="pffold" data-pfen="1" aria-expanded="${pfEn}"><b>Encuestas</b><span>${Object.keys(enMine(x)).length} duelos <i aria-hidden="true">${pfEn?'▾':'▸'}</i></span></button>${pfEn?(rk.length?`<small class="sub">Ranking de equipos de ${P[x]}: el % de veces que elige a cada uno.</small>`+enRankHTML(rk):'<small class="sub">Aún no ha respondido ningún duelo.</small>'):''}</div>`}
+  }
   if(!mine)return h;
+  if(!ed){h+=`<div class="card pfform"><b>Sesión</b><button class="pfout" data-pflogout="1">⏻ Cerrar sesión</button></div>`;return h}
   h+=`<div class="card pfform"><b>Apodo</b><div class="pfrow"><input id="pfnick" maxlength="14" value="${P[x]==P0[x]?'':P[x]}" placeholder="${P0[x]}" autocomplete="off"><button class="openb" data-pfnick="1">Guardar</button></div>${pfMsg&&!/Bio|otra vez|monedas|Comprada/.test(pfMsg)?`<p class="sub" style="margin:4px 0 0">${pfMsg}</p>`:''}<small class="sub">Se verá en toda la app. Vacío = tu nombre de siempre (${P0[x]}).</small></div>
   <div class="card pfform"><b>Bio</b><textarea id="pfbio" maxlength="${BIO_MAX}" rows="3" placeholder="Cuéntale algo al resto (máx. ${BIO_MAX} caracteres)">${p.bio.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</textarea><div class="pfrow"><small class="sub" style="flex:1;align-self:center">Se ve en tu perfil.</small><button class="openb" data-pfbio="1" style="flex:0 0 auto">Guardar</button></div>${pfMsg&&/Bio/.test(pfMsg)?`<small class="sub"><b>${pfMsg}</b></small>`:''}</div>
   <div class="card pfform"><div class="pf2"><label>Equipo favorito<select id="pfeq" aria-label="Equipo favorito"><option value="">Ninguno</option>${Object.entries(T).sort((a,b)=>a[1].localeCompare(b[1],'es')).map(([k,n])=>`<option value="${k}" ${p.eq==k?'selected':''}>${n}</option>`).join('')}</select></label>
    <label>Futbolista favorito<input id="pfq" value="${pfQ.replace(/"/g,'&quot;')}" placeholder="Escribe su nombre…" autocomplete="off"></label></div><div id="pfres">${pfResults()}</div></div>
-  <div class="card pfform"><button class="pffold" data-pffold="1" aria-expanded="${pfFnt}"><b>Tipografía</b><span>${(FUENTES.find(a=>a[0]==p.fnt)||FUENTES[0])[1]} <i aria-hidden="true">${pfFnt?'▾':'▸'}</i></span></button>${pfFnt?`<small class="sub">Solo se ve en tu nombre de la clasificación global. Normal y Pricedown son gratis; el resto, ${coinIcon}${Cromos.FUENTE_PRECIO} cada una.</small>${pfMsg&&/otra vez|monedas|Comprada/.test(pfMsg)?`<small class="sub"><b>${pfMsg}</b></small>`:''}<div class="pffn">${FUENTES.map(f=>{const own=fuenteTiene(me,f[0]),pr=Cromos.FUENTE_PRECIO;return `<button class="${p.fnt==f[0]?'on':''}${own?'':' lock'}" data-pffnt="${f[0]}"><span class="pfs" style="${pfStyle(f[0])}">${P[x]}</span><small>${f[1]} · ${own?(p.fnt==f[0]?'✓ puesta':f[0]?'tuya':'gratis'):pfBuy==f[0]?'¿Comprar? '+coinIcon+pr:coinIcon+pr}</small></button>`}).join('')}</div>`:''}</div>
-  <div class="card pfform"><b>Sesión</b><button class="pfout" data-pflogout="1">⏻ Cerrar sesión</button></div>`;
+  <div class="card pfform"><button class="pffold" data-pffold="1" aria-expanded="${pfFnt}"><b>Tipografía</b><span>${(FUENTES.find(a=>a[0]==p.fnt)||FUENTES[0])[1]} <i aria-hidden="true">${pfFnt?'▾':'▸'}</i></span></button>${pfFnt?`<small class="sub">Solo se ve en tu nombre de la clasificación global. Normal y Pricedown son gratis; el resto, ${coinIcon}${Cromos.FUENTE_PRECIO} cada una.</small>${pfMsg&&/otra vez|monedas|Comprada/.test(pfMsg)?`<small class="sub"><b>${pfMsg}</b></small>`:''}<div class="pffn">${FUENTES.map(f=>{const own=fuenteTiene(me,f[0]),pr=Cromos.FUENTE_PRECIO;return `<button class="${p.fnt==f[0]?'on':''}${own?'':' lock'}" data-pffnt="${f[0]}"><span class="pfs" style="${pfStyle(f[0])}">${P[x]}</span><small>${f[1]} · ${own?(p.fnt==f[0]?'✓ puesta':f[0]?'tuya':'gratis'):pfBuy==f[0]?'¿Comprar? '+coinIcon+pr:coinIcon+pr}</small></button>`}).join('')}</div>`:''}</div>`;
   return h}
 // ENCUESTAS (menú de tu nombre): "¿A quién apoyarías en este partido?" Cada duelo (A-B = B-A) sale una sola vez por jugador.
 // Se guarda en S.cro como "en.<jugador>.<A>_<B>" (códigos en orden alfabético) = [equipo elegido, hora]. El motor de cromos ignora estas claves.
 const enPair=(a,b)=>[a,b].sort().join('_');
 let enCur=null,enDone=null,enT=0,enRst=false;
 function enVotes(pair){const r={};Object.keys(S.cro).forEach(k=>{const p=k.split('.');if(p[0]!=='en'||p[2]!==pair)return;const x=+p[1],v=S.cro[k];if(!(x>=0&&x<P.length)||!Array.isArray(v)||!pair.split('_').includes(v[0]))return;r[x]=v[0]});return r}
-function enMine(){const o={};Object.keys(S.cro).forEach(k=>{const p=k.split('.');if(p[0]==='en'&&+p[1]===me&&Array.isArray(S.cro[k])&&p[2])o[p[2]]=S.cro[k][0]});return o}
+function enMine(x=me){const o={};Object.keys(S.cro).forEach(k=>{const p=k.split('.');if(p[0]==='en'&&+p[1]===x&&Array.isArray(S.cro[k])&&p[2])o[p[2]]=S.cro[k][0]});return o}
 function enNext(excl){const mine=enMine(),ts=Object.keys(T),left=[];for(let i=0;i<ts.length;i++)for(let j=i+1;j<ts.length;j++)if(!mine[enPair(ts[i],ts[j])]&&enPair(ts[i],ts[j])!==excl)left.push([ts[i],ts[j]]);
   if(!left.length)return null;const q=left[Math.floor(Math.random()*left.length)];return Math.random()<.5?q:[q[1],q[0]]}
 function enLast(){let best=null;Object.keys(S.cro).forEach(k=>{const p=k.split('.');if(p[0]==='en'&&+p[1]===me&&Array.isArray(S.cro[k])&&(!best||(+S.cro[k][1]||0)>=best.t))best={k,pair:p[2],t:+S.cro[k][1]||0}});return best}
@@ -1690,6 +1695,9 @@ function enSkip(){if(!enCur||enDone)return;const n=enNext(enPair(enCur[0],enCur[
 function enReset(){Object.keys(S.cro).forEach(k=>{const p=k.split('.');if(p[0]==='en'&&+p[1]===me){delete S.cro[k];touch('del','cro',k)}});persist();enCur=null;enDone=null;enRst=false}
 function enVote(code){if(me===null||!enCur||enDone)return;const[a,b]=enCur,pair=enPair(a,b);if(code!==a&&code!==b)return;
   const key='en.'+me+'.'+pair,v=[code,Date.now()];S.cro[key]=v;touch('set','cro',key,v);persist();enDone=code}
+function enRanking(x){const st={};Object.entries(enMine(x)).forEach(([pair,w])=>pair.split('_').forEach(c=>{if(!T[c])return;(st[c]=st[c]||{w:0,n:0}).n++;if(c===w)st[c].w++}));
+  return Object.entries(st).map(([c,o])=>({c,...o,p:Math.round(o.w/o.n*100)})).sort((x,y)=>y.p-x.p||(x.p>=50?y.n-x.n:x.n-y.n)||T[x.c].localeCompare(T[y.c],'es'))}
+const enRankHTML=rk=>'<div class="enrank">'+rk.map((o,i)=>`<div class="enr"><span class="pos">${i+1}</span><span class="enc sm">${shirt(o.c)}</span><span class="enn">${T[o.c]}</span><span class="enp"><b>${o.p}%</b><small>${o.w} de ${o.n}</small></span></div>`).join('')+'</div>';
 function encuestasView(){
   const hd=`<header class="top"><h1>Encuestas</h1><div style="display:flex;gap:6px"><button class="adm" data-enback="1">‹ Volver</button></div></header>`;
   if(me===null)return hd+'<p class="sub">Entra con tu nombre para responder encuestas.</p>';
@@ -1703,9 +1711,8 @@ function encuestasView(){
   const nm=Object.keys(mine).length,pend=enCur&&!enDone;
   h+=`<div class="enbar"><button data-enundo="1" ${nm?'':'disabled'}>‹ Atrás</button>${pend?'<button data-enskip="1">Saltar ›</button>':''}<button class="enrs" data-enrst="1" ${nm?'':'disabled'}>↺ Reiniciar</button></div>`
     +(enRst?`<div class="card enconf"><b>¿Borrar tus ${nm} respuestas?</b><small class="sub">Se pierde tu ranking y todos los duelos vuelven a salir. No se puede deshacer.</small><div class="pfrow"><button data-enrst="0">Cancelar</button><button class="pfout" data-enrstok="1" style="flex:1">Sí, borrar todo</button></div></div>`:'');
-  const st={};Object.entries(mine).forEach(([pair,w])=>pair.split('_').forEach(c=>{if(!T[c])return;(st[c]=st[c]||{w:0,n:0}).n++;if(c===w)st[c].w++}));
-  const rk=Object.entries(st).map(([c,o])=>({c,...o,p:Math.round(o.w/o.n*100)})).sort((x,y)=>y.p-x.p||(x.p>=50?y.n-x.n:x.n-y.n)||T[x.c].localeCompare(T[y.c],'es'));
-  h+=`<h2>Tu ranking de equipos</h2>`+(rk.length?'<div class="enrank">'+rk.map((o,i)=>`<div class="enr"><span class="pos">${i+1}</span><span class="enc sm">${shirt(o.c)}</span><span class="enn">${T[o.c]}</span><span class="enp"><b>${o.p}%</b><small>${o.w} de ${o.n}</small></span></div>`).join('')+'</div>':'<p class="sub">Responde duelos y aquí irá saliendo tu ranking: el % de veces que eliges a cada equipo cuando lo comparas.</p>');
+  const rk=enRanking(me);
+  h+=`<h2>Tu ranking de equipos</h2>`+(rk.length?enRankHTML(rk):'<p class="sub">Responde duelos y aquí irá saliendo tu ranking: el % de veces que eliges a cada equipo cuando lo comparas.</p>');
   return h+`<p class="sub">${Object.keys(mine).length} de ${Object.keys(T).length*(Object.keys(T).length-1)/2} duelos respondidos.</p>`}
 const views={
 perfil(){return perfilView()},
@@ -1805,7 +1812,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('button,input,label')
   (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(txt):Promise.reject()).then(ok).catch(()=>{const a=document.createElement('textarea');a.value=txt;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(_){}a.remove()});return}
 // Botón Entrar / tu nombre.
 if(b.id==='switch-me'){askPin();return}
-if(d.pfv!==undefined){pfWho=+d.pfv;pfMsg='';pfQ='';if(tab!=='perfil'&&tab!=='logros')pfPrev=tab;tab='perfil';render();scrollTo(0,0);return}
+if(d.pfv!==undefined){pfEdit=false;pfWho=+d.pfv;pfMsg='';pfQ='';if(tab!=='perfil'&&tab!=='logros')pfPrev=tab;tab='perfil';render();scrollTo(0,0);return}
 if(d.pfback){if(d.pfback==='logros'){pfWho=lgWho===null?me:lgWho;tab='perfil';lgSnap=null}else{tab=pfPrev||'tabla';pfWho=null}render();scrollTo(0,0);return}
 if(d.lgopen){tab='logros';lgWho=+d.lgopen;lgSnap=null;lastPack=null;render();scrollTo(0,0);return}
 if(d.pfswitch){render();askPin();return}
@@ -1820,6 +1827,8 @@ if(d.enrst!==undefined){enRst=d.enrst=='1';render();return}
 if(d.enrstok){enReset();render();scrollTo(0,0);return}
 if(d.ennext){enCur=null;enDone=null;render();scrollTo(0,0);return}
 if(d.enback){tab=pfPrev||'tabla';enCur=null;enDone=null;render();scrollTo(0,0);return}
+if(d.pfedit!==undefined){pfEdit=d.pfedit=='1';pfMsg='';render();return}
+if(d.pfen){pfEn=!pfEn;render();return}
 if(d.pffold){pfFnt=!pfFnt;render();return}
 if(d.pfbio){if(me===null)return;const b=document.getElementById('pfbio').value.replace(/\r/g,'').replace(/\n{3,}/g,'\n\n').trim().slice(0,BIO_MAX);pfSet({bio:b});pfMsg='Bio guardada ✓';render();return}
 if(d.pffnt!==undefined){const f=d.pffnt;if(me===null||!fuenteOk(f))return;
@@ -1858,7 +1867,7 @@ if(b.dataset.menuclose){menuOpen=false;render();return}
 if(b.dataset.menugo){const g=b.dataset.menugo;menuOpen=false;
   if(g==='avisos'){pushOpen=true;pushMsg='';render()}
   else if(g==='encuestas'){if(tab!=='perfil'&&tab!=='logros'&&tab!=='encuestas')pfPrev=tab;enCur=null;enDone=null;tab='encuestas';render();scrollTo(0,0)}
-  else if(g==='perfil'){pfWho=me;pfMsg='';pfQ='';if(tab!=='perfil'&&tab!=='logros')pfPrev=tab;tab='perfil';render();scrollTo(0,0)}
+  else if(g==='perfil'){pfEdit=false;pfWho=me;pfMsg='';pfQ='';if(tab!=='perfil'&&tab!=='logros')pfPrev=tab;tab='perfil';render();scrollTo(0,0)}
   else if(g==='admin'){tab='admin';render();scrollTo(0,0)}
   else{render();askPin()}
   return}
