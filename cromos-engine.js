@@ -6,6 +6,7 @@
      "s.<x>.<uid>" = [id cromo, cantidad, ts]       → x vende repetidos (cobra cantidad × valor de su rareza)
      "d.<x>.<AAAA-MM-DD>" = [día de racha 1-7, monedas, [3 ids de cromo], ts]   → sobre diario gratis de x (una clave por día: no se puede cobrar dos veces)
      "w.<x>.<AAAA-MM-DD>.<n>" = [premio, valor, [ids de cromo], ts]   → tirada de la ruleta diaria. n="0" es la gratis del día (una por día); n que empieza por «c» es una tirada comprada con monedas (5.º dato del evento = precio, que se resta del saldo); cualquier otro n es una tirada extra que gasta 1 ticket (si no tiene, se ignora). Premios: nada, monedas (valor = monedas), ticket (+1 ticket), cromo (1 jugador), sobre (valor = tipo de sobre, gratis).
+     "fo.<x>.<idFuente>" = [ts, precio]   → x compra una tipografía de perfil (id = letras minúsculas, cifras y guiones); paga el precio que figura en el evento (FUENTE_PRECIO por defecto).
      "m.<x>.<uid>" = [objeto, ts, precio]   → x compra en la tienda de Apuestas un objeto ("seguro" o "boost<N>", p. ej. "boost2"); paga el precio que figura en el evento.
      "t.<x>.<uid>" = [tipo, y, id que da x, id que pide x | precio, ts]   → x ofrece a y (tipo: "dar" regala, "cambio" intercambia 1 por 1, "venta" cobra el precio que ponga x, incluso 0)
      "u.<z>.<uid>" = [acción, ts, x]   → z responde a la oferta t.x.uid: "ok" (acepta y), "no" (rechaza y) o "x" (cancela x). Al aceptar se comprueba EN ESE MOMENTO que quien da tiene el cromo repetido (≥2); si no, la oferta queda "fallida".
@@ -24,6 +25,7 @@
   function premioPack(tipo){var t=REC[tipo];if(!t)return null;var T=0,i;t.forEach(function(q){T+=q.peso});var r=rnd()*T,q=t[t.length-1];for(i=0;i<t.length;i++){r-=t[i].peso;if(r<0){q=t[i];break}}
     return q.k==='boost'?['boost',q.mult]:q.k==='seguro'?['seguro',0]:[q.k,q.valor]}
   // Tienda de Apuestas: precios por defecto (el admin puede cambiarlos). boost<N> = boost ×N para cualquier equipo.
+  var FUENTE_PRECIO=100;
   var TIENDA=[['seguro',450],['boost2',150],['boost5',300],['boost10',400]];
   function objetoOk(o){return o==='seguro'||/^boost([2-9]|[1-9]\d)$/.test(o)}
   var RAREZAS=['Rotación','Titular','Estrella','Crack','Ídolo'];
@@ -140,6 +142,7 @@ var poolAll=pool,ext=pool.filter(function(c){return COMBO.indexOf(c.k)>=0});pool
     var ev=[],ofe={};for(var k in (cro||{})){var p=k.split('.'),v=cro[k],x=+p[1];if(!(x>=0&&x<nJug)||!Array.isArray(v))continue;
       if(p[0]==='p'&&SOBRES[v[0]]&&Array.isArray(v[1])&&(v[1].length===SOBRES[v[0]].n||(v[1].length===5&&ANTIGUO[v[0]]))&&v[1].every(function(i){return rar[i]}))ev.push({t:'p',x:x,v:v,ts:+v[2]||0,k:k});
       else if(p[0]==='m'&&p[2]&&objetoOk(v[0])&&v[2]>=0&&v[2]<=1000000&&v[2]%1===0)ev.push({t:'m',x:x,v:v,ts:+v[1]||0,k:k});
+      else if(p[0]==='fo'&&/^[a-z0-9-]{1,30}$/.test(p[2]||'')&&precioOk(v[1]))ev.push({t:'f',x:x,v:v,ts:+v[0]||0,k:k,n:p[2]});
       else if(p[0]==='s'&&rar[v[0]]&&v[1]>0&&v[1]%1===0)ev.push({t:'s',x:x,v:v,ts:+v[2]||0,k:k});
       else if(p[0]==='t'&&p[2]&&(v[0]==='dar'||v[0]==='cambio'||v[0]==='venta')&&v[1]>=0&&v[1]<nJug&&v[1]%1===0&&v[1]!==x&&rar[v[2]]&&(v[0]==='dar'||(v[0]==='cambio'?!!rar[v[3]]:v[3]>=0&&v[3]<=1000000&&v[3]%1===0)))ev.push({t:'t',x:x,v:v,ts:+v[4]||0,k:k,uid:p[2]});
       else if(p[0]==='u'&&p[2]&&(v[0]==='ok'||v[0]==='no'||v[0]==='x')&&v[2]>=0&&v[2]<nJug)ev.push({t:'u',x:x,v:v,ts:+v[1]||0,k:k,uid:p[2]});
@@ -147,7 +150,7 @@ var poolAll=pool,ext=pool.filter(function(c){return COMBO.indexOf(c.k)>=0});pool
       else if(p[0]==='w'&&/^\d{4}-\d\d-\d\d$/.test(p[2])&&/^[0-9a-z]{1,12}$/.test(p[3]||'')&&premioOk(v,rar)&&(p[3].charAt(0)!=='c'||precioOk(v[4])))ev.push({t:'w',x:x,v:v,ts:+v[3]||0,k:k,n:p[3]});
       else if(p[0]==='d'&&/^\d{4}-\d\d-\d\d$/.test(p[2])&&DIARIO[v[0]-1]&&v[1]>=DIARIO[v[0]-1].coins[0]&&v[1]<=DIARIO[v[0]-1].coins[1]&&Array.isArray(v[2])&&v[2].length===3&&v[2].every(function(i){return rar[i]}))ev.push({t:'d',x:x,v:v,ts:+v[3]||0,k:k})}
     ev.sort(function(a,b){return a.ts-b.ts||(a.k<b.k?-1:1)});
-    var inv=[],gasto=[],ventas=[],sobres=[],bonus=[],trato=[],tickets=[],items=[];for(var i=0;i<nJug;i++){tickets.push(0);items.push([]);inv.push({});gasto.push(0);ventas.push(0);sobres.push(0);bonus.push(0);trato.push(0)}
+    var inv=[],gasto=[],ventas=[],sobres=[],bonus=[],trato=[],tickets=[],items=[],fuentes=[];for(var i=0;i<nJug;i++){fuentes.push([]);tickets.push(0);items.push([]);inv.push({});gasto.push(0);ventas.push(0);sobres.push(0);bonus.push(0);trato.push(0)}
     ev.forEach(function(e){var I=inv[e.x];
       if(e.t==='t'){ofe[e.x+'.'+e.uid]={uid:e.uid,from:e.x,to:e.v[1],tipo:e.v[0],give:e.v[2],extra:e.v[3],ts:e.ts,estado:'abierta'};return}
       if(e.t==='u'){var o=ofe[e.v[2]+'.'+e.uid];if(!o||o.estado!=='abierta')return;
@@ -164,13 +167,14 @@ var poolAll=pool,ext=pool.filter(function(c){return COMBO.indexOf(c.k)>=0});pool
         if(e.v[0]==='monedas')bonus[e.x]+=e.v[1];else if(e.v[0]==='ticket')tickets[e.x]+=e.v[1];
         else if(e.v[0]==='boost'){var bb=e.v[1].split('|');items[e.x].push({id:e.k,k:'boost',m:+bb[0],eq:bb[1]})}else if(e.v[0]==='seguro')items[e.x].push({id:e.k,k:'seguro'});e.v[2].forEach(function(id){I[id]=(I[id]||0)+1});return}
       if(e.t==='m'){bonus[e.x]-=e.v[2];if(e.v[0]==='seguro')items[e.x].push({id:e.k,k:'seguro'});else items[e.x].push({id:e.k,k:'boost',m:+e.v[0].slice(5),eq:''});return}
+      if(e.t==='f'){if(fuentes[e.x].indexOf(e.n)<0){fuentes[e.x].push(e.n);bonus[e.x]-=e.v[1]}return}
       if(e.t==='g'){bonus[e.x]+=e.v[0];e.v[1].forEach(function(id){I[id]=(I[id]||0)+1});return}
       if(e.t==='d'){bonus[e.x]+=e.v[1];e.v[2].forEach(function(id){I[id]=(I[id]||0)+1});return}
       if(e.t==='p'&&recOk(e.v[3])){var rw=e.v[3];if(rw[0]==='monedas')bonus[e.x]+=rw[1];else if(rw[0]==='ticket')tickets[e.x]+=rw[1];else if(rw[0]==='seguro')items[e.x].push({id:e.k+'#r',k:'seguro'});else items[e.x].push({id:e.k+'#r',k:'boost',m:rw[1],eq:''})}
       if(e.t==='p'){gasto[e.x]+=(e.v[1].length===5&&ANTIGUO[e.v[0]])?ANTIGUO[e.v[0]]:SOBRES[e.v[0]].precio;sobres[e.x]++;e.v[1].forEach(function(id){I[id]=(I[id]||0)+1})}
       else{var id=e.v[0],n=Math.min(e.v[1],(I[id]||0)-1);if(n<=0)return;I[id]-=n;ventas[e.x]+=n*VENTA[rar[id]]}});
-    return{inv:inv,tickets:tickets,items:items,gasto:gasto,ventas:ventas,sobres:sobres,bonus:bonus,trato:trato,ofertas:ofe,neto:gasto.map(function(g,i){return g-ventas[i]})}}
-  root.Cromos={RAREZAS:RAREZAS,SOBRES:SOBRES,DIARIO:DIARIO,abrirDiario:abrirDiario,REGALOS:REGALOS,RULETA:RULETA,REC:REC,premioPack:premioPack,recOk:recOk,TIENDA:TIENDA,objetoOk:objetoOk,claveCompra:function(x,u){return'm.'+x+'.'+u},casillas:casillas,TIPOS_CROMO:TIPOS_CROMO,RULETA_PRECIO:RULETA_PRECIO,precioOk:precioOk,casillaOk:casillaOk,abrirRuleta:abrirRuleta,claveRuleta:function(x,fecha,n){return'w.'+x+'.'+fecha+'.'+(n||'0')},abrirRegalo:abrirRegalo,claveRegalo:function(x,n){return'g.'+x+'.'+n},claveDiario:function(x,fecha){return'd.'+x+'.'+fecha},VENTA:VENTA,abrirSobre:abrirSobre,derivar:derivar,uid:uid,
+    return{inv:inv,tickets:tickets,items:items,fuentes:fuentes,gasto:gasto,ventas:ventas,sobres:sobres,bonus:bonus,trato:trato,ofertas:ofe,neto:gasto.map(function(g,i){return g-ventas[i]})}}
+  root.Cromos={RAREZAS:RAREZAS,SOBRES:SOBRES,DIARIO:DIARIO,abrirDiario:abrirDiario,REGALOS:REGALOS,RULETA:RULETA,REC:REC,premioPack:premioPack,recOk:recOk,TIENDA:TIENDA,FUENTE_PRECIO:FUENTE_PRECIO,objetoOk:objetoOk,claveCompra:function(x,u){return'm.'+x+'.'+u},casillas:casillas,TIPOS_CROMO:TIPOS_CROMO,RULETA_PRECIO:RULETA_PRECIO,precioOk:precioOk,casillaOk:casillaOk,abrirRuleta:abrirRuleta,claveRuleta:function(x,fecha,n){return'w.'+x+'.'+fecha+'.'+(n||'0')},abrirRegalo:abrirRegalo,claveRegalo:function(x,n){return'g.'+x+'.'+n},claveDiario:function(x,fecha){return'd.'+x+'.'+fecha},VENTA:VENTA,abrirSobre:abrirSobre,derivar:derivar,uid:uid,
     claveSobre:function(x,id){return'p.'+x+'.'+id},claveVenta:function(x,id){return's.'+x+'.'+id},claveOferta:function(x,id){return't.'+x+'.'+id},claveResp:function(z,id){return'u.'+z+'.'+id},
     repetidos:function(inv){var o=[];for(var id in inv)if(inv[id]>1)o.push([id,inv[id]-1]);return o}};
   if(typeof module!=='undefined')module.exports=root.Cromos;

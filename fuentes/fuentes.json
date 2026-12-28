@@ -1,0 +1,182 @@
+[
+{
+"id": "adelia",
+"n": "Adelia",
+"up": 0,
+"sa": 0.89
+},
+{
+"id": "aquiline",
+"n": "Aquiline",
+"up": 0,
+"sa": 0.85
+},
+{
+"id": "bandsnap",
+"n": "Bandsnap",
+"up": 0,
+"sa": 1.3
+},
+{
+"id": "cowboys",
+"n": "Bleeding Cowboys",
+"up": 0,
+"sa": 1.18
+},
+{
+"id": "campus",
+"n": "Campus",
+"up": 1,
+"sa": 0.86
+},
+{
+"id": "cloister",
+"n": "Cloister",
+"up": 0,
+"sa": 1.21
+},
+{
+"id": "collegiate",
+"n": "Collegiate",
+"up": 0,
+"sa": 0.96
+},
+{
+"id": "collegiate-black",
+"n": "Collegiate Black",
+"up": 0,
+"sa": 0.96
+},
+{
+"id": "collegiate-outline",
+"n": "Collegiate Outline",
+"up": 0,
+"sa": 0.96
+},
+{
+"id": "collegiate-inside",
+"n": "Collegiate Inside",
+"up": 0,
+"sa": 1.02
+},
+{
+"id": "creamcake",
+"n": "Cream Cake",
+"up": 0,
+"sa": 1.5
+},
+{
+"id": "creamcake-bold",
+"n": "Cream Cake Bold",
+"up": 0,
+"sa": 1.43
+},
+{
+"id": "jambo",
+"n": "DK Jambo",
+"up": 0,
+"sa": 1.09
+},
+{
+"id": "ethnocentric",
+"n": "Ethnocentric",
+"up": 0,
+"sa": 0.69
+},
+{
+"id": "minecrafter",
+"n": "Minecrafter",
+"up": 0,
+"sa": 0.92
+},
+{
+"id": "minecrafter-alt",
+"n": "Minecrafter Alt",
+"up": 0,
+"sa": 0.92
+},
+{
+"id": "moduley",
+"n": "Moduley",
+"up": 0,
+"sa": 1.5
+},
+{
+"id": "montreal",
+"n": "Montreal",
+"up": 0,
+"sa": 1.3
+},
+{
+"id": "moonstar",
+"n": "Moonstar",
+"up": 0,
+"sa": 1.13
+},
+{
+"id": "pricedown",
+"n": "Pricedown",
+"up": 0,
+"sa": 1.13
+},
+{
+"id": "samarkan",
+"n": "Samarkan",
+"up": 0,
+"sa": 1.03
+},
+{
+"id": "starborn",
+"n": "Starborn",
+"up": 0,
+"sa": 0.81
+},
+{
+"id": "superchips",
+"n": "Super Chips",
+"up": 0,
+"sa": 0.79
+},
+{
+"id": "wildeast",
+"n": "The Wildeast",
+"up": 0,
+"sa": 1.37
+},
+{
+"id": "vanillawhale",
+"n": "Vanilla Whale",
+"up": 0,
+"sa": 0.89
+},
+{
+"id": "docktrin",
+"n": "Docktrin",
+"up": 0,
+"sa": 1.14
+},
+{
+"id": "mangatemple",
+"n": "Manga Temple",
+"up": 0,
+"sa": 0.85
+},
+{
+"id": "mangatemple-bold",
+"n": "Manga Temple Bold",
+"up": 0,
+"sa": 0.8
+},
+{
+"id": "waltograph",
+"n": "Waltograph",
+"up": 0,
+"sa": 1.33
+},
+{
+"id": "waltograph-ui",
+"n": "Waltograph UI",
+"up": 0,
+"sa": 1.0
+}
+]

@@ -3,6 +3,7 @@
 <meta name="claude:search" content="Prototipo móvil de porras de fútbol en grupo para LaLiga. Se ponen marcadores, se ve la jornada con MVP y LVP, la clasificación y una pantalla de admin. Quiniela entre amigos.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="cromo.css?v=20261223z1">
+<link rel="stylesheet" href="fuentes/fuentes.css?v=20261228z1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap">
 <style>
 /* ESTILOS (el aspecto): colores, tamaños y cajas. Nada de aquí cambia lo que hace la app, solo cómo se ve. */
@@ -49,7 +50,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outlin
 .pfform{display:flex;flex-direction:column;gap:8px}.pfform input,.pfform select{width:100%}.pf2{display:grid;grid-template-columns:1fr 1.2fr;gap:8px}.pf2 input,.pf2 select{height:44px;border:1px solid var(--line,#d5ddd5);border-radius:12px;padding:0 10px;font-size:15px;background:#fff;box-sizing:border-box}.pfrow>button{flex:1}
 .pf2 label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:13px;min-width:0}.pflg{background:var(--card,#fff);border-radius:14px;margin:0 0 12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}.pfrow{display:flex;gap:8px}.pfrow input{flex:1;min-width:0}.pfrow .openb{width:auto;flex:none;padding:0 16px}
 .pfr{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px;border-radius:10px;margin-top:4px}.pfr .kit{width:26px;height:26px;flex:none}.pfr small{display:block;color:var(--mut);font-size:11px}
-.pffn{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pffn button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;font-size:20px;border-radius:12px;line-height:1.1;overflow:hidden}.pffn button.on{outline:3px solid #0b7a43}.pffn small{font:600 10px var(--b,sans-serif);color:var(--mut)}
+.pffn{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pffn button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 6px;font-size:20px;border-radius:12px;line-height:1.1;overflow:hidden;height:64px;min-width:0}.pffn .pfs{display:block;max-width:100%;height:26px;line-height:26px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.pffn button.lock .pfs{opacity:.75}.pffn small{font-size:11px;line-height:13px;white-space:nowrap}.pffn button.on{outline:3px solid #0b7a43}.pffn small{font:600 10px var(--b,sans-serif);color:var(--mut)}
 .mev{color:#9a6b00;font-size:12px}
 .pvsc{color:#c0392b}.live{color:#c0392b;font-weight:800;animation:lvp 1.4s infinite}@keyframes lvp{50%{opacity:.45}}.pick.prov b{opacity:.75}.pvbox{margin-top:8px;padding:8px 10px;border-radius:10px;background:#fdecea;border:1px dashed #e0a39c}.pvbox small{display:block;color:#a33;font-weight:700;margin-bottom:4px}.pvs{display:flex;align-items:center;gap:6px;justify-content:center;flex-wrap:wrap}.pvs .step button{width:36px}.pvs .link{margin-left:8px}.pvtg{width:100%;margin:8px 0;border:1px solid #e0a39c;background:#fdecea;color:#a33;border-radius:10px;padding:8px;font-weight:700;font-size:13px}.pvtg[aria-pressed=true]{background:#c0392b;color:#fff;border-color:#c0392b}.pvd{color:#c0392b;font-weight:800;font-size:12px}
 /* PORRAS DE TODOS en cada partido (pestaña Jornada). */
@@ -288,7 +289,7 @@ nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20
 <div id="app"></div>
 <!-- Barra de pestañas de abajo (también la rellena el JavaScript). -->
 <nav id="nav"></nav>
-<script src="cromos-engine.js?v=20261224z5"></script>
+<script src="cromos-engine.js?v=20261228z1"></script>
 <script src="cromo.js?v=20261223z1"></script>
 <script src="logros.js?v=20261225z1"></script>
 <script src="eurovision.js?v=20261223z2"></script>
@@ -1627,20 +1628,17 @@ function evAct(a){evClear();const G=evCalc(),n=G.steps.length,np=P.length;
 //  Solo el propio jugador lo cambia. El apodo sustituye al nombre en toda la app (P[x]); la identidad sigue siendo el número, así que nada se rompe.
 //  La tipografía solo se aplica al nombre en la clasificación global. Fuentes propias: súbelas a /fuentes/ y añádelas a FUENTES_PROPIAS.
 const NICK_RE=/^[\p{L}\p{N} _.\-']{2,14}$/u;
-const FUENTES=[['','Normal',''],['Bebas Neue','Bebas Neue','Bebas+Neue'],['Anton','Anton','Anton'],['Bangers','Bangers','Bangers'],['Pacifico','Pacifico','Pacifico'],['Lobster','Lobster','Lobster'],['Permanent Marker','Permanent Marker','Permanent+Marker'],['Caveat','Caveat','Caveat:wght@700'],['Orbitron','Orbitron','Orbitron:wght@700'],['Press Start 2P','Press Start 2P','Press+Start+2P'],['Righteous','Righteous','Righteous'],['Russo One','Russo One','Russo+One'],['Rubik Mono One','Rubik Mono One','Rubik+Mono+One'],['Playfair Display','Playfair Display','Playfair+Display:wght@800']];
-const FUENTES_PROPIAS=[]; // [['id','Nombre visible','archivo.woff2'], …] → se cargan desde fuentes/archivo
-const fuenteOk=f=>!f||FUENTES.some(a=>a[0]==f)||FUENTES_PROPIAS.some(a=>a[0]==f);
-const pfGet=x=>{const v=S.cro['pf.'+x]||[];return{nick:typeof v[0]=='string'?v[0].trim():'',eq:typeof v[1]=='string'&&T[v[1]]?v[1]:'',jug:typeof v[2]=='string'&&CRB[v[2]]?v[2]:'',fnt:typeof v[3]=='string'&&fuenteOk(v[3])?v[3]:''}};
+const FUENTES=[['','Normal',0]].concat([["adelia","Adelia",0],["aquiline","Aquiline",0],["bandsnap","Bandsnap",0],["cowboys","Bleeding Cowboys",0],["campus","Campus",1],["cloister","Cloister",0],["collegiate","Collegiate",0],["collegiate-black","Collegiate Black",0],["collegiate-outline","Collegiate Outline",0],["collegiate-inside","Collegiate Inside",0],["creamcake","Cream Cake",0],["creamcake-bold","Cream Cake Bold",0],["jambo","DK Jambo",0],["ethnocentric","Ethnocentric",0],["minecrafter","Minecrafter",0],["minecrafter-alt","Minecrafter Alt",0],["moduley","Moduley",0],["montreal","Montreal",0],["moonstar","Moonstar",0],["pricedown","Pricedown",0],["samarkan","Samarkan",0],["starborn","Starborn",0],["superchips","Super Chips",0],["wildeast","The Wildeast",0],["vanillawhale","Vanilla Whale",0],["docktrin","Docktrin",0],["mangatemple","Manga Temple",0],["mangatemple-bold","Manga Temple Bold",0],["waltograph","Waltograph",0],["waltograph-ui","Waltograph UI",0]]); // [id, nombre, solo mayúsculas]. Los archivos y sus ajustes de tamaño están en fuentes/ (scripts/gen_fuentes.py)
+const FUENTES_GRATIS=['','pricedown']; // el resto cuesta Cromos.FUENTE_PRECIO monedas
+const fuenteOk=f=>!f||FUENTES.some(a=>a[0]==f);
+const fuenteTiene=(x,f)=>!f||FUENTES_GRATIS.includes(f)||(()=>{const v=S.cro['fo.'+x+'.'+f];return Array.isArray(v)&&v[1]>=0&&v[1]%1===0})();
+const pfGet=x=>{const v=S.cro['pf.'+x]||[];return{nick:typeof v[0]=='string'?v[0].trim():'',eq:typeof v[1]=='string'&&T[v[1]]?v[1]:'',jug:typeof v[2]=='string'&&CRB[v[2]]?v[2]:'',fnt:typeof v[3]=='string'&&fuenteOk(v[3])&&fuenteTiene(x,v[3])?v[3]:''}};
 function pfApply(){P.forEach((_,x)=>{const n=pfGet(x).nick;P[x]=n&&NICK_RE.test(n)?n:P0[x]})}
-const pfLoaded=new Set();
-function pfFonts(){const want=new Set();P.forEach((_,x)=>{const f=pfGet(x).fnt;if(f)want.add(f)});if(tab=='perfil')FUENTES.forEach(a=>a[0]&&want.add(a[0]));
-  want.forEach(f=>{if(pfLoaded.has(f))return;pfLoaded.add(f);const g=FUENTES.find(a=>a[0]==f),o=FUENTES_PROPIAS.find(a=>a[0]==f);
-    if(g){const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+g[2]+'&display=swap';document.head.appendChild(l)}
-    else if(o){const s=document.createElement('style');s.textContent=`@font-face{font-family:"${o[0]}";src:url("fuentes/${o[2]}");font-display:swap}`;document.head.appendChild(s)}})}
-const pfStyle=f=>f?`font-family:'${f}',var(--d),sans-serif`:'';
+function pfFonts(){}  // las tipografías se declaran en fuentes/fuentes.css; el navegador solo descarga las que se usan
+const pfStyle=f=>{if(!f)return '';const u=(FUENTES.find(a=>a[0]==f)||[])[2];return `font-family:'pf-${f}',var(--d),sans-serif;${u?'text-transform:uppercase;':''}font-weight:400`};
 // Nombre con la tipografía elegida (solo para la clasificación global).
 const pfNick=x=>{const p=pfGet(x);return `<button class="pfn" data-pfv="${x}" aria-label="Ver el perfil de ${P[x]}"><span style="${pfStyle(p.fnt)}">${P[x]}</span></button>`};
-let pfWho=null,pfPrev='tabla',pfQ='',pfMsg='';
+let pfWho=null,pfPrev='tabla',pfQ='',pfMsg='',pfBuy='';
 function pfSet(patch){if(me===null)return;const c=pfGet(me),n={...c,...patch},key='pf.'+me,v=[n.nick,n.eq,n.jug,n.fnt,Date.now()];S.cro[key]=v;touch('set','cro',key,v);persist();pfApply()}
 function pfNickSave(raw){const n=raw.trim().replace(/\s+/g,' ');
   if(n===''||n===P0[me]){pfSet({nick:''});pfMsg='Apodo restablecido ✓';return}
@@ -1664,7 +1662,7 @@ function perfilView(){const x=pfWho===null?(me===null?0:me):pfWho,mine=x===me&&m
   <div class="card pfform"><div class="pf2"><label>Equipo favorito<select id="pfeq" aria-label="Equipo favorito"><option value="">Ninguno</option>${Object.entries(T).sort((a,b)=>a[1].localeCompare(b[1],'es')).map(([k,n])=>`<option value="${k}" ${p.eq==k?'selected':''}>${n}</option>`).join('')}</select></label>
    <label>Futbolista favorito<input id="pfq" value="${pfQ.replace(/"/g,'&quot;')}" placeholder="Escribe su nombre…" autocomplete="off"></label></div><div id="pfres">${pfResults()}</div></div>
   <button class="mitem pflg" data-lgopen="1"><span class="mic" aria-hidden="true">🏆</span><span><b>Logros</b><small>${LGS&&LGS.nw.length?`<span class="ndot2">${LGS.nw.length} nuevo${LGS.nw.length>1?'s':''}</span> · `:''}${lg?lg+' desbloqueados':'Tus insignias'}</small></span><i aria-hidden="true">›</i></button>
-  <div class="card pfform"><b>Tipografía</b><small class="sub">Solo se ve en tu nombre de la clasificación global.</small><div class="pffn">${FUENTES.concat(FUENTES_PROPIAS).map(f=>`<button class="${p.fnt==f[0]?'on':''}" data-pffnt="${f[0].replace(/"/g,'')}" style="${pfStyle(f[0])}">${f[0]?P[x]:'Normal'}<small>${f[1]}</small></button>`).join('')}</div></div>
+  <div class="card pfform"><b>Tipografía</b><small class="sub">Solo se ve en tu nombre de la clasificación global. Normal y Pricedown son gratis; el resto, ${coinIcon}${Cromos.FUENTE_PRECIO} cada una.</small>${pfMsg&&/otra vez|monedas|Comprada/.test(pfMsg)?`<small class="sub"><b>${pfMsg}</b></small>`:''}<div class="pffn">${FUENTES.map(f=>{const own=fuenteTiene(me,f[0]),pr=Cromos.FUENTE_PRECIO;return `<button class="${p.fnt==f[0]?'on':''}${own?'':' lock'}" data-pffnt="${f[0]}"><span class="pfs" style="${pfStyle(f[0])}">${P[x]}</span><small>${f[1]} · ${own?(p.fnt==f[0]?'✓ puesta':f[0]?'tuya':'gratis'):pfBuy==f[0]?'¿Comprar? '+coinIcon+pr:coinIcon+pr}</small></button>`}).join('')}</div></div>
   <div class="card pfform"><b>Sesión</b><div class="pfrow"><button data-pfswitch="1">👤 Cambiar de jugador</button><button data-pflogout="1">Cerrar sesión</button></div></div>`;
   return h}
 const views={
@@ -1775,7 +1773,11 @@ if(d.pflogout){me=null;try{localStorage.removeItem(ME_KEY)}catch(e){}if(tab==='a
 if(d.pfnick){pfNickSave(document.getElementById('pfnick').value);render();return}
 if(d.pfjug){pfSet({jug:d.pfjug});pfQ='';pfMsg='';render();return}
 if(d.pfjugx){pfSet({jug:''});render();return}
-if(d.pffnt!==undefined){pfSet({fnt:d.pffnt});render();return}
+if(d.pffnt!==undefined){const f=d.pffnt;if(me===null||!fuenteOk(f))return;
+  if(fuenteTiene(me,f)){pfBuy='';pfSet({fnt:f})}
+  else if(pfBuy!==f){pfBuy=f;pfMsg='Pulsa otra vez para comprarla.'}
+  else{const pr=Cromos.FUENTE_PRECIO;pfBuy='';if(econ().E[me].saldo<pr)pfMsg='No te llegan las monedas.';else{const key='fo.'+me+'.'+f,v=[Date.now(),pr];S.cro[key]=v;touch('set','cro',key,v);pfSet({fnt:f});pfMsg='Comprada ✓ y puesta'}}
+  render();return}
 // Cambio de pestaña (data-t). Admin solo para el admin; si ya estás en Admin, el botón vuelve a la pestaña anterior.
 if(d.t){lastPack=null;lgSnap=null;
   if(d.t==='admin'){
