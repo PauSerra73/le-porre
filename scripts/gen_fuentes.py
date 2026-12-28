@@ -11,6 +11,7 @@ R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fuentes")
 LISTA = json.load(open(os.path.join(R, "lista.json"), encoding="utf-8"))
 NOMBRES = ["AaronBTA", "Gloomy", "Metriqueo", "NRK", "Panto VI", "Pautist", "Sati", "Shettou"]
 REF_VIS, REF_AVG = 0.72, 0.56   # tamaño visual y anchura media (em) de la letra normal (Barlow Condensed)
+BOOST = {'ethnocentric': 1.15}   # ajuste manual por fuente (tamaño visual)
 ASC, DESC = 0.95, 0.27          # caja de línea común (em)
 css, meta = [], []
 for i, n, f, up in LISTA:
@@ -25,7 +26,7 @@ for i, n, f, up in LISTA:
     hm = t["hmtx"]; txt = "".join(NOMBRES)
     avg = sum(hm[cm[ord(c)]][0] for c in txt if ord(c) in cm) / upm / len(txt)
     sa = min(REF_VIS / vis, REF_AVG * 1.15 / avg, 1.5)
-    sa = max(sa, 0.5)
+    sa = max(sa, 0.5) * BOOST.get(i, 1)
     fmt = "opentype" if f.lower().endswith(".otf") else "truetype"
     css.append('@font-face{font-family:"pf-%s";src:url("%s") format("%s");font-display:swap;size-adjust:%d%%;ascent-override:%d%%;descent-override:%d%%;line-gap-override:0%%}' % (i, f, fmt, round(sa * 100), round(ASC / sa * 100), round(DESC / sa * 100)))
     meta.append({"id": i, "n": n, "up": up, "sa": round(sa, 2)})
