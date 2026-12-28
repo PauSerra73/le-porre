@@ -3,7 +3,7 @@
 <meta name="claude:search" content="Prototipo móvil de porras de fútbol en grupo para LaLiga. Se ponen marcadores, se ve la jornada con MVP y LVP, la clasificación y una pantalla de admin. Quiniela entre amigos.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="cromo.css?v=20261223z1">
-<link rel="stylesheet" href="fuentes/fuentes.css?v=20261228z1">
+<link rel="stylesheet" href="fuentes/fuentes.css?v=20261228z2">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap">
 <style>
 /* ESTILOS (el aspecto): colores, tamaños y cajas. Nada de aquí cambia lo que hace la app, solo cómo se ve. */
@@ -1628,7 +1628,7 @@ function evAct(a){evClear();const G=evCalc(),n=G.steps.length,np=P.length;
 //  Solo el propio jugador lo cambia. El apodo sustituye al nombre en toda la app (P[x]); la identidad sigue siendo el número, así que nada se rompe.
 //  La tipografía solo se aplica al nombre en la clasificación global. Fuentes propias: súbelas a /fuentes/ y añádelas a FUENTES_PROPIAS.
 const NICK_RE=/^[\p{L}\p{N} _.\-']{2,14}$/u;
-const FUENTES=[['','Normal',0]].concat([["adelia","Adelia",0],["aquiline","Aquiline",0],["bandsnap","Bandsnap",0],["cowboys","Bleeding Cowboys",0],["campus","Campus",1],["cloister","Cloister",0],["collegiate","Collegiate",0],["collegiate-black","Collegiate Black",0],["collegiate-outline","Collegiate Outline",0],["collegiate-inside","Collegiate Inside",0],["creamcake","Cream Cake",0],["creamcake-bold","Cream Cake Bold",0],["jambo","DK Jambo",0],["ethnocentric","Ethnocentric",0],["minecrafter","Minecrafter",0],["minecrafter-alt","Minecrafter Alt",0],["moduley","Moduley",0],["montreal","Montreal",0],["moonstar","Moonstar",0],["pricedown","Pricedown",0],["samarkan","Samarkan",0],["starborn","Starborn",0],["superchips","Super Chips",0],["wildeast","The Wildeast",0],["vanillawhale","Vanilla Whale",0],["docktrin","Docktrin",0],["mangatemple","Manga Temple",0],["mangatemple-bold","Manga Temple Bold",0],["waltograph","Waltograph",0],["waltograph-ui","Waltograph UI",0]]); // [id, nombre, solo mayúsculas]. Los archivos y sus ajustes de tamaño están en fuentes/ (scripts/gen_fuentes.py)
+const FUENTES=[['','Normal',0]].concat([["adelia","Adelia",0],["aquiline","Aquiline",0],["bandsnap","Bandsnap",0],["cowboys","Bleeding Cowboys",0],["campus","Campus",1],["cloister","Cloister",0],["collegiate","Collegiate",0],["creamcake","Cream Cake",0],["jambo","DK Jambo",0],["ethnocentric","Ethnocentric",0],["minecrafter-alt","Minecrafter Alt",0],["moduley","Moduley",0],["montreal","Montreal",0],["moonstar","Moonstar",0],["pricedown","Pricedown",0],["samarkan","Samarkan",0],["starborn","Starborn",0],["superchips","Super Chips",0],["wildeast","The Wildeast",0],["vanillawhale","Vanilla Whale",0],["docktrin","Docktrin",0],["mangatemple","Manga Temple",0],["waltograph","Waltograph",0]]); // [id, nombre, solo mayúsculas]. Los archivos y sus ajustes de tamaño están en fuentes/ (scripts/gen_fuentes.py)
 const FUENTES_GRATIS=['','pricedown']; // el resto cuesta Cromos.FUENTE_PRECIO monedas
 const fuenteOk=f=>!f||FUENTES.some(a=>a[0]==f);
 const fuenteTiene=(x,f)=>!f||FUENTES_GRATIS.includes(f)||(()=>{const v=S.cro['fo.'+x+'.'+f];return Array.isArray(v)&&v[1]>=0&&v[1]%1===0})();

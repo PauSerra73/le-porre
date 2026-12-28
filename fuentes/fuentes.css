@@ -5,14 +5,9 @@
 @font-face{font-family:"pf-campus";src:url("campus.ttf") format("truetype");font-display:swap;size-adjust:86%;ascent-override:110%;descent-override:31%;line-gap-override:0%}
 @font-face{font-family:"pf-cloister";src:url("cloister.ttf") format("truetype");font-display:swap;size-adjust:121%;ascent-override:78%;descent-override:22%;line-gap-override:0%}
 @font-face{font-family:"pf-collegiate";src:url("collegiate.ttf") format("truetype");font-display:swap;size-adjust:96%;ascent-override:99%;descent-override:28%;line-gap-override:0%}
-@font-face{font-family:"pf-collegiate-black";src:url("collegiate-black.ttf") format("truetype");font-display:swap;size-adjust:96%;ascent-override:99%;descent-override:28%;line-gap-override:0%}
-@font-face{font-family:"pf-collegiate-outline";src:url("collegiate-outline.ttf") format("truetype");font-display:swap;size-adjust:96%;ascent-override:99%;descent-override:28%;line-gap-override:0%}
-@font-face{font-family:"pf-collegiate-inside";src:url("collegiate-inside.ttf") format("truetype");font-display:swap;size-adjust:102%;ascent-override:93%;descent-override:27%;line-gap-override:0%}
 @font-face{font-family:"pf-creamcake";src:url("creamcake.otf") format("opentype");font-display:swap;size-adjust:150%;ascent-override:63%;descent-override:18%;line-gap-override:0%}
-@font-face{font-family:"pf-creamcake-bold";src:url("creamcake-bold.otf") format("opentype");font-display:swap;size-adjust:143%;ascent-override:67%;descent-override:19%;line-gap-override:0%}
 @font-face{font-family:"pf-jambo";src:url("jambo.otf") format("opentype");font-display:swap;size-adjust:109%;ascent-override:87%;descent-override:25%;line-gap-override:0%}
 @font-face{font-family:"pf-ethnocentric";src:url("ethnocentric.otf") format("opentype");font-display:swap;size-adjust:69%;ascent-override:138%;descent-override:39%;line-gap-override:0%}
-@font-face{font-family:"pf-minecrafter";src:url("minecrafter.ttf") format("truetype");font-display:swap;size-adjust:92%;ascent-override:103%;descent-override:29%;line-gap-override:0%}
 @font-face{font-family:"pf-minecrafter-alt";src:url("minecrafter-alt.ttf") format("truetype");font-display:swap;size-adjust:92%;ascent-override:103%;descent-override:29%;line-gap-override:0%}
 @font-face{font-family:"pf-moduley";src:url("moduley.otf") format("opentype");font-display:swap;size-adjust:150%;ascent-override:63%;descent-override:18%;line-gap-override:0%}
 @font-face{font-family:"pf-montreal";src:url("montreal.ttf") format("truetype");font-display:swap;size-adjust:130%;ascent-override:73%;descent-override:21%;line-gap-override:0%}
@@ -25,6 +20,4 @@
 @font-face{font-family:"pf-vanillawhale";src:url("vanillawhale.otf") format("opentype");font-display:swap;size-adjust:89%;ascent-override:107%;descent-override:30%;line-gap-override:0%}
 @font-face{font-family:"pf-docktrin";src:url("docktrin.ttf") format("truetype");font-display:swap;size-adjust:114%;ascent-override:83%;descent-override:24%;line-gap-override:0%}
 @font-face{font-family:"pf-mangatemple";src:url("mangatemple.ttf") format("truetype");font-display:swap;size-adjust:85%;ascent-override:111%;descent-override:32%;line-gap-override:0%}
-@font-face{font-family:"pf-mangatemple-bold";src:url("mangatemple-bold.ttf") format("truetype");font-display:swap;size-adjust:80%;ascent-override:119%;descent-override:34%;line-gap-override:0%}
 @font-face{font-family:"pf-waltograph";src:url("waltograph.otf") format("opentype");font-display:swap;size-adjust:133%;ascent-override:72%;descent-override:20%;line-gap-override:0%}
-@font-face{font-family:"pf-waltograph-ui";src:url("waltograph-ui.ttf") format("truetype");font-display:swap;size-adjust:100%;ascent-override:95%;descent-override:27%;line-gap-override:0%}
