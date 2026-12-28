@@ -171,7 +171,7 @@ nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20
 .evctl{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.evctl button{flex:1;min-width:110px}.evctl button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
 .evend{text-align:center;padding:22px 14px}.evtit{font:800 18px var(--d);text-transform:uppercase;opacity:.85}.evwin{font:800 34px/1.2 var(--d);color:#ffd54a;margin:6px 0}.evend p{margin:0;opacity:.85}
 .evintro .openb{margin-top:8px}.evopen{width:100%;margin:0 0 10px}
-.seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.tsrow{display:flex;gap:8px;align-items:stretch;position:relative;margin:12px 0}.tsrow .seg3{margin:0;flex:1;min-width:0}.kebab{flex:0 0 36px;padding:0;font-size:22px;font-weight:800;border-radius:12px}.kmenu{position:absolute;left:0;top:calc(100% + 4px);z-index:5;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.18);padding:4px}.kmenu button{border:0;background:none;white-space:nowrap;padding:0 14px}.seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
 .seg4{grid-template-columns:repeat(4,1fr);gap:6px}.seg4 button{padding-left:4px;padding-right:4px}
 .xibar{display:flex;gap:8px;margin:8px 0;align-items:stretch}.xibar select{flex:1;min-width:0}.xibar select,.xibar button{height:44px;min-height:0;box-sizing:border-box}.xibar button{flex:none;padding:0 12px;white-space:nowrap;display:flex;align-items:center;justify-content:center}
 .xip{position:relative;aspect-ratio:68/105;border-radius:12px;overflow:hidden;border:3px solid #eaf3ec;box-shadow:0 2px 8px rgba(0,0,0,.25);background:repeating-linear-gradient(180deg,#2e9b56 0 10%,#278a4a 10% 20%)}
@@ -948,9 +948,9 @@ function matchCard(j,i,kind,x){const m=J[j][i],mk=j+'.'+i,k=kind=='res'?mk:mk+'.
 const rounds=()=>`<div class="round"><button data-j="-1" aria-label="Jornada anterior" ${jor==0?'disabled':''}>‹</button><select id="jsel" aria-label="Jornada">${J.map((_,j)=>`<option value="${j}" ${j==jor?'selected':''}>${label(j)}</option>`).join('')}</select><button data-j="1" aria-label="Jornada siguiente" ${jor==J.length-1?'disabled':''}>›</button></div>`;
 // head: la cabecera de cada pantalla (título, subtítulo, botón Entrar/tu nombre, Admin y estado de sincronización).
 // tsegs: las tres subpestañas de Tabla (Clasificación · Miembros · Evolución).
-const tsegs=()=>`<div class="seg3">${[['clas','Clasificación'],['miembros','Miembros'],['evolucion','Evolución']].map(([k,l])=>`<button data-tsub="${k}" aria-pressed="${tsub==k}">${l}</button>`).join('')}</div>`;
+let kebab=false;
+const tsegs=()=>`<div class="tsrow"><button class="kebab" data-kebab="1" aria-label="Más opciones" aria-haspopup="menu" aria-expanded="${kebab}">⋮</button>${kebab?`<div class="kmenu" role="menu"><button role="menuitem" data-cm="mon">🪙 Ranking de monedas</button></div>`:''}<div class="seg3">${[['clas','Clasificación'],['miembros','Miembros'],['evolucion','Evolución']].map(([k,l])=>`<button data-tsub="${k}" aria-pressed="${tsub==k&&!(k=='clas'&&clasMode=='mon')}">${l}</button>`).join('')}</div></div>`;
 let clasMode='pts';
-const clasSeg=()=>`<div class="seg" style="grid-template-columns:1fr 1fr;margin-top:8px"><button data-cm="pts" aria-pressed="${clasMode=='pts'}">Puntos</button><button data-cm="mon" aria-pressed="${clasMode=='mon'}">Monedas</button></div>`;
 const head=(t,s)=>`<header class="top"><h1>${t}</h1><div style="display:flex;gap:6px;flex:none">${me===null?'':`<button class="adm coinbtn" data-wallet="1" aria-haspopup="dialog" aria-label="Tu saldo de monedas">${coinIcon}${num(econ().E[me].saldo)}</button>`}${me===null?'<button class="adm" id="switch-me">Entrar</button>':`<button class="adm" data-menu="1" aria-haspopup="dialog" aria-label="Menú de ${P[me]}">${P[me]} <span aria-hidden="true" style="font-size:10px">▾</span>${LGS&&LGS.nw.length?'<i class="lgdot" aria-hidden="true"></i>':''}</button>`}</div></header>${syncHtml()}${tab=='tabla'&&tsub!='logros'&&tsub!='euro'?tsegs():tab=='tabla'?'<button class="adm" data-tsub="clas" style="margin:0 0 8px">‹ Clasificación</button>':tab=='logros'?'<button class="adm" data-pfback="logros" style="margin:0 0 8px">‹ Mi perfil</button>':''}`;
 // tbl: construye una tabla de LaLiga (3 puntos por victoria, 1 por empate) a partir de unos marcadores. Desempata por diferencia de goles y goles a favor.
 function tbl(pick){const R={};TT.forEach(c=>R[c]={c,pj:0,gf:0,gc:0,pts:0});let n=0;
@@ -1688,11 +1688,11 @@ jornada(){const a=awards(jor);let h=head('La jornada','Exacto +5 · ganador y di
 // Pestaña TABLA: clasificación general sumando todas las jornadas (desempata por marcadores exactos).
 tabla(){return tsub=='miembros'?views.miembros():tsub=='evolucion'?views.evolucion():tsub=='logros'?views.logros():tsub=='euro'?views.euro():views.clas()},
 clasMon(){const X=econ(),orden=P.map((_,x)=>x).sort((a,b)=>X.E[b].saldo-X.E[a].saldo||a-b);let pos=0;
- return head('Clasificación','Monedas de cada jugador ahora mismo.')+clasSeg()+'<div>'+orden.map((x,n)=>{if(n==0||X.E[x].saldo!=X.E[orden[n-1]].saldo)pos=n+1;return `<div class="rank mon"><span class="pos">${pos}</span><span class="name">${pfNick(x)}</span><span class="total">${num(X.E[x].saldo)}</span></div>`}).join('')+'</div>'},
+ return head('Clasificación','Ranking de monedas: lo que tiene cada jugador ahora mismo.')+'<button class="pfx" data-cm="pts" style="margin:0 0 6px">‹ Volver a la clasificación</button><div>'+orden.map((x,n)=>{if(n==0||X.E[x].saldo!=X.E[orden[n-1]].saldo)pos=n+1;return `<div class="rank mon"><span class="pos">${pos}</span><span class="name">${pfNick(x)}</span><span class="total">${num(X.E[x].saldo)}</span></div>`}).join('')+'</div>'},
 clas(){if(clasMode=='mon')return views.clasMon();let all=allRows();const pvOn=pvAny()&&pvView;let pvd=null;
  if(pvOn){pvd=P.map(()=>({t:0,ex:0}));J.forEach((ms,j)=>{ms.forEach((_,i)=>{const r=pvOf(j+'.'+i);if(!r)return;P.forEach((_,x)=>{const n=pts(S.pred[j+'.'+i+'.'+x],r);pvd[x].t+=n;if(n==5)pvd[x].ex++})})});
   all=all.map(o=>({...o,d:pvd[o.x]?pvd[o.x].t:0,t:o.t+(pvd[o.x]?pvd[o.x].t:0),ex:o.ex+(pvd[o.x]?pvd[o.x].ex:0)})).sort((a,b)=>b.t-a.t||b.ex-a.ex||a.x-b.x)}
- return head('Clasificación',seasonDone()?'Todas las jornadas + gala de Eurovisión. Empates: más marcadores exactos.':'Todas las jornadas. Empates: más marcadores exactos.')+clasSeg()+(pvAny()?`<button class="pvtg" data-pvclas="1" aria-pressed="${pvView}">🔴 ${pvView?'Viendo clasificación con marcadores en juego · toca para volver a la real':'Ver cómo quedaría con los marcadores en juego'}</button>`:'')+'<div>'+all.map((o,n)=>`<div class="rank ${n===0?'p1':n===1?'p2':n===2?'p3':n>=6?'rel':''}"><span class="pos">${n+1}</span><span class="name">${pfNick(o.x)}</span><span class="rst"><small class="sub">${o.ex} exactos</small><small class="sub">${o.m} MVP · ${o.l} LVP</small></span><span class="total">${o.t}${pvOn&&o.d?` <small class="pvd">+${o.d}</small>`:''}</span></div>`).join('')+'</div>'+(pvOn?'<p class="sub">Provisional: suma los marcadores en juego. La clasificación real no cambia hasta que haya resultado.</p>':'')+(lastPlayed()>=0&&!pvOn?exportBlock('tabla','Exportar clasificación'):'')},
+ return head('Clasificación',seasonDone()?'Todas las jornadas + gala de Eurovisión. Empates: más marcadores exactos.':'Todas las jornadas. Empates: más marcadores exactos.')+(pvAny()?`<button class="pvtg" data-pvclas="1" aria-pressed="${pvView}">🔴 ${pvView?'Viendo clasificación con marcadores en juego · toca para volver a la real':'Ver cómo quedaría con los marcadores en juego'}</button>`:'')+'<div>'+all.map((o,n)=>`<div class="rank ${n===0?'p1':n===1?'p2':n===2?'p3':n>=6?'rel':''}"><span class="pos">${n+1}</span><span class="name">${pfNick(o.x)}</span><span class="rst"><small class="sub">${o.ex} exactos</small><small class="sub">${o.m} MVP · ${o.l} LVP</small></span><span class="total">${o.t}${pvOn&&o.d?` <small class="pvd">+${o.d}</small>`:''}</span></div>`).join('')+'</div>'+(pvOn?'<p class="sub">Provisional: suma los marcadores en juego. La clasificación real no cambia hasta que haya resultado.</p>':'')+(lastPlayed()>=0&&!pvOn?exportBlock('tabla','Exportar clasificación'):'')},
 // Pestaña LOGROS: insignias con nivel (bronce/plata/oro) y lo que falta para el siguiente.
 logros(){const x=lgWho===null?(me===null?0:me):lgWho,ALL=Logros.calcular(lgCtx()),R=ALL[x];if(x===me&&LGS&&lgSnap===null){lgSnap=new Set(LGS.nw.map(d=>d.id));lgPut('seen',LGS.lv);lgPut('pop',LGS.lv);LGS.nw=[];LGS.pop=[]}const tot=Logros.LISTA.length,ganados=R.l.filter(o=>o.nivel>0).length,max=R.l.reduce((s,o,i)=>s+Logros.LISTA[i].t.length,0),pun=R.l.reduce((s,o)=>s+o.nivel,0);
  const nfmt=v=>v>=1000?num(v):String(v);
@@ -1781,7 +1781,7 @@ if(d.pffnt!==undefined){const f=d.pffnt;if(me===null||!fuenteOk(f))return;
   else{const pr=Cromos.FUENTE_PRECIO;pfBuy='';if(econ().E[me].saldo<pr)pfMsg='No te llegan las monedas.';else{const key='fo.'+me+'.'+f,v=[Date.now(),pr];S.cro[key]=v;touch('set','cro',key,v);pfSet({fnt:f});pfMsg='Comprada ✓ y puesta'}}
   render();return}
 // Cambio de pestaña (data-t). Admin solo para el admin; si ya estás en Admin, el botón vuelve a la pestaña anterior.
-if(d.t){lastPack=null;lgSnap=null;
+if(d.t){lastPack=null;lgSnap=null;clasMode='pts';kebab=false;
   if(d.t==='admin'){
     if(me!==ADMIN_IDX){alert('Solo Pautist puede entrar en Admin');return}
     if(tab==='admin'){tab=prevTab||'porra';render();scrollTo(0,0);return}
@@ -1792,8 +1792,9 @@ if(d.t){lastPack=null;lgSnap=null;
 
 if(d.evopen){tab='tabla';tsub='euro';evClear();render();scrollTo(0,0);return}
 if(d.evgo){evAct(d.evgo);return}
-if(d.cm){clasMode=d.cm=='mon'?'mon':'pts';render();return}
-if(d.tsub){tsub=d.tsub;render();scrollTo(0,0);return}
+if(d.kebab){kebab=!kebab;render();return}
+if(d.cm){clasMode=d.cm=='mon'?'mon':'pts';kebab=false;render();scrollTo(0,0);return}
+if(d.tsub){tsub=d.tsub;clasMode='pts';kebab=false;render();scrollTo(0,0);return}
  // CROMOS: data-crsub (subpestaña), data-crpack (abrir sobre), data-crt (filtro tengo/faltan), data-cropen / data-crclose (ver un cromo), data-crmore (ver más), data-crsell y data-crsellall (vender).
  if(d.crlastx){lastPack=null;render();return}
  if(d.crstep){if(lastPack.busy)return;const r=document.querySelector('.stk .rc'),lp=lastPack;
