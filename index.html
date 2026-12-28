@@ -1715,7 +1715,7 @@ function enSkip(){if(!enCur||enDone)return;const n=enNext(enPair(enCur[0],enCur[
 function enReset(){const pre=enPre();Object.keys(S.cro).forEach(k=>{const p=k.split('.');if(p[0]===pre&&+p[1]===me){delete S.cro[k];touch('del','cro',k)}});persist();enCur=null;enDone=null;enRst=false}
 function enVote(code){if(me===null||!enCur||enDone)return;const[a,b]=enCur,pair=enPair(a,b);if(code!==a&&code!==b)return;
   const key=enPre()+'.'+me+'.'+pair,v=[code,Date.now()];S.cro[key]=v;touch('set','cro',key,v);persist();enDone=code}
-function enRanking(x,m){m=m||'e';const st={};Object.entries(enMine(x,m)).forEach(([pair,w])=>pair.split('_').forEach(c=>{if(!enValid(m,c))return;(st[c]=st[c]||{w:0,n:0}).n++;if(c===w)st[c].w++}));
+function enRanking(x,m,pool){m=m||'e';const st={};Object.entries(enMine(x,m)).forEach(([pair,w])=>{if(pool&&!pair.split('_').every(c=>pool.has(c)))return;pair.split('_').forEach(c=>{if(!enValid(m,c))return;(st[c]=st[c]||{w:0,n:0}).n++;if(c===w)st[c].w++})});
   const nm=c=>m=='e'?T[c]:CRB[c].n;
   const rk=Object.entries(st).map(([c,o])=>({c,...o,p:Math.round(o.w/o.n*100)})).sort((a,b)=>b.p-a.p||(a.p>=50?b.n-a.n:a.n-b.n)||nm(a.c).localeCompare(nm(b.c),'es'));
   // Desempate por enfrentamiento directo: entre los que siguen empatados (mismo %, mismos duelos), manda lo que votó x cuando se comparaban entre sí (mini-liga si son 3 o más); si no se enfrentaron, queda el orden alfabético.
@@ -1734,7 +1734,7 @@ function encuestasView(){
   if(J&&!CR.length)return hd+'<p class="sub">Cargando los cromos…</p>';
   if(!enCur&&!enDone)enCur=enNext();
   const mine=enMine();let h=hd+`<div class="seg" style="grid-template-columns:1fr 1fr;margin:0 0 10px"><button data-enmode="e" aria-pressed="${!J}">Equipos</button><button data-enmode="j" aria-pressed="${J}">Jugadores</button></div>`;
-  if(J)h+=`<div class="card pfform enfil"><div class="pf2"><label>Equipo<select id="enft"><option value="">Todos</option>${Object.entries(T).sort((a,b)=>a[1].localeCompare(b[1],'es')).map(([k,n])=>`<option value="${k}" ${enFt==k?'selected':''}>${n}</option>`).join('')}</select></label><label>Posición<select id="enfp"><option value="">Todas</option>${Object.entries(POSN).map(([k,n])=>`<option value="${k}" ${enFp==k?'selected':''}>${n}</option>`).join('')}</select></label></div><small class="sub">Los filtros solo cambian qué duelos salen: tus preferencias se guardan igual y cuentan en todos.</small></div>`;
+  if(J)h+=`<div class="card pfform enfil"><div class="pf2"><label>Equipo<select id="enft"><option value="">Todos</option>${Object.entries(T).sort((a,b)=>a[1].localeCompare(b[1],'es')).map(([k,n])=>`<option value="${k}" ${enFt==k?'selected':''}>${n}</option>`).join('')}</select></label><label>Posición<select id="enfp"><option value="">Todas</option>${Object.entries(POSN).map(([k,n])=>`<option value="${k}" ${enFp==k?'selected':''}>${n}</option>`).join('')}</select></label></div><small class="sub">Los filtros cambian qué duelos salen y el ranking solo cuenta los duelos entre los jugadores del filtro. Tus preferencias se guardan siempre.</small></div>`;
   if(!enCur){h+=`<div class="card"><b>${J?'No quedan duelos con este filtro.':'¡Has respondido todos los duelos!'}</b><p class="sub">${J?'Prueba con otro equipo o posición.':'No quedan más emparejamientos por comparar.'}</p></div>`}
   else{const[a,b]=enCur,pair=enPair(a,b),V=enVotes(pair),oth=Object.values(V),na=oth.filter(c=>c==a).length,nb=oth.filter(c=>c==b).length,n=na+nb,pa=n?Math.round(na/n*100):0,pb=n?100-pa:0,nme=c=>J?CRB[c].n:T[c];
     const btn=c=>`<button class="enb ${J?'enj':''} ${enDone==c?'on':''} ${enDone&&enDone!==c?'off':''}" data-envote="${c}">${enItem(c)}${enDone?`<em>${c==a?pa:pb}%</em>`:''}</button>`;
@@ -1743,10 +1743,9 @@ function encuestasView(){
   const nm=Object.keys(mine).length,pend=enCur&&!enDone;
   h+=`<div class="enbar"><button data-enundo="1" ${nm?'':'disabled'}>‹ Atrás</button>${pend?'<button data-enskip="1">Saltar ›</button>':''}<button class="enrs" data-enrst="1" ${nm?'':'disabled'}>↺ Reiniciar</button></div>`
     +(enRst?`<div class="card enconf"><b>¿Borrar tus ${nm} respuestas de ${J?'jugadores':'equipos'}?</b><small class="sub">Se pierde tu ranking y todos los duelos vuelven a salir. No se puede deshacer.</small><div class="pfrow"><button data-enrst="0">Cancelar</button><button class="pfout" data-enrstok="1" style="flex:1">Sí, borrar todo</button></div></div>`:'');
-  let rk=enRanking(me,enMode);
-  if(J){const pool=new Set(enPool());rk=rk.filter(o=>pool.has(o.c)).map((o,i)=>({...o,i:i+1}));}
+  const filt=J&&(enFt||enFp);let rk=enRanking(me,enMode,filt?new Set(enPool()):null);
   const tot=rk.length,show=J&&!enAll?rk.slice(0,25):rk;
-  h+=`<h2>${J?'Tu ranking de jugadores':'Tu ranking de equipos'}</h2>`+(rk.length?enRankHTML(show,enMode)+(J&&tot>25?`<button class="pfx" data-enall="1" style="margin:8px 0">${enAll?'Ver menos':'Ver los '+tot}</button>`:''):`<p class="sub">${J?'Responde duelos y aquí irá saliendo tu ranking (solo se ven los jugadores del filtro actual).':'Responde duelos y aquí irá saliendo tu ranking: el % de veces que eliges a cada equipo cuando lo comparas.'}</p>`);
+  h+=`<h2>${J?'Tu ranking de jugadores':'Tu ranking de equipos'}</h2>`+(rk.length?enRankHTML(show,enMode)+(J&&tot>25?`<button class="pfx" data-enall="1" style="margin:8px 0">${enAll?'Ver menos':'Ver los '+tot}</button>`:''):`<p class="sub">${J?'Responde duelos y aquí irá saliendo tu ranking (con filtro, solo cuentan los duelos entre los jugadores filtrados).':'Responde duelos y aquí irá saliendo tu ranking: el % de veces que eliges a cada equipo cuando lo comparas.'}</p>`);
   const pl=enMode=='j'?enPool().length:Object.keys(T).length;
   return h+`<p class="sub">${J?`${nm} duelos de jugadores respondidos en total.`:`${nm} de ${pl*(pl-1)/2} duelos respondidos.`}</p>`}
 const views={
