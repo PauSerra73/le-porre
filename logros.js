@@ -51,7 +51,8 @@
     {id:'s-xavi',g:'secretos',sec:1,n:'Maybe its my person',d:'Has conseguido a Xavi mirando a cámara',m:'s-xavi',card:'esp-xavi-camara',t:[1]},
     {id:'s-vini',g:'secretos',sec:1,n:'Eu farei x20',d:'Has conseguido a Vinícius con el balón de playa',m:'s-vini',card:'esp-vinicius',t:[1]},
     {id:'s-ranks',g:'secretos',sec:1,n:'Noelia quiere chatear contigo',d:'Has conseguido la carta de Ranks',m:'s-ranks',card:'esp-ranks',t:[1]},
-    {id:'s-cono',g:'secretos',sec:1,n:'Carta I-cono',d:'Has conseguido la carta de Arbeloa',m:'s-cono',card:'esp-arbeloa-cono',t:[1]}
+    {id:'s-cono',g:'secretos',sec:1,n:'Carta I-cono',d:'Has conseguido la carta de Arbeloa',m:'s-cono',card:'esp-arbeloa-cono',t:[1]},
+    {id:'s-verif',g:'secretos',sec:1,n:'Verificado',d:'Has conseguido la carta de David Raya',m:'s-verif',card:'esp-david-raya',t:[1]}
   ].concat(CLUBES.map(function(c){return{id:'club-'+c[0],g:'clubes',n:c[1],d:'Escudo, estadio, entrenador y capitán del '+c[2],m:'club-'+c[0],t:[4]}}));
   var NIV=['','Bronce','Plata','Oro'];
   function nivelDe(def,v){var n=0;def.t.forEach(function(u){if(v>=u)n++});
