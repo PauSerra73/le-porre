@@ -144,7 +144,7 @@ nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20
 .b3 small{font-size:11px;color:var(--muted)}
 .b3 button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
 .b3 button[aria-pressed=true] small{color:var(--on)}
-.fxr{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0}.fxr small{width:100%;color:var(--muted)}.fxr button{flex:0 0 auto;padding:6px 10px;min-height:34px;font-size:13px;border-radius:999px}.fxr button[aria-pressed=true]{background:#f2b705;color:#2b2000;border-color:#b07d00}
+.fxr{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0}.fxr small{width:100%;color:var(--muted)}.fxr button{flex:0 0 auto;padding:6px 10px;min-height:34px;font-size:13px;border-radius:999px}.fxr button{position:relative}.fxr .fxn{position:absolute;top:-7px;right:-4px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#f57c00;color:#fff;font:800 11px/18px var(--b);font-style:normal;text-align:center;border:2px solid var(--card,#fff);line-height:14px}.fxr button[aria-pressed=true]{background:#f2b705;color:#2b2000;border-color:#b07d00}
 .stk{display:flex;align-items:center;gap:4px;margin-top:8px}
 .stk button{flex:1;min-width:0;padding:0;font-size:13px}
 .stk .amt{flex:1.4;text-align:center;font:800 20px var(--d);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -1151,7 +1151,8 @@ const fxPay=(s,q,d,X,mm=1)=>{const p0=Math.floor(s*q),o=d.bo&&(X.C.items[me]||[]
 const itLab=o=>o.k=='boost'?'⚡ Boost ×'+o.m+(o.eq?' '+T[o.eq]:''):'🛡️ Cupón seguro';
 function fxRow(k,t,X,m){const key=k+'.'+me+'.'+t,x=dr(k,t),mine=(X.C.items[me]||[]).filter(o=>(!X.used[o.id]||X.used[o.id]===key)&&(o.k=='seguro'||!o.eq||o.eq==m[0]||o.eq==m[1]));
   if(!mine.length)return '';
-  return `<div class="fxr"><small>Tus objetos</small>${mine.map(o=>`<button data-bfx="${k}|${t}|${o.id}|${o.k}" aria-pressed="${x[o.k=='boost'?'bo':'sg']===o.id}">${itLab(o)}</button>`).join('')}</div>`}
+  const gr={};mine.forEach(o=>{const g=o.k+'|'+(o.m||'')+'|'+(o.eq||'');(gr[g]=gr[g]||[]).push(o)});
+  return `<div class="fxr"><small>Tus objetos</small>${Object.values(gr).map(a=>{const f=a[0].k=='boost'?'bo':'sg',o=a.find(i=>i.id===x[f])||a[0];return `<button data-bfx="${k}|${t}|${o.id}|${o.k}" aria-pressed="${a.some(i=>i.id===x[f])}">${itLab(o)}${a.length>1?`<i class="fxn">${a.length}</i>`:''}</button>`}).join('')}</div>`}
 const saveRow=(k,t,cur)=>`<div class="brow"><button class="bsave" data-bsave="${k}|${t}">${cur?'Cambiar apuesta':'Apostar'}</button>${cur?`<button data-bdel="${k}|${t}">Quitar</button>`:''}</div>${betMsg[k+t]?`<p class="sub bmsg">${betMsg[k+t]}</p>`:''}`;
 // betCard: la tarjeta de apuestas de un partido. Antes de empezar: formulario. Cuando empieza: se ven las apuestas de todos.
 const betOpen={};
@@ -1249,7 +1250,6 @@ function ruletaHTML(){
   <button class="openb" data-crspin="free" ${ri.listo&&!ruBusy?'':'disabled'}>${ri.listo?'Girar gratis':'Ya has girado hoy'}</button>
   <button class="link" data-crspin="ticket" ${ri.tickets>0&&!ruBusy?'':'disabled'} style="display:block;margin:8px auto 0">Girar con un ticket 🎟️</button>
   <button class="link" data-crspin="paid" ${E.E[me].saldo>=ruPrecio()&&!ruBusy?'':'disabled'} style="display:block;margin:4px auto 0">Girar por ${num(ruPrecio())} monedas ${coinIcon}</button>
-  ${mis.length?`<p class="sub" style="margin:10px 0 0;text-align:center">Tus objetos para apuestas: ${mis.map(itLab).join(' · ')}</p>`:''}
   </div>`}
 // ADMIN · RULETA: editor de casillas (tipo, cantidades, equipo del boost y probabilidad). ruDr = borrador sin guardar; "Guardar" lo manda a todos (S.cro['ru.cfg']).
 let ruDr=null,ruAdm='',ruPr=null,tiDr=null;
