@@ -78,7 +78,7 @@ LEYENDAS = [
     ("beckham", "David Beckham", "RMA", "MED", "23"), ("marcelo", "Marcelo", "RMA", "DEF", "12"), 
     ("figo", "Luís Figo", "BAR", "MED", "7"),
 ]
-T.update({"LEG": "Leganés", "BRA": "Brasil", "AND": "Andorra", "MAR": "Marruecos", "SPG": "Sporting"})  # escudos extra solo para cartas especiales (no son equipos de la porra)
+T.update({"LEG": "Leganés", "BRA": "Brasil", "AND": "Andorra", "MAR": "Marruecos", "SPG": "Sporting", "ARS": "Arsenal"})  # escudos extra solo para cartas especiales (no son equipos de la porra)
 # Mitos: subrango de las leyendas (k leg, m Mito, tema morado y plata). Se añaden si existe cromos/mito-<id>.webp.
 MITOS = [
     ("juanfran", "Juanfran", "ATM", "DEF", "20"), ("jordi-alba", "Jordi Alba", "BAR", "DEF", "18"), ("javi-martinez", "Javi Martínez", "ATH", "MED", "8"),
@@ -104,6 +104,7 @@ ESPECIALES2 = [
     ("figo-traidor", "Luís Figo", "RMA", "MED", "10", "El traidor"), ("xavi-camara", "Xavi Hernández", "BAR", "MED", "6", "Mirando a cámara"),
     ("owono-balon", "Jesús Owono", "AND", "POR", "25", "Balón"), ("hustle-hard", "Hustle Hard", "MAR", "DEL", "11", "Especial"),
     ("ranks", "Ranks", "SPG", "MED", "17", "Especial"),
+    ("david-raya", "David Raya", "ARS", "POR", "1", "Especial"),
 ]
 for id_, n, c, pos, dor, m in ESPECIALES2:
     f = os.path.join(RAIZ, "cromos", "esp-" + id_ + ".webp")
