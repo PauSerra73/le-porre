@@ -144,7 +144,7 @@ nav button{position:relative}.ndot{position:absolute;top:8px;right:calc(50% - 20
 .b3 small{font-size:11px;color:var(--muted)}
 .b3 button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent)}
 .b3 button[aria-pressed=true] small{color:var(--on)}
-.fxr{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0}.fxr small{width:100%;color:var(--muted)}.fxr button{flex:0 0 auto;padding:6px 10px;min-height:34px;font-size:13px;border-radius:999px}.fxr button[aria-pressed=true]{background:#f2b705;color:#2b2000;border-color:#b07d00}
+.fxr{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0}.fxr small{width:100%;color:var(--muted)}.fxr button{flex:0 0 auto;padding:6px 10px;min-height:34px;font-size:13px;border-radius:999px}.fxr button{position:relative}.fxr .fxn{position:absolute;top:-7px;right:-4px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#f57c00;color:#fff;font:800 11px/18px var(--b);font-style:normal;text-align:center;border:2px solid var(--card,#fff);line-height:14px}.fxr button[aria-pressed=true]{background:#f2b705;color:#2b2000;border-color:#b07d00}
 .stk{display:flex;align-items:center;gap:4px;margin-top:8px}
 .stk button{flex:1;min-width:0;padding:0;font-size:13px}
 .stk .amt{flex:1.4;text-align:center;font:800 20px var(--d);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -1151,7 +1151,8 @@ const fxPay=(s,q,d,X,mm=1)=>{const p0=Math.floor(s*q),o=d.bo&&(X.C.items[me]||[]
 const itLab=o=>o.k=='boost'?'⚡ Boost ×'+o.m+(o.eq?' '+T[o.eq]:''):'🛡️ Cupón seguro';
 function fxRow(k,t,X,m){const key=k+'.'+me+'.'+t,x=dr(k,t),mine=(X.C.items[me]||[]).filter(o=>(!X.used[o.id]||X.used[o.id]===key)&&(o.k=='seguro'||!o.eq||o.eq==m[0]||o.eq==m[1]));
   if(!mine.length)return '';
-  return `<div class="fxr"><small>Tus objetos</small>${mine.map(o=>`<button data-bfx="${k}|${t}|${o.id}|${o.k}" aria-pressed="${x[o.k=='boost'?'bo':'sg']===o.id}">${itLab(o)}</button>`).join('')}</div>`}
+  const gr={};mine.forEach(o=>{const g=o.k+'|'+(o.m||'')+'|'+(o.eq||'');(gr[g]=gr[g]||[]).push(o)});
+  return `<div class="fxr"><small>Tus objetos</small>${Object.values(gr).map(a=>{const f=a[0].k=='boost'?'bo':'sg',o=a.find(i=>i.id===x[f])||a[0];return `<button data-bfx="${k}|${t}|${o.id}|${o.k}" aria-pressed="${a.some(i=>i.id===x[f])}">${itLab(o)}${a.length>1?`<i class="fxn">${a.length}</i>`:''}</button>`}).join('')}</div>`}
 const saveRow=(k,t,cur)=>`<div class="brow"><button class="bsave" data-bsave="${k}|${t}">${cur?'Cambiar apuesta':'Apostar'}</button>${cur?`<button data-bdel="${k}|${t}">Quitar</button>`:''}</div>${betMsg[k+t]?`<p class="sub bmsg">${betMsg[k+t]}</p>`:''}`;
 // betCard: la tarjeta de apuestas de un partido. Antes de empezar: formulario. Cuando empieza: se ven las apuestas de todos.
 const betOpen={};
@@ -1249,7 +1250,6 @@ function ruletaHTML(){
   <button class="openb" data-crspin="free" ${ri.listo&&!ruBusy?'':'disabled'}>${ri.listo?'Girar gratis':'Ya has girado hoy'}</button>
   <button class="link" data-crspin="ticket" ${ri.tickets>0&&!ruBusy?'':'disabled'} style="display:block;margin:8px auto 0">Girar con un ticket 🎟️</button>
   <button class="link" data-crspin="paid" ${E.E[me].saldo>=ruPrecio()&&!ruBusy?'':'disabled'} style="display:block;margin:4px auto 0">Girar por ${num(ruPrecio())} monedas ${coinIcon}</button>
-  ${mis.length?`<p class="sub" style="margin:10px 0 0;text-align:center">Tus objetos para apuestas: ${mis.map(itLab).join(' · ')}</p>`:''}
   </div>`}
 // ADMIN · RULETA: editor de casillas (tipo, cantidades, equipo del boost y probabilidad). ruDr = borrador sin guardar; "Guardar" lo manda a todos (S.cro['ru.cfg']).
 let ruDr=null,ruAdm='',ruPr=null,tiDr=null;
@@ -1449,20 +1449,36 @@ const PUSH_OK='serviceWorker' in navigator&&'PushManager' in window&&'Notificati
 let pushSub=null,pushPrefs=null,pushOpen=false,pushMsg='',pushBusy=false;
 async function rpcGet(fn,body){const r=await fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:SB_RPC_H,body:JSON.stringify(body||{})});if(!r.ok)throw new Error(r.status);const t=await r.text();return t?JSON.parse(t):null}
 const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+const PC_KEY='porra-push-v1',PO_KEY='porra-push-off-v1';
+const pushCache=()=>{try{const v=JSON.parse(localStorage.getItem(PC_KEY)||'null');return v&&typeof v=='object'?v:null}catch(e){return null}};
+const pushCacheSet=v=>{try{if(v)localStorage.setItem(PC_KEY,JSON.stringify(v));else localStorage.removeItem(PC_KEY)}catch(e){}};
 async function pushInit(){if(!PUSH_OK)return;try{const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;pushSub=await reg.pushManager.getSubscription();
-  if(pushSub){const r=await rpcGet('push_estado',{p_endpoint:pushSub.endpoint});pushPrefs=r&&typeof r=='object'?r:null;if(!pushPrefs){await pushSub.unsubscribe();pushSub=null}}render()}catch(e){}}
-async function pushSave(prefs){const j=pushSub.toJSON();await rpcGet('push_guardar',{p_player:me,p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_prefs:{sobre:prefs.sobre,dia:prefs.dia,hora:prefs.hora,apuesta:prefs.apuesta!==false,oferta:prefs.oferta!==false}});pushPrefs={...prefs,player:me}}
-async function pushOn(){
-  if(me===null||pushBusy)return;pushBusy=true;pushMsg='';render();
+  if(pushSub){
+    // Si no hay red (o el servidor falla) NO se desactiva nada: se usa lo último guardado en este móvil.
+    let r,ok=true;try{r=await rpcGet('push_estado',{p_endpoint:pushSub.endpoint})}catch(e){ok=false}
+    if(!ok)pushPrefs=pushCache();
+    else if(r&&typeof r=='object')pushPrefs=r;
+    else{const c=pushCache();pushPrefs=null;if(c&&c.player>=0){try{await pushSave(c,c.player)}catch(e){pushPrefs=c}}}
+    if(pushPrefs)pushCacheSet(pushPrefs)}
+  render();pushAuto()}catch(e){}}
+// pushAuto: los avisos vienen activados por defecto. Con el permiso ya dado se activan solos; si aún no se ha pedido, se pide con el primer toque (los navegadores lo exigen).
+// Solo se desactivan si el jugador los desactiva él mismo (se recuerda en este móvil).
+let pushAutoAsk=0;
+function pushAuto(fromTap){if(!PUSH_OK||me===null||pushBusy||instOpen)return;let off='';try{off=localStorage.getItem(PO_KEY)||''}catch(e){}
+  if(off||Notification.permission==='denied'||(pushSub&&pushPrefs))return;
+  if(Notification.permission==='granted'||(fromTap&&!pushAutoAsk&&pushAutoAsk++===0))pushOn(true)}
+async function pushSave(prefs,pl){if(pl===undefined)pl=me;const j=pushSub.toJSON();await rpcGet('push_guardar',{p_player:pl,p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_prefs:{sobre:prefs.sobre,dia:prefs.dia,hora:prefs.hora,apuesta:prefs.apuesta!==false,oferta:prefs.oferta!==false}});pushPrefs={...prefs,player:pl};pushCacheSet(pushPrefs)}
+async function pushOn(auto){
+  if(me===null||pushBusy)return;pushBusy=true;pushMsg='';try{localStorage.removeItem(PO_KEY)}catch(e){}if(!auto)render();
   try{
     if(Notification.permission==='denied'){pushMsg='Las notificaciones están bloqueadas para esta web. Actívalas en los ajustes del navegador (candado junto a la dirección).';return}
     const perm=await Notification.requestPermission();if(perm!=='granted'){pushMsg='No has dado permiso, así que no se pueden mandar avisos.';return}
     const reg=await navigator.serviceWorker.ready;
     if(!pushSub){const key=await rpcGet('push_clave');pushSub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)})}
-    await pushSave(pushPrefs||{sobre:true,dia:true,hora:true,apuesta:true,oferta:true});pushMsg='Avisos activados en este móvil ✓'}
-  catch(e){pushMsg='No se pudo activar los avisos. Prueba otra vez ('+(e&&e.message||e)+').'}
+    await pushSave(pushPrefs||{sobre:true,dia:true,hora:true,apuesta:true,oferta:true});pushMsg=auto?'':'Avisos activados en este móvil ✓'}
+  catch(e){pushMsg=auto?'':'No se pudo activar los avisos. Prueba otra vez ('+(e&&e.message||e)+').'}
   finally{pushBusy=false;render()}}
-async function pushOff(){if(pushBusy)return;pushBusy=true;try{if(pushSub){const ep=pushSub.endpoint;await pushSub.unsubscribe();await rpcGet('push_quitar',{p_endpoint:ep})}pushSub=null;pushPrefs=null;pushMsg='Avisos desactivados en este móvil.'}catch(e){pushMsg='No se pudo desactivar ('+(e&&e.message||e)+').'}finally{pushBusy=false;render()}}
+async function pushOff(){if(pushBusy)return;pushBusy=true;try{if(pushSub){const ep=pushSub.endpoint;await pushSub.unsubscribe();await rpcGet('push_quitar',{p_endpoint:ep})}pushSub=null;pushPrefs=null;pushCacheSet(null);try{localStorage.setItem(PO_KEY,'1')}catch(e){}pushMsg='Avisos desactivados en este móvil.'}catch(e){pushMsg='No se pudo desactivar ('+(e&&e.message||e)+').'}finally{pushBusy=false;render()}}
 async function pushPref(k){if(!pushSub||!pushPrefs)return;const n={...pushPrefs,[k]:pushPrefs[k]===false};try{await pushSave(n)}catch(e){pushMsg='No se pudo guardar ('+(e&&e.message||e)+').'}render()}
 async function pushTest(){try{const reg=await navigator.serviceWorker.ready;await reg.showNotification('Le Porré',{body:'Así se verán los avisos. ¡Todo bien!',icon:'apple-touch-icon.png',tag:'prueba',data:{url:'./'}});pushMsg='Aviso de prueba enviado ✓'}catch(e){pushMsg='No se pudo mostrar el aviso de prueba.'}render()}
 function pushModal(){
@@ -1838,7 +1854,7 @@ admin(){return head('Admin',mode=='main'?'Elige el partido estrella de cada jorn
 // ICONOS de la barra de pestañas (trazos simples; el nombre va en aria-label para lectores de pantalla).
 const NAVIC={jornada:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',tabla:'<path d="M3 20V11h5.5v9M8.5 20V4h7v16M15.5 20v-6H21v6"/>',porra:'<circle cx="12" cy="12" r="9"/><path d="m12 8 3.4 2.5-1.3 4H9.9l-1.3-4z"/><path d="M12 3v5M20.5 9.5l-5.1 1M17.4 19.6l-3.3-5.1M6.6 19.6l3.3-5.1M3.5 9.5l5.1 1"/>',apuestas:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/>',cromos:'<rect x="8" y="3" width="12" height="16" rx="2"/><path d="M5 7v12a2 2 0 0 0 2 2h10"/>'};
 const NAVT=[['jornada','Jornada'],['tabla','Tabla'],['porra','Porra'],['apuestas','Apuestas'],['cromos','Cromos']];
-function render(){try{localStorage.setItem(TAB_KEY,tab==='perfil'||tab==='logros'||tab==='encuestas'?pfPrev:tab);localStorage.setItem(TSUB_KEY,tsub)}catch(e){}pfApply();pfFonts();LGS=lgState();app.innerHTML=views[tab]()+pushModal()+menuModal()+warnModal()+lgPopup()+(tab=='apuestas'?shopModal():'')+walletModal();nav.innerHTML=NAVT.map(([k,l])=>`<button data-t="${k}" class="${k=='porra'?'mid':''}" aria-label="${l}" title="${l}" ${k==tab?'aria-current="page"':''}><svg width="${k=='porra'?30:26}" height="${k=='porra'?30:26}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAVIC[k]}</svg>${k=='cromos'&&(dailyInfo()||{}).listo?'<i class="ndot"></i>':''}</button>`).join('')}
+function render(){try{localStorage.setItem(TAB_KEY,tab==='perfil'||tab==='logros'||tab==='encuestas'?pfPrev:tab);localStorage.setItem(TSUB_KEY,tsub)}catch(e){}pfApply();pfFonts();LGS=lgState();app.innerHTML=views[tab]()+pushModal()+menuModal()+warnModal()+instModal()+lgPopup()+(tab=='apuestas'?shopModal():'')+walletModal();nav.innerHTML=NAVT.map(([k,l])=>`<button data-t="${k}" class="${k=='porra'?'mid':''}" aria-label="${l}" title="${l}" ${k==tab?'aria-current="page"':''}><svg width="${k=='porra'?30:26}" height="${k=='porra'?30:26}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NAVIC[k]}</svg>${k=='cromos'&&(dailyInfo()||{}).listo?'<i class="ndot"></i>':''}</button>`).join('')}
 // Los dos huecos del HTML que rellenamos.
 const app=document.getElementById('app'),nav=document.getElementById('nav');
 // CLICS. Un único oyente para todos los botones: según el botón (su id o sus data-…) hace una cosa u otra. Al final guarda y repinta.
@@ -1856,7 +1872,7 @@ if(d.pfback){if(d.pfback==='logros'){pfWho=lgWho===null?me:lgWho;tab='perfil';lg
 if(d.lgopen){tab='logros';lgWho=+d.lgopen;lgSnap=null;lastPack=null;render();scrollTo(0,0);return}
 if(d.pfswitch){render();askPin();return}
 if(d.pflogout){me=null;try{localStorage.removeItem(ME_KEY)}catch(e){}if(tab==='admin'||tab==='perfil'||tab==='logros'||tab==='encuestas')tab='porra';pfWho=null;mem=0;render();scrollTo(0,0);return}
-if(d.warnok){pfWarn=null;render();return}
+if(d.warnok){pfWarn=null;render();return}if(d.instx){instOpen=false;try{localStorage.setItem(INST_KEY,String(Date.now()))}catch(e){}render();return}if(d.instgo){if(instEv){const ev=instEv;instEv=null;instOpen=false;render();ev.prompt();ev.userChoice&&ev.userChoice.then(()=>{}).catch(()=>{})}return}
 if(d.pfnick){pfNickSave(document.getElementById('pfnick').value);render();pfCheckCut();return}
 if(d.pfjug){pfSet({jug:d.pfjug});pfQ='';pfMsg='';render();return}
 if(d.pfjugx){pfSet({jug:''});render();return}
@@ -1985,10 +2001,18 @@ async function crSync(){crSyncMsg='Sincronizando…';render();try{const r=await 
 const calLoad=fetch('datos/calendario.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{let ch=0;for(const k in d.j||{}){const jj=FX[+k-17];if(!jj)continue;d.j[k].forEach((c,i)=>{const o=jj[i];if(!o||o.t[0]!=c.l||o.t[1]!=c.v)return;if(o.d!=c.d||o.h!=(c.h||null)||!!o.ap!=!!c.ap){o.d=c.d;o.h=c.h||null;o.ap=c.ap?1:0;ch++}})}if(ch&&booted)render()}).catch(()=>{});
 const crLoad=fetch('datos/cromos.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{CRBASE=d;crRebuild();if(booted)render()});
 // App instalable (Chrome): guardamos el aviso de instalación para ofrecerlo desde el menú. Registrar sw.js es lo que Chrome pide para poder instalarla.
-let instEv=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if(menuOpen)render()});window.addEventListener('appinstalled',()=>{instEv=null;if(menuOpen)render()});
+let instEv=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if(menuOpen||instOpen)render()});window.addEventListener('appinstalled',()=>{instEv=null;instOpen=false;render()});
+// Ventana para instalar la app cuando se usa Le Porré desde el navegador (no desde la app instalada). Se puede cerrar; no vuelve a salir en 7 días.
+let instOpen=false;const INST_KEY='porra-inst-v1';
+const instApp=()=>{try{return window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true}catch(e){return false}};
+function instMaybe(){if(instOpen||me===null||!booted||instApp())return false;try{if(Date.now()-(+localStorage.getItem(INST_KEY)||0)<7*864e5)return false}catch(e){}instOpen=true;render();return true}
+const instIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function instModal(){if(!instOpen)return '';const how=instEv?'':instIOS()?'En Safari pulsa <b>Compartir</b> (el cuadrado con la flecha) y luego <b>Añadir a pantalla de inicio</b>.':'En el menú del navegador (⋮) elige <b>Instalar aplicación</b> o <b>Añadir a pantalla de inicio</b>.';
+  return `<div class="cmodal" role="dialog" aria-label="Instalar la app"><button class="cbk" data-instx="1" aria-label="Cerrar"></button><div class="card apanel" style="text-align:center"><img src="icon-192.png" alt="" width="72" height="72" style="border-radius:16px;margin:0 auto 8px;display:block"><h3>Instala Le Porré</h3><p class="sub" style="margin:0 0 12px">Ábrela como una app desde tu pantalla de inicio, a pantalla completa, y recibe los avisos aunque la tengas cerrada. ${how}</p><div class="act">${instEv?'<button class="openb" data-instgo="1">Instalar</button>':''}<button data-instx="1">Ahora no</button></div></div></div>`}
+document.addEventListener('pointerdown',()=>{setTimeout(()=>{if(!instMaybe())pushAuto(true)},350)},{passive:true});
 if('serviceWorker' in navigator&&!PUSH_OK)navigator.serviceWorker.register('sw.js').catch(()=>{});
 pushInit();
-Promise.race([Promise.all([crLoad,calLoad]),new Promise(r=>setTimeout(r,3000))]).catch(()=>{}).then(()=>{booted=true;render();paintSync();flush();pullRemote()});
+Promise.race([Promise.all([crLoad,calLoad]),new Promise(r=>setTimeout(r,3000))]).catch(()=>{}).then(()=>{booted=true;render();paintSync();flush();pullRemote();instMaybe()});
 // Refresco automático cada 30 segundos mientras la app está a la vista.
 setInterval(()=>{if(!document.hidden)pullRemote()},30000);
 // Al volver a la app desde otra app o pestaña: envía pendientes y refresca.
