@@ -916,12 +916,12 @@ async function pullRemote(){
     /* solo se acepta lo del servidor si no hay nada pendiente de enviar ni se ha tocado nada mientras tanto */
     if(remote&&remote.res&&!outbox.length&&!flushing&&lastLocal<=t0){
       const n={res:remote.res,pred:remote.pred||{},ed:remote.ed||{},bet:remote.bet||{},cro:remote.cro||{}};
-      if(canon(n)!==canon(S)){S=n;crRebuild();persist();if(!editing())render()}}
+      if(canon(n)!==canon(S)){S=n;crRebuild();persist();jorAuto();if(!editing())render()}}
     pullErr='';lastPull=Date.now();
   }catch(e){pullErr=errTxt(e)}
   finally{pulling=false;paintSync()}}
 
-// ESTADO DE LA PANTALLA (no se guarda): tab = pestaña activa · jor = jornada que se ve (empieza en la 17) · mode = Porras/Resultados en Admin · who = jugador elegido en Admin · mem = tabla de Miembros que se ve · evoMode = Posición/Puntos · wipeArm/resetArm = "toca otra vez para confirmar".
+// ESTADO DE LA PANTALLA (no se guarda): tab = pestaña activa · jor = jornada que se ve (empieza en la primera sin terminar) · mode = Porras/Resultados en Admin · who = jugador elegido en Admin · mem = tabla de Miembros que se ve · evoMode = Posición/Puntos · wipeArm/resetArm = "toca otra vez para confirmar".
 /* Pestaña recordada: al recargar se vuelve a la última que se estaba viendo (Admin solo si eres el admin). */
 const TAB_KEY='porra-tab-v1',TSUB_KEY='porra-tsub-v1';let tab0='porra',tsub='clas';try{let s=localStorage.getItem(TAB_KEY);if(s==='miembros'||s==='evolucion'){tsub=s;s='tabla'}else{const t=localStorage.getItem(TSUB_KEY);if(['clas','miembros','evolucion','logros'].includes(t))tsub=t}if(['porra','jornada','tabla','apuestas','cromos'].includes(s)||(s==='admin'&&me===ADMIN_IDX))tab0=s}catch(e){}
 try{const q=new URLSearchParams(location.search).get('t');if(['porra','jornada','tabla','apuestas','cromos'].includes(q)){tab0=q;history.replaceState(null,'',location.pathname)}}catch(e){}
@@ -1065,6 +1065,12 @@ const fx=n=>'×'+n.toFixed(2).replace('.',',');
 // SOBRE DIARIO: una vez al día (hora de Madrid) puedes abrir un sobre gratis con monedas + 3 cromos. Racha de 7 días: cada día seguido es mejor; si faltas un día vuelve al día 1.
 // Se guarda en S.cro como "d.<jugador>.<fecha>" (una clave por día, así dos móviles nunca lo abren dos veces). El reparto está en cromos-engine.js (DIARIO).
 const madridDay=(t=Date.now())=>new Date(t).toLocaleDateString('sv',{timeZone:'Europe/Madrid'});
+// Jornada que se abre por defecto: la primera que aún no ha terminado (todos sus partidos con resultado, o ya pasada su última fecha según el calendario). Si el jugador cambia de jornada a mano, no se le mueve.
+let jorTouched=false;
+const jorOver=j=>full(j)||(j>=L&&madridDay()>[...FX[j-L].map(o=>o.d)].sort().pop());
+function defJor(){const n=J.findIndex((_,j)=>!jorOver(j));return n<0?J.length-1:n}
+function jorAuto(){if(jorTouched)return false;const n=defJor();if(n===jor)return false;jor=n;return true}
+jor=defJor();
 const dayShift=(d,n)=>{const t=new Date(d+'T12:00:00Z');t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)};
 // dailyInfo: estado del sobre diario de este jugador: dia (1-7 que le toca), listo (si hoy aún no lo ha abierto) y racha actual.
 function dailyInfo(){if(me===null)return null;const hoy=madridDay();let n=0;while(n<7&&S.cro['d.'+me+'.'+dayShift(hoy,-(n+1))])n++;return{dia:n%7+1,listo:!S.cro['d.'+me+'.'+hoy],racha:n,hoy}}
@@ -1968,7 +1974,7 @@ if(b.dataset.bell){pushOpen=true;pushMsg='';render();return}
  // APUESTAS: data-bp (elegir 1/X/2), data-bs (cantidad), data-bg (goles del exacto), data-bsave (guardar) y data-bdel (quitar). Ver betAction.
  if(d.bp||d.bs||d.bg||d.bsave||d.bdel||d.bfx){betAction(d);persist();render();const f=document.querySelector('[data-bs="'+d.bs+'"],[data-bg="'+d.bg+'"]');if(f&&(d.bs||d.bg))f.focus({preventScroll:true});return}
  // Cambios de pantalla: jornada (data-j), modo de Admin (data-m), tabla de Miembros (data-mem) y gráfica (data-evo).
- if(d.j)jor+=+d.j;if(d.m)mode=d.m;if(d.mem!==undefined)mem=+d.mem;if(d.evo)evoMode=d.evo;
+ if(d.j){jor+=+d.j;jorTouched=true}if(d.m)mode=d.m;if(d.mem!==undefined)mem=+d.mem;if(d.evo)evoMode=d.evo;
  // "Quitar resultado" (Admin): borra el resultado y lo apunta en la cola.
  if(d.clear){delete S.res[d.clear];touch('del','res',d.clear)}
  if(d.pv&&me===ADMIN_IDX){const[k,i,n]=d.pv.split('|'),key='pv.'+k,o=pvOf(k),v=o?[o[0],o[1]]:[0,0];v[+i]=Math.max(0,Math.min(20,v[+i]+ +n));const nv=[v[0],v[1],Date.now()];S.cro[key]=nv;touch('set','cro',key,nv)}
@@ -1992,7 +1998,7 @@ document.addEventListener('input',e=>{if(e.target.id=='txp')tx.price=e.target.va
 document.addEventListener('change',e=>{const t=e.target;if(t.classList.contains('enfck')||t.id=='enfp'){if(t.id=='enfp')enFp=t.value;else if(t.checked)enFt.add(t.value);else enFt.delete(t.value);enCur=null;enDone=null;enAll=false;render();return}if(t.id=='pfeq'&&me!==null){pfSet({eq:t.value});render();return}if(t.dataset&&t.dataset.mesel!==undefined&&me===ADMIN_IDX){const j=+t.dataset.mesel,key='me.'+j;if(!mevLibre(j)){render();return}if(t.value===''){delete S.cro[key];touch('del','cro',key)}else{const v=+t.value;S.cro[key]=v;touch('set','cro',key,v)}persist();render();return}if(t.dataset&&t.dataset.ruti!==undefined){tiDr=tiDr||tiPrecios().map(a=>a[1]);tiDr[+t.dataset.ruti]=t.value===''?0:Math.round(+t.value);ruAdm='';render();return}if(t.dataset&&t.dataset.rupr){ruPr=t.value===''?null:Math.round(+t.value);ruAdm='';render();return}if(t.dataset&&t.dataset.ruf){const[i,f]=t.dataset.ruf.split('|');ruAdminSet(i,f,t.value);render();return}if(t.dataset&&t.dataset.evcfg){evDr=evDr||evCfg();evDr[t.dataset.evcfg]=t.value===''?EV_DEF[t.dataset.evcfg]:Math.max(0,Math.min(999,Math.round(+t.value)||0));render();return}if(t.id=='txt'){tx.tipo=t.value;txMsg='';render();return}if(t.id=='txo'){tx.to=+t.value;txMsg='';render();return}if(t.id=='txg'){tx.give=t.value;render();return}if(t.id=='txw'){tx.want=t.value;render();return}if(t.id=='txp'){tx.price=t.value;return}if(t.dataset&&t.dataset.cer){const c=CRB[t.dataset.cer];if(c)ceSave(c.id,t.value,c.t);return}if(t.id=='ceq'){ceQ.q=t.value;ceMore=40;render();return}if(t.id=='ceeq'){ceQ.eq=t.value;ceMore=40;render();return}if(t.id=='cerf'){ceQ.r=t.value;ceMore=40;render();return}
 if(e.target.id=='xif'&&me!==null){const g=xiGet(me),np=xiPos(e.target.value),ids=Array(11).fill(''),rest=g.ids.slice();
   // al cambiar de formación, cada hueco nuevo recibe al jugador del XI anterior que mejor encaje (posición exacta, otra suya o del mismo grupo; sin posiciones parecidas)
-  np.forEach((p,i)=>{let best=-1,bt=null;rest.forEach((id,k)=>{if(!id||!CRB[id])return;const t=xiTier(CRB[id],p);if(t[0]<4&&t[0]!==2&&(bt===null||t[0]<bt[0]||(t[0]==bt[0]&&t[1]<bt[1]))){bt=t;best=k}});if(best>=0){ids[i]=rest[best];rest[best]=''}});xiSave(me,e.target.value,ids);xiSel=-1;render()}if(e.target.id=='who'){who=+e.target.value;render()}if(e.target.id=='lgwho'){lgWho=+e.target.value;render()}if(e.target.id=='jsel'){jor=+e.target.value;render()}if(e.target.id=='crt'){crQ.t=e.target.value;crMore=60;render()}if(e.target.id=='creq'){crQ.eq=e.target.value;crMore=60;render()}if(e.target.id=='crr'){crQ.r=e.target.value;crMore=60;render()}if(e.target.id=='cro'){crQ.o=e.target.value;crMore=60;render()}if(e.target.id=='crwho'){crWho=+e.target.value;crMore=60;render()}});
+  np.forEach((p,i)=>{let best=-1,bt=null;rest.forEach((id,k)=>{if(!id||!CRB[id])return;const t=xiTier(CRB[id],p);if(t[0]<4&&t[0]!==2&&(bt===null||t[0]<bt[0]||(t[0]==bt[0]&&t[1]<bt[1]))){bt=t;best=k}});if(best>=0){ids[i]=rest[best];rest[best]=''}});xiSave(me,e.target.value,ids);xiSel=-1;render()}if(e.target.id=='who'){who=+e.target.value;render()}if(e.target.id=='lgwho'){lgWho=+e.target.value;render()}if(e.target.id=='jsel'){jor=+e.target.value;jorTouched=true;render()}if(e.target.id=='crt'){crQ.t=e.target.value;crMore=60;render()}if(e.target.id=='creq'){crQ.eq=e.target.value;crMore=60;render()}if(e.target.id=='crr'){crQ.r=e.target.value;crMore=60;render()}if(e.target.id=='cro'){crQ.o=e.target.value;crMore=60;render()}if(e.target.id=='crwho'){crWho=+e.target.value;crMore=60;render()}});
 // ARRANQUE: pinta la pantalla, envía lo que hubiera quedado pendiente y descarga lo último del servidor.
 // Los cromos (datos/cromos.json) se cargan antes del primer pintado (máximo 3 s) para que el saldo cuente bien los sobres ya abiertos.
 let crSyncMsg='';
@@ -2017,7 +2023,7 @@ Promise.race([Promise.all([crLoad,calLoad]),new Promise(r=>setTimeout(r,3000))])
 // Refresco automático cada 30 segundos mientras la app está a la vista.
 setInterval(()=>{if(!document.hidden)pullRemote()},30000);
 // Al volver a la app desde otra app o pestaña: envía pendientes y refresca.
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){flush();pullRemote()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){flush();pullRemote();if(jorAuto()&&!editing())render()}});
 // Al recuperar la conexión a internet: envía pendientes y refresca.
 addEventListener('online',()=>{flush();pullRemote()});
 </script>
